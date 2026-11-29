@@ -30,13 +30,22 @@ public class AddonsHandler {
                 //addonCount++;
             }
         //Main.getInstance().getLogger().log(Level.INFO, addonCount + "/" + Addons.values().length + " addons were enabled!");
-        HelperRTP_Command.registerCommand(cmd, false);
+        if (!BetterRTP.getInstance().getCmd().commands.contains(cmd))
+            HelperRTP_Command.registerCommand(cmd, false);
     }
 
     public void unload() {
-        for (Addons addon : addons)
-            addon.disable();
-        addons.clear();
+        try {
+            for (Addons addon : addons)
+                addon.disable();
+        } finally {
+            addons.clear();
+            // Core retains these command objects after this plugin's classloader closes.
+            BetterRTP core = BetterRTP.getInstance();
+            if (core != null && core.getCmd() != null)
+                core.getCmd().commands.removeIf(command ->
+                        command.getClass().getClassLoader() == getClass().getClassLoader());
+        }
     }
 
     public enum Addons {

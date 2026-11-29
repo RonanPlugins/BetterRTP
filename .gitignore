@@ -10,5 +10,8 @@ BetterRTP.wiki/
 .DS_Store
 .vscode/
 node_modules/
+
+/dist/
+
 # local build logs
 *.log
