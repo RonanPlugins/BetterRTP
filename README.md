@@ -125,3 +125,7 @@ targets, the tested artifact checksum and coverage limits.
 
 The separate [Folia suite](tests/folia/README.md) tests releases from 1.19.4 onward
 with real bots, concurrent cross-region RTP and lifecycle cancellation checks.
+
+The [Folia fix validation](docs/folia-fix-validation-2026-12-07.md) records the corrected
+RTP scheduling, 422 passing integration scenarios across 40 targets, and remaining
+coverage limits, including an intermittent SQLite startup issue observed during validation.

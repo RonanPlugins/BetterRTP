@@ -131,6 +131,7 @@ class BetterRTPCompatibilityTest {
     void permissionDenialDoesNotStartTeleport() {
         Bot bot = join("RtpDenied");
         sync(() -> { bot.player().addAttachment(plugin, "betterrtp.use", false); return null; });
+        assertFalse(sync(() -> bot.player().hasPermission("betterrtp.use")), "Permission must be denied before the command");
         try (EventRecorder<RTP_TeleportPostEvent> teleports = recordEvents(RTP_TeleportPostEvent.class)) {
             bot.chat("/rtp");
             bot.awaitMessage("don't have permission");
@@ -211,9 +212,10 @@ class BetterRTPCompatibilityTest {
             bot.player().setGameMode(GameMode.CREATIVE);
             bot.player().addAttachment(plugin, "betterrtp.use", true);
             bot.player().addAttachment(plugin, "betterrtp.world.world", true);
-            bot.player().teleport(new Location(world, 0.5, 201, 0.5));
             return null;
         });
+        // Wait for client acknowledgement before issuing commands on older protocols.
+        bot.teleport(new Location(world, 0.5, 201, 0.5));
         await(() -> plugin.getCooldowns().isLoaded() && plugin.getCooldowns().loadedPlayer(bot.player()),
                 "player cooldown data");
         return bot;

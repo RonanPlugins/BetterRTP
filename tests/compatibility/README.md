@@ -108,3 +108,9 @@ matters; the Minecraft version list alone does not pin a Paper/Spigot build hash
 
 Folia has a separate [Plugwright suite](../folia/README.md), beginning with Minecraft
 1.19.4. It runs alongside this matrix in the manual compatibility workflow.
+
+The [Folia fix validation](../../docs/folia-fix-validation-2026-12-07.md) records the current
+34-target Spigot/Paper results and six Folia targets. The 26.1 family uses explicit
+`26.1.2`, since Paper does not publish a `26.1` download. Bot setup waits for teleport
+acknowledgement before issuing commands. See the audit for retries and the separate
+intermittent SQLite startup issue.

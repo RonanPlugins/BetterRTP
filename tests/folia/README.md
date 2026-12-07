@@ -85,4 +85,7 @@ Reports are uploaded even after failure. The version list pins Minecraft version
 the latest downloadable Folia build is resolved at execution time, with its build ID,
 channel and checksum recorded for auditability.
 
-The [2026-12-07 audit](../../docs/folia-compatibility-audit-2026-12-07.md) records the initial full run: older Folia targets pass; all three 26.x targets expose chunk-thread ownership failures.
+The [initial audit](../../docs/folia-compatibility-audit-2026-12-07.md) records the pre-fix failures.
+The [fix validation](../../docs/folia-fix-validation-2026-12-07.md) records 48/48 passing Folia
+scenarios and the Spigot/Paper regression matrix, including retry history and a separate
+intermittent SQLite startup issue observed on Spigot 1.9.4.
