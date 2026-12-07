@@ -1,0 +1,8 @@
+{
+  "name": "betterrtp-folia-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "python3 run.py" },
+  "devDependencies": { "@plugwright/runner": "3.0.0" },
+  "engines": { "node": ">=22" }
+}

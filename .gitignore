@@ -17,3 +17,7 @@ node_modules/
 tests/compatibility/.gradle/
 tests/compatibility/build/
 tests/compatibility/__pycache__/
+
+# Folia integration test worlds and reports.
+tests/folia/build/
+tests/folia/__pycache__/

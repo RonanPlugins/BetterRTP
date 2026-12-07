@@ -122,3 +122,6 @@ per-version reports distinguish test failures from servers that could not start.
 
 The [2026-12-07 audit](docs/compatibility-audit-2026-12-07.md) records all 40 passing
 targets, the tested artifact checksum and coverage limits.
+
+The separate [Folia suite](tests/folia/README.md) tests releases from 1.19.4 onward
+with real bots, concurrent cross-region RTP and lifecycle cancellation checks.

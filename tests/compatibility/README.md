@@ -7,7 +7,7 @@ Minecraft protocol. Maven still owns production compilation, unit tests and shad
 tests that exact `dist/BetterRTP-<version>.jar` on every selected server. The harness is not
 included in the production JAR, and it does not build/test BetterRTPAddons.
 Supplying `-PbetterrtpJar=/absolute/path/to/BetterRTP.jar` skips Maven and tests that existing
-artifact instead. CI uses this mode so all 40 jobs receive the very same JAR.
+artifact instead. CI uses this mode so all matrix jobs receive the very same JAR.
 
 ## Requirements
 
@@ -29,7 +29,7 @@ Commands below run from `tests/compatibility`. On Windows use `gradlew.bat`.
 
 # Quick Paper check.
 ./gradlew serverTest -PspigotTesting.acceptEula=true \
-  -PspigotTesting.versions= -PspigotTesting.paperVersions=1.20.4
+  -PspigotTesting.versions= -PspigotTesting.paperVersions=1.20.6
 
 # Oldest and latest stable, on both implementations.
 ./gradlew serverTest --continue -PspigotTesting.acceptEula=true \
@@ -40,7 +40,7 @@ python3 summarize.py
 python3 summarize.py --json > build/compatibility-results.json
 
 # Require a complete, passing result for a selected target (also enforced by CI).
-python3 summarize.py --server paper --version 1.20.4
+python3 summarize.py --server paper --version 1.20.6
 ```
 
 `-PmavenOffline=true` makes only the Maven packaging step offline when its dependencies
@@ -56,8 +56,8 @@ test worlds and result directories.
 ## Matrix and coverage
 
 `versions.txt` is the shared source of truth for local runs and GitHub Actions. It contains
-one final patch per stable Minecraft family from 1.8 through 26.3, plus 1.20.1, 1.20.4 and
-1.21.4 to cover additional API/Java boundaries: 20 versions × 2 implementations = 40 targets.
+the selected Minecraft versions from 1.8.8 through 26.3. Each listed version runs on
+both Spigot and Paper; changing the list changes the matrix automatically.
 Stable 26.3 was verified using Mojang's release manifest and Paper's download API on
 2026-12-07. Snapshots and release candidates are excluded. Update the list deliberately
 when supporting another release; it does not silently follow `latest`.
@@ -105,3 +105,6 @@ publish plugin releases or start recurring jobs.
 The framework downloads the latest available build for each Minecraft version when first
 cached. Preserve logs and framework cache metadata when exact server-build reproducibility
 matters; the Minecraft version list alone does not pin a Paper/Spigot build hash.
+
+Folia has a separate [Plugwright suite](../folia/README.md), beginning with Minecraft
+1.19.4. It runs alongside this matrix in the manual compatibility workflow.

@@ -1,0 +1,370 @@
+{
+  "date": "2026-12-07",
+  "source_commit": "120bc17dfb7935391135e0610559a194d61c426a",
+  "branch": "experiment/spigot-testing-compatibility",
+  "artifact": "BetterRTP-3.6.16.jar",
+  "plugin_sha256": "c179a65a6e2a326ed9b92b24a0432b4d99b5708d1e4e7197d77a4f5b0a1846cc",
+  "core_unit_tests_passed": 25,
+  "summary": {
+    "passed": 33,
+    "failed": 15,
+    "skipped": 0
+  },
+  "results": [
+    {
+      "version": "1.19.4",
+      "status": "PASS",
+      "plugin_sha256": "c179a65a6e2a326ed9b92b24a0432b4d99b5708d1e4e7197d77a4f5b0a1846cc",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "timestamp": "2026-12-07T20:29:31.149098+00:00",
+      "server_build": 39,
+      "channel": "ALPHA",
+      "server_sha256": "e6729be678110cf76b5feebaf4da09f447aacad907350f156bf163b561a9d979",
+      "java": 17,
+      "exit_code": 0,
+      "log_error_count": 0,
+      "tests": [
+        {
+          "name": "startup resources and command aliases",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "non-op player cannot reload plugin",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "cross-region RTP finds safe destination and enforces cooldown",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "console can force cross-region RTP with flags",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "three distant players RTP concurrently",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "movement cancels delayed RTP",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "reload cancels delayed RTP and permits a fresh request",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "disconnect cancels delayed RTP and reconnect can RTP",
+          "status": "pass",
+          "error": null
+        }
+      ],
+      "server_log": "tests/folia/build/1.19.4/server/logs/latest.log"
+    },
+    {
+      "version": "1.20.6",
+      "status": "PASS",
+      "plugin_sha256": "c179a65a6e2a326ed9b92b24a0432b4d99b5708d1e4e7197d77a4f5b0a1846cc",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "timestamp": "2026-12-07T20:31:19.038020+00:00",
+      "server_build": 6,
+      "channel": "ALPHA",
+      "server_sha256": "a30625d8824b03aae64898b001b46bdc4424b0e5caee1a370af7b444d8ec361a",
+      "java": 21,
+      "exit_code": 0,
+      "log_error_count": 0,
+      "tests": [
+        {
+          "name": "startup resources and command aliases",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "non-op player cannot reload plugin",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "cross-region RTP finds safe destination and enforces cooldown",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "console can force cross-region RTP with flags",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "three distant players RTP concurrently",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "movement cancels delayed RTP",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "reload cancels delayed RTP and permits a fresh request",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "disconnect cancels delayed RTP and reconnect can RTP",
+          "status": "pass",
+          "error": null
+        }
+      ],
+      "server_log": "tests/folia/build/1.20.6/server/logs/latest.log"
+    },
+    {
+      "version": "1.21.11",
+      "status": "PASS",
+      "plugin_sha256": "c179a65a6e2a326ed9b92b24a0432b4d99b5708d1e4e7197d77a4f5b0a1846cc",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "timestamp": "2026-12-07T20:33:14.244039+00:00",
+      "server_build": 14,
+      "channel": "STABLE",
+      "server_sha256": "f52c408490a0225611e67907a3ca19f7e6da2c6bc899e715d5f46844e7103c39",
+      "java": 21,
+      "exit_code": 0,
+      "log_error_count": 0,
+      "tests": [
+        {
+          "name": "startup resources and command aliases",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "non-op player cannot reload plugin",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "cross-region RTP finds safe destination and enforces cooldown",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "console can force cross-region RTP with flags",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "three distant players RTP concurrently",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "movement cancels delayed RTP",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "reload cancels delayed RTP and permits a fresh request",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "disconnect cancels delayed RTP and reconnect can RTP",
+          "status": "pass",
+          "error": null
+        }
+      ],
+      "server_log": "tests/folia/build/1.21.11/server/logs/latest.log"
+    },
+    {
+      "version": "26.1.2",
+      "status": "RUNTIME ERROR",
+      "plugin_sha256": "c179a65a6e2a326ed9b92b24a0432b4d99b5708d1e4e7197d77a4f5b0a1846cc",
+      "passed": 3,
+      "failed": 5,
+      "skipped": 0,
+      "timestamp": "2026-12-07T20:35:31.834077+00:00",
+      "server_build": 8,
+      "channel": "STABLE",
+      "server_sha256": "607afd1c3320008e1ffd2eaee6780ace4419d5f8c527b75e79f259be79ebf57b",
+      "java": 25,
+      "exit_code": 1,
+      "log_error_count": 42,
+      "tests": [
+        {
+          "name": "startup resources and command aliases",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "non-op player cannot reload plugin",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "cross-region RTP finds safe destination and enforces cooldown",
+          "status": "fail",
+          "error": "Expected message matching \"You have been tp'd to\" not received"
+        },
+        {
+          "name": "console can force cross-region RTP with flags",
+          "status": "fail",
+          "error": "Expected message matching \"You have been tp'd to\" not received"
+        },
+        {
+          "name": "three distant players RTP concurrently",
+          "status": "fail",
+          "error": "Expected message matching \"You have been tp'd to\" not received"
+        },
+        {
+          "name": "movement cancels delayed RTP",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "reload cancels delayed RTP and permits a fresh request",
+          "status": "fail",
+          "error": "Expected message matching \"You have been tp'd to\" not received"
+        },
+        {
+          "name": "disconnect cancels delayed RTP and reconnect can RTP",
+          "status": "fail",
+          "error": "Expected message matching \"You have been tp'd to\" not received"
+        }
+      ],
+      "server_log": "tests/folia/build/26.1.2/server/logs/latest.log"
+    },
+    {
+      "version": "26.2",
+      "status": "RUNTIME ERROR",
+      "plugin_sha256": "c179a65a6e2a326ed9b92b24a0432b4d99b5708d1e4e7197d77a4f5b0a1846cc",
+      "passed": 3,
+      "failed": 5,
+      "skipped": 0,
+      "timestamp": "2026-12-07T20:41:57.245499+00:00",
+      "server_build": 7,
+      "channel": "BETA",
+      "server_sha256": "128a634192261cd38bb4a5dc54075018a0f896fd6c6f529e37dca6e99e32b3b3",
+      "java": 25,
+      "client_protocol": "1.21.11",
+      "viaproxy_version": "3.4.14",
+      "viaproxy_sha256": "2894bbfb2f4342f8fde887af6c689313efd5b0e46a8006775eea0e21e2948ab5",
+      "exit_code": 1,
+      "log_error_count": 42,
+      "tests": [
+        {
+          "name": "startup resources and command aliases",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "non-op player cannot reload plugin",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "cross-region RTP finds safe destination and enforces cooldown",
+          "status": "fail",
+          "error": "Expected message matching \"You have been tp'd to\" not received"
+        },
+        {
+          "name": "console can force cross-region RTP with flags",
+          "status": "fail",
+          "error": "Expected message matching \"You have been tp'd to\" not received"
+        },
+        {
+          "name": "three distant players RTP concurrently",
+          "status": "fail",
+          "error": "Expected message matching \"You have been tp'd to\" not received"
+        },
+        {
+          "name": "movement cancels delayed RTP",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "reload cancels delayed RTP and permits a fresh request",
+          "status": "fail",
+          "error": "Expected message matching \"You have been tp'd to\" not received"
+        },
+        {
+          "name": "disconnect cancels delayed RTP and reconnect can RTP",
+          "status": "fail",
+          "error": "Expected message matching \"You have been tp'd to\" not received"
+        }
+      ],
+      "server_log": "tests/folia/build/26.2/server/logs/latest.log"
+    },
+    {
+      "version": "26.3",
+      "status": "RUNTIME ERROR",
+      "plugin_sha256": "c179a65a6e2a326ed9b92b24a0432b4d99b5708d1e4e7197d77a4f5b0a1846cc",
+      "passed": 3,
+      "failed": 5,
+      "skipped": 0,
+      "timestamp": "2026-12-07T20:51:10.035375+00:00",
+      "server_build": 30,
+      "channel": "STABLE",
+      "server_sha256": "a49e498c4973edbd1aaac2ca72da72e06ad8d423842f6a9595fab60e33f07cab",
+      "java": 25,
+      "client_protocol": "26.1",
+      "viaproxy_version": "3.4.14",
+      "viaproxy_sha256": "2894bbfb2f4342f8fde887af6c689313efd5b0e46a8006775eea0e21e2948ab5",
+      "client_tick_workaround": "mineflayer#4189",
+      "exit_code": 1,
+      "log_error_count": 42,
+      "tests": [
+        {
+          "name": "startup resources and command aliases",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "non-op player cannot reload plugin",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "cross-region RTP finds safe destination and enforces cooldown",
+          "status": "fail",
+          "error": "Expected message matching \"You have been tp'd to\" not received"
+        },
+        {
+          "name": "console can force cross-region RTP with flags",
+          "status": "fail",
+          "error": "Expected message matching \"You have been tp'd to\" not received"
+        },
+        {
+          "name": "three distant players RTP concurrently",
+          "status": "fail",
+          "error": "Expected message matching \"You have been tp'd to\" not received"
+        },
+        {
+          "name": "movement cancels delayed RTP",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "reload cancels delayed RTP and permits a fresh request",
+          "status": "fail",
+          "error": "Expected message matching \"You have been tp'd to\" not received"
+        },
+        {
+          "name": "disconnect cancels delayed RTP and reconnect can RTP",
+          "status": "fail",
+          "error": "Expected message matching \"You have been tp'd to\" not received"
+        }
+      ],
+      "server_log": "tests/folia/build/26.3/server/logs/latest.log"
+    }
+  ]
+}

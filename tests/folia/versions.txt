@@ -1,0 +1,7 @@
+# Official Folia releases; older Minecraft families use the Spigot/Paper suite.
+1.19.4
+1.20.6
+1.21.11
+26.1.2
+26.2
+26.3
