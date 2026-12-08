@@ -19,7 +19,7 @@ npm ci --prefix tests/folia
 # Builds the shaded release JAR once with Maven, then runs all six targets.
 python3 tests/folia/run.py --accept-eula
 # One version, against an existing JAR (no rebuild).
-python3 tests/folia/run.py --accept-eula --version 1.19.4 --jar dist/BetterRTP-3.6.16.jar
+python3 tests/folia/run.py --accept-eula --version 1.19.4 --jar dist/BetterRTP-3.7.0.jar
 ```
 
 `--accept-eula` accepts the [Minecraft EULA](https://aka.ms/MinecraftEULA) for these
