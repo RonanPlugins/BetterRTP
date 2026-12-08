@@ -1,0 +1,170 @@
+name: Minecraft Compatibility
+
+on:
+  workflow_dispatch:
+    inputs:
+      accept_eula:
+        description: 'Accept the Minecraft EULA to run temporary test servers'
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  matrix:
+    if: inputs.accept_eula
+    runs-on: ubuntu-latest
+    outputs:
+      targets: ${{ steps.targets.outputs.targets }}
+      folia: ${{ steps.targets.outputs.folia }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build the release JAR once and run unit tests
+        run: |
+          mvn -B -pl :BetterRTP clean verify
+          mvn -B -f tests/editor/pom.xml verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugin-under-test
+          path: dist/BetterRTP-*.jar
+          if-no-files-found: error
+          retention-days: 14
+      - id: targets
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          versions = [line.split('#')[0].strip() for line in Path('tests/compatibility/versions.txt').read_text().splitlines()]
+          targets = [{'server': server, 'version': version} for server in ['spigot', 'paper'] for version in versions if version]
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('targets=' + json.dumps({'include': targets}) + '\n')
+              folia = [line.split('#')[0].strip() for line in Path('tests/folia/versions.txt').read_text().splitlines()]
+              output.write('folia=' + json.dumps([v for v in folia if v]) + '\n')
+          PY
+
+  compatibility:
+    needs: matrix
+    name: ${{ matrix.server }} ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJson(needs.matrix.outputs.targets) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: plugin-under-test
+          path: tests/compatibility/build/input
+      - name: Cache server distributions
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/spigot-testing
+          key: spigot-testing-0.9.0-${{ runner.os }}-${{ matrix.server }}-${{ matrix.version }}
+      - name: Run server tests against the Maven release artifact
+        working-directory: tests/compatibility
+        env:
+          SERVER: ${{ matrix.server }}
+          MC_VERSION: ${{ matrix.version }}
+        run: |
+          spigot_versions=""
+          paper_versions=""
+          if [ "$SERVER" = spigot ]; then spigot_versions="$MC_VERSION"; else paper_versions="$MC_VERSION"; fi
+          artifacts=(build/input/BetterRTP-*.jar)
+          test "${#artifacts[@]}" -eq 1
+          test -f "${artifacts[0]}"
+          ./gradlew serverTest --continue --console=plain \
+            -PspigotTesting.acceptEula=true \
+            "-PbetterrtpJar=${artifacts[0]}" \
+            "-PspigotTesting.versions=$spigot_versions" \
+            "-PspigotTesting.paperVersions=$paper_versions"
+      - name: Require complete test results
+        if: always()
+        env:
+          SERVER: ${{ matrix.server }}
+          MC_VERSION: ${{ matrix.version }}
+        run: python3 tests/compatibility/summarize.py --server "$SERVER" --version "$MC_VERSION"
+      - name: Upload test reports and startup failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compatibility-${{ matrix.server }}-${{ matrix.version }}
+          path: |
+            tests/compatibility/build/spigot-testing/**/results/
+            tests/compatibility/build/spigot-testing/**/server/logs/
+            tests/compatibility/build/reports/
+            BetterRTP-Core/target/surefire-reports/
+            ~/.gradle/caches/spigot-testing/work/buildtools-*.log
+          retention-days: 14
+
+  folia:
+    needs: matrix
+    name: Folia ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        version: ${{ fromJson(needs.matrix.outputs.folia) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+            25
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tests/folia/package-lock.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: plugin-under-test
+          path: tests/folia/build/input
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/betterrtp-folia
+          key: folia-${{ runner.os }}-${{ matrix.version }}
+      - name: Install pinned bot test runner
+        run: npm ci --prefix tests/folia --no-audit --no-fund
+      - name: Run Folia integration tests
+        env:
+          MC_VERSION: ${{ matrix.version }}
+        run: |
+          artifacts=(tests/folia/build/input/BetterRTP-*.jar)
+          test "${#artifacts[@]}" -eq 1
+          test -f "${artifacts[0]}"
+          python3 tests/folia/run.py --accept-eula --version "$MC_VERSION" --jar "${artifacts[0]}"
+      - name: Upload Folia reports and server logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: folia-${{ matrix.version }}
+          path: |
+            tests/folia/build/results.json
+            tests/folia/build/*/result.json
+            tests/folia/build/*/tests.json
+            tests/folia/build/*/junit.xml
+            tests/folia/build/*/runner.log
+            tests/folia/build/*/proxy/proxy.log
+            tests/folia/build/*/proxy/logs/
+            tests/folia/build/*/server/logs/
+          retention-days: 14

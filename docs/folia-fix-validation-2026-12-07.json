@@ -1,0 +1,809 @@
+{
+  "date": "2026-12-07",
+  "source_base_commit": "84e77f2ab1dcec6644d50dcdc57c5a839943f93c",
+  "artifact": "BetterRTP-3.6.16.jar",
+  "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+  "core_unit_tests": {
+    "passed": 25,
+    "failed": 0,
+    "skipped": 0
+  },
+  "folia": [
+    {
+      "version": "1.19.4",
+      "status": "PASS",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "timestamp": "2026-12-07T21:04:18.863438+00:00",
+      "server_build": 39,
+      "channel": "ALPHA",
+      "server_sha256": "e6729be678110cf76b5feebaf4da09f447aacad907350f156bf163b561a9d979",
+      "java": 17,
+      "client_protocol": "1.19.4",
+      "exit_code": 0,
+      "tests": [
+        {
+          "name": "startup resources and command aliases",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "non-op player cannot reload plugin",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "cross-region RTP finds safe destination and enforces cooldown",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "console can force cross-region RTP with flags",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "three distant players RTP concurrently",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "movement cancels delayed RTP",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "reload cancels delayed RTP and permits a fresh request",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "disconnect cancels delayed RTP and reconnect can RTP",
+          "status": "pass",
+          "error": null
+        }
+      ]
+    },
+    {
+      "version": "1.20.6",
+      "status": "PASS",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "timestamp": "2026-12-07T21:06:25.300810+00:00",
+      "server_build": 6,
+      "channel": "ALPHA",
+      "server_sha256": "a30625d8824b03aae64898b001b46bdc4424b0e5caee1a370af7b444d8ec361a",
+      "java": 21,
+      "client_protocol": "1.20.6",
+      "exit_code": 0,
+      "tests": [
+        {
+          "name": "startup resources and command aliases",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "non-op player cannot reload plugin",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "cross-region RTP finds safe destination and enforces cooldown",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "console can force cross-region RTP with flags",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "three distant players RTP concurrently",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "movement cancels delayed RTP",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "reload cancels delayed RTP and permits a fresh request",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "disconnect cancels delayed RTP and reconnect can RTP",
+          "status": "pass",
+          "error": null
+        }
+      ]
+    },
+    {
+      "version": "1.21.11",
+      "status": "PASS",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "timestamp": "2026-12-07T21:08:59.486575+00:00",
+      "server_build": 14,
+      "channel": "STABLE",
+      "server_sha256": "f52c408490a0225611e67907a3ca19f7e6da2c6bc899e715d5f46844e7103c39",
+      "java": 21,
+      "client_protocol": "1.21.11",
+      "exit_code": 0,
+      "tests": [
+        {
+          "name": "startup resources and command aliases",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "non-op player cannot reload plugin",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "cross-region RTP finds safe destination and enforces cooldown",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "console can force cross-region RTP with flags",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "three distant players RTP concurrently",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "movement cancels delayed RTP",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "reload cancels delayed RTP and permits a fresh request",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "disconnect cancels delayed RTP and reconnect can RTP",
+          "status": "pass",
+          "error": null
+        }
+      ]
+    },
+    {
+      "version": "26.1.2",
+      "status": "PASS",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "timestamp": "2026-12-07T21:12:23.060140+00:00",
+      "server_build": 8,
+      "channel": "STABLE",
+      "server_sha256": "607afd1c3320008e1ffd2eaee6780ace4419d5f8c527b75e79f259be79ebf57b",
+      "java": 25,
+      "client_protocol": "26.1.2",
+      "exit_code": 0,
+      "tests": [
+        {
+          "name": "startup resources and command aliases",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "non-op player cannot reload plugin",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "cross-region RTP finds safe destination and enforces cooldown",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "console can force cross-region RTP with flags",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "three distant players RTP concurrently",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "movement cancels delayed RTP",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "reload cancels delayed RTP and permits a fresh request",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "disconnect cancels delayed RTP and reconnect can RTP",
+          "status": "pass",
+          "error": null
+        }
+      ]
+    },
+    {
+      "version": "26.2",
+      "status": "PASS",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "timestamp": "2026-12-07T21:14:54.890804+00:00",
+      "server_build": 7,
+      "channel": "BETA",
+      "server_sha256": "128a634192261cd38bb4a5dc54075018a0f896fd6c6f529e37dca6e99e32b3b3",
+      "java": 25,
+      "client_protocol": "1.21.11",
+      "viaproxy_version": "3.4.14",
+      "viaproxy_sha256": "2894bbfb2f4342f8fde887af6c689313efd5b0e46a8006775eea0e21e2948ab5",
+      "exit_code": 0,
+      "tests": [
+        {
+          "name": "startup resources and command aliases",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "non-op player cannot reload plugin",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "cross-region RTP finds safe destination and enforces cooldown",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "console can force cross-region RTP with flags",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "three distant players RTP concurrently",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "movement cancels delayed RTP",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "reload cancels delayed RTP and permits a fresh request",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "disconnect cancels delayed RTP and reconnect can RTP",
+          "status": "pass",
+          "error": null
+        }
+      ]
+    },
+    {
+      "version": "26.3",
+      "status": "PASS",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "timestamp": "2026-12-07T21:01:14.875749+00:00",
+      "server_build": 30,
+      "channel": "STABLE",
+      "server_sha256": "a49e498c4973edbd1aaac2ca72da72e06ad8d423842f6a9595fab60e33f07cab",
+      "java": 25,
+      "client_protocol": "26.1",
+      "viaproxy_version": "3.4.14",
+      "viaproxy_sha256": "2894bbfb2f4342f8fde887af6c689313efd5b0e46a8006775eea0e21e2948ab5",
+      "client_tick_workaround": "mineflayer#4189",
+      "exit_code": 0,
+      "tests": [
+        {
+          "name": "startup resources and command aliases",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "non-op player cannot reload plugin",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "cross-region RTP finds safe destination and enforces cooldown",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "console can force cross-region RTP with flags",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "three distant players RTP concurrently",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "movement cancels delayed RTP",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "reload cancels delayed RTP and permits a fresh request",
+          "status": "pass",
+          "error": null
+        },
+        {
+          "name": "disconnect cancels delayed RTP and reconnect can RTP",
+          "status": "pass",
+          "error": null
+        }
+      ]
+    }
+  ],
+  "production_commit": "6c684a8c1e629c10d9f85146dacfe3ec4fc18180",
+  "spigot_paper": [
+    {
+      "server": "spigot",
+      "version": "1.8.8",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "CraftBukkit git-Spigot-3c60ece-741a1bd (MC: 1.8.8)",
+      "results": "build/spigot-testing/1.8.8/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "79b079249edfb293b3eeec5b706db85d0e7cb1404fa9ffac1198dcd878aab0d6"
+    },
+    {
+      "server": "spigot",
+      "version": "1.9.4",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "CraftBukkit git-Spigot-2f34086-e1d3516 (MC: 1.9.4)",
+      "results": "build/spigot-testing/1.9.4/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "8bbca52b675027863bc7f8527aae5104106e1605217bfe42c817188ed28b7a80"
+    },
+    {
+      "server": "spigot",
+      "version": "1.10.2",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "CraftBukkit git-Spigot-acf3cd4-e669d32 (MC: 1.10.2)",
+      "results": "build/spigot-testing/1.10.2/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "600d3c8a6b5fe079d2bc4953971761396e051d4befb374e19d289977da6d5ae6"
+    },
+    {
+      "server": "spigot",
+      "version": "1.11.2",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "CraftBukkit git-Spigot-1c5d3d6-34612b0 (MC: 1.11.2)",
+      "results": "build/spigot-testing/1.11.2/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "b5b3bf999e04d4256778d86d06179ee7e7dcae3cc5c08d28825ab53c01543bb8"
+    },
+    {
+      "server": "spigot",
+      "version": "1.12.2",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "CraftBukkit git-Spigot-79a30d7-f4830a1 (MC: 1.12.2)",
+      "results": "build/spigot-testing/1.12.2/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "5ea072498df6996f8eccc9fa4391421b8bbbfba49d506779cf71b544b3bec480"
+    },
+    {
+      "server": "spigot",
+      "version": "1.13.2",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "CraftBukkit git-Spigot-1a3504a-06534f2 (MC: 1.13.2)",
+      "results": "build/spigot-testing/1.13.2/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "139e0c429f83bfbc8a68c5464b9f10bc0bce6e4179e95fc2d8c918705e7095b5"
+    },
+    {
+      "server": "spigot",
+      "version": "1.14.4",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "CraftBukkit git-Spigot-cbd1a1b-3405493 (MC: 1.14.4)",
+      "results": "build/spigot-testing/1.14.4/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "672058bdc2a8ab3f3cd75d5f42fe45e3306b6a229d5471dbc8470880ff74ab2e"
+    },
+    {
+      "server": "spigot",
+      "version": "1.15.2",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "CraftBukkit git-Spigot-a99063f-8731c97 (MC: 1.15.2)",
+      "results": "build/spigot-testing/1.15.2/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "590b3dd04a4132d92709ea47df96267383ddbecea64800e6b84b305cf5738ff3"
+    },
+    {
+      "server": "spigot",
+      "version": "1.16.5",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "CraftBukkit 3096a-Spigot-9fb885e-af1a232 (MC: 1.16.5)",
+      "results": "build/spigot-testing/1.16.5/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "97c1f4e0bf681ef0582931d533757e18bb6d42d323c6a4ca82f94b798a58b1ed"
+    },
+    {
+      "server": "spigot",
+      "version": "1.17.1",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "CraftBukkit 3284a-Spigot-3892929-0ab8487 (MC: 1.17.1)",
+      "results": "build/spigot-testing/1.17.1/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "9440bf8a5184b6f7107827173af5bf66f349308f11b21e39ee70bb03ec24febd"
+    },
+    {
+      "server": "spigot",
+      "version": "1.18.2",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "CraftBukkit 3498-Spigot-b081915-10ba1be (MC: 1.18.2)",
+      "results": "build/spigot-testing/1.18.2/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "a545891d7a9093bd975c22442f35d856cd14f94135154f130cb9ee076c35009f"
+    },
+    {
+      "server": "spigot",
+      "version": "1.19.4",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "CraftBukkit 3763-Spigot-7d7b241-5a5e43e (MC: 1.19.4)",
+      "results": "build/spigot-testing/1.19.4/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "bdd8f57e25738feffb73eeb46eb33ed843cea69157f56af018fb1502fe3b31ed"
+    },
+    {
+      "server": "spigot",
+      "version": "1.20.6",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "CraftBukkit 4195-b-Spigot-f6a4805-6524758 (MC: 1.20.6)",
+      "results": "build/spigot-testing/1.20.6/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "4d76de41858881005327eb77988d3461b0ddb53878fabf65a578461fe5591677"
+    },
+    {
+      "server": "spigot",
+      "version": "1.21.11",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "CraftBukkit 4598-Spigot-56165ca-d74c5d8 (MC: 1.21.11 Unobfuscated)",
+      "results": "build/spigot-testing/1.21.11/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "b44dda70651771b87521ef5cdb45fcca62059b5a2047133124b43179a4fc5685"
+    },
+    {
+      "server": "spigot",
+      "version": "26.1.2",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "Spigot 4632-Spigot-566f972-690a402 (MC: 26.1.2)",
+      "results": "build/spigot-testing/26.1.2/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "95f871fd6d055ba10b5a058768ddad43b0be0286480c8eba435c835c95d5f19c"
+    },
+    {
+      "server": "spigot",
+      "version": "26.2",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "Spigot 4648-Spigot-8db49a2-96ae8cd (MC: 26.2)",
+      "results": "build/spigot-testing/26.2/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "675c766c5e4d13184a10316fbc89224de975b0c83d404a01462618a0742d406a"
+    },
+    {
+      "server": "spigot",
+      "version": "26.3",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "Spigot 4665-Spigot-bed90fc-227878d (MC: 26.3)",
+      "results": "build/spigot-testing/26.3/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "f3ed3791e11b1a2501249df5dd1bb4563cbaab865d15e96f30dfbc83f387aa66"
+    },
+    {
+      "server": "paper",
+      "version": "1.8.8",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "CraftBukkit git-PaperSpigot-445 (MC: 1.8.8)",
+      "results": "build/spigot-testing/paper-1.8.8/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "7ff6d2cec671ef0d95b3723b5c92890118fb882d73b7f8fa0a2cd31d97c55f86"
+    },
+    {
+      "server": "paper",
+      "version": "1.9.4",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "Paper git-Paper-775 (MC: 1.9.4)",
+      "results": "build/spigot-testing/paper-1.9.4/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "15a5821ddeacc596432c3fbf24262a2d264f556060ecd6f1838fb01ab5629a81"
+    },
+    {
+      "server": "paper",
+      "version": "1.10.2",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "Paper git-Paper-918 (MC: 1.10.2)",
+      "results": "build/spigot-testing/paper-1.10.2/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "83354d24a22b6265e76c089b3d17a568abb446c0ccd12c2452f5e148412b16c2"
+    },
+    {
+      "server": "paper",
+      "version": "1.11.2",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "Paper git-Paper-1106 (MC: 1.11.2)",
+      "results": "build/spigot-testing/paper-1.11.2/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "3d0f40ec1f9630dfdbafa626cc20c266d7fb90fc22583dc1b995e7fbfb76830d"
+    },
+    {
+      "server": "paper",
+      "version": "1.12.2",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "Paper git-Paper-1620 (MC: 1.12.2)",
+      "results": "build/spigot-testing/paper-1.12.2/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "3a2041807f492dcdc34ebb324a287414946e3e05ec3df6fd03f5b5f7d9afc210"
+    },
+    {
+      "server": "paper",
+      "version": "1.13.2",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "Paper git-Paper-657 (MC: 1.13.2)",
+      "results": "build/spigot-testing/paper-1.13.2/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "11e828d0565ab76a0a0e180c056364a95de44958cfd6a6af3f9b1dc70b03e9cd"
+    },
+    {
+      "server": "paper",
+      "version": "1.14.4",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "Paper git-Paper-245 (MC: 1.14.4)",
+      "results": "build/spigot-testing/paper-1.14.4/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "bd8ec5cdb22370d37816a6de26798df3d2b0d6f9c7c96c88ca45a1303fea50e8"
+    },
+    {
+      "server": "paper",
+      "version": "1.15.2",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "Paper git-Paper-393 (MC: 1.15.2)",
+      "results": "build/spigot-testing/paper-1.15.2/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "bd2dd6f2cc489cf9e2bb800cb4fb6d63e9d293945d3ac10b09dd9c6098fa9f34"
+    },
+    {
+      "server": "paper",
+      "version": "1.16.5",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "Paper git-Paper-794 (MC: 1.16.5)",
+      "results": "build/spigot-testing/paper-1.16.5/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "e67da4851d08cde378ab2b89be58849238c303351ed2482181a99c2c2b489276"
+    },
+    {
+      "server": "paper",
+      "version": "1.17.1",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "Paper git-Paper-411 (MC: 1.17.1)",
+      "results": "build/spigot-testing/paper-1.17.1/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "6cc1ee2f94253ce10b5374ed85fffc735a97d8f1b64db293683dfa24dd3cc05f"
+    },
+    {
+      "server": "paper",
+      "version": "1.18.2",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "Paper git-Paper-388 (MC: 1.18.2)",
+      "results": "build/spigot-testing/paper-1.18.2/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "0578f18f4d632b494b468ec56b3b414b5b56fea087ee7d39cf6dcdf4c9d01f05"
+    },
+    {
+      "server": "paper",
+      "version": "1.19.4",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "Paper git-Paper-550 (MC: 1.19.4)",
+      "results": "build/spigot-testing/paper-1.19.4/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "e587d78cba3e99ef8c4bc24cf20cc3bdbbe89e33b0b572070446af4eb6be5ccf"
+    },
+    {
+      "server": "paper",
+      "version": "1.20.6",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "Paper 1.20.6-151-a4f0f5c (MC: 1.20.6)",
+      "results": "build/spigot-testing/paper-1.20.6/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "4b011f5adb5f6c72007686a223174fce82f31aeb4b34faf4652abc840b47e640"
+    },
+    {
+      "server": "paper",
+      "version": "1.21.11",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "Paper 1.21.11-132-c5eb079 (MC: 1.21.11)",
+      "results": "build/spigot-testing/paper-1.21.11/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "5ffef465eeeb5f2a3c23a24419d97c51afd7dbb4923ff42df9a3f58bba1ccfba"
+    },
+    {
+      "server": "paper",
+      "version": "26.1.2",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "Paper 26.1.2-74-e4e17fc (MC: 26.1.2)",
+      "results": "build/spigot-testing/paper-26.1.2/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "1d70b1dab9cf4a6de615209a536f3a45a2186240253c428213ce2188ab95e5f7"
+    },
+    {
+      "server": "paper",
+      "version": "26.2",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "Paper 26.2-135-e4d6dfd (MC: 26.2)",
+      "results": "build/spigot-testing/paper-26.2/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "ef3dbc68b013deafdbbee3bebf1ba351671ebcda94a8f136809b7532d5ba2fe1"
+    },
+    {
+      "server": "paper",
+      "version": "26.3",
+      "status": "PASS",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "server_build": "Paper 26.3-273-f9a9898 (MC: 26.3)",
+      "results": "build/spigot-testing/paper-26.3/results",
+      "plugin_sha256": "2ebab9444037408a6916c40a19dd0c68173668af73a5f6ad7f2a6dcaf38e7f46",
+      "server_sha256": "2279e4e07120679c8847eee24565b37494b8189b7fd9f33767a3757f2f041364"
+    }
+  ],
+  "integration_summary": {
+    "targets": 40,
+    "passed": 422,
+    "failed": 0,
+    "skipped": 0
+  },
+  "initial_attempts": [
+    {
+      "target": "spigot 1.10.2 / 1.9.4",
+      "issue": "Server watchdog during test fixture platform construction; passed serial retries."
+    },
+    {
+      "target": "spigot 1.12.2",
+      "issue": "Denial-message timeout reproduced on the pre-fix JAR. Test setup now waits for client acknowledgement of teleport; all original assertions retained and explicit permission precondition added."
+    },
+    {
+      "target": "paper 1.14.4 / 1.15.2 / 1.16.5",
+      "issue": "Workspace stall caused controller/cancellation failures; parallel run interrupted while 1.16.5 started, then affected and remaining targets rerun serially."
+    },
+    {
+      "target": "spigot 26.1",
+      "issue": "BuildTools decompiler failed; official build metadata hash exactly matched cached 26.1.2 JAR. Alias target then passed. Final matrix explicitly tests 26.1.2."
+    },
+    {
+      "target": "paper 26.1",
+      "issue": "Official API returned HTTP 404 version_not_found. Shared matrix corrected to published 26.1.2."
+    }
+  ],
+  "known_remaining_issue": {
+    "target": "Spigot 1.9.4",
+    "message": "One earlier run logged java.sql.SQLException: database schema has changed at SQLite.load during startup, despite 11 passing assertions. Concurrent schema initialization is a likely cause; this separate intermittent database issue is not fixed by the Folia scheduler change. A subsequent targeted run is included in final results.",
+    "evidence": [
+      "[22:34:20 WARN]: java.sql.SQLException: database schema has changed",
+      "at me.SuperRonanCraft.BetterRTP.references.database.SQLite.lambda$load$0(SQLite.java:72)",
+      "at me.SuperRonanCraft.BetterRTP.versions.AsyncHandler.lambda$async$0(AsyncHandler.java:17)"
+    ]
+  },
+  "test_fixture_revision_note": "Most matrix results use the original fixture. The final Spigot 1.8.8/1.9.4/1.12.2/26.1.2 and Paper 26.1.2 runs use acknowledged setup teleportation and the added permission precondition. Assertions and timeouts were not relaxed."
+}

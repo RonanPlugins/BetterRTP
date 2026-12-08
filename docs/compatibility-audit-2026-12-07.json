@@ -1,0 +1,402 @@
+[
+  {
+    "server": "spigot",
+    "version": "1.8.8",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "CraftBukkit git-Spigot-3c60ece-741a1bd (MC: 1.8.8)",
+    "results": "build/spigot-testing/1.8.8/results"
+  },
+  {
+    "server": "spigot",
+    "version": "1.9.4",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "CraftBukkit git-Spigot-2f34086-e1d3516 (MC: 1.9.4)",
+    "results": "build/spigot-testing/1.9.4/results"
+  },
+  {
+    "server": "spigot",
+    "version": "1.10.2",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "CraftBukkit git-Spigot-acf3cd4-e669d32 (MC: 1.10.2)",
+    "results": "build/spigot-testing/1.10.2/results"
+  },
+  {
+    "server": "spigot",
+    "version": "1.11.2",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "CraftBukkit git-Spigot-1c5d3d6-34612b0 (MC: 1.11.2)",
+    "results": "build/spigot-testing/1.11.2/results"
+  },
+  {
+    "server": "spigot",
+    "version": "1.12.2",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "CraftBukkit git-Spigot-79a30d7-f4830a1 (MC: 1.12.2)",
+    "results": "build/spigot-testing/1.12.2/results"
+  },
+  {
+    "server": "spigot",
+    "version": "1.13.2",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "CraftBukkit git-Spigot-1a3504a-06534f2 (MC: 1.13.2)",
+    "results": "build/spigot-testing/1.13.2/results"
+  },
+  {
+    "server": "spigot",
+    "version": "1.14.4",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "CraftBukkit git-Spigot-cbd1a1b-3405493 (MC: 1.14.4)",
+    "results": "build/spigot-testing/1.14.4/results"
+  },
+  {
+    "server": "spigot",
+    "version": "1.15.2",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "CraftBukkit git-Spigot-a99063f-8731c97 (MC: 1.15.2)",
+    "results": "build/spigot-testing/1.15.2/results"
+  },
+  {
+    "server": "spigot",
+    "version": "1.16.5",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "CraftBukkit 3096a-Spigot-9fb885e-af1a232 (MC: 1.16.5)",
+    "results": "build/spigot-testing/1.16.5/results"
+  },
+  {
+    "server": "spigot",
+    "version": "1.17.1",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "CraftBukkit 3284a-Spigot-3892929-0ab8487 (MC: 1.17.1)",
+    "results": "build/spigot-testing/1.17.1/results"
+  },
+  {
+    "server": "spigot",
+    "version": "1.18.2",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "CraftBukkit 3498-Spigot-b081915-10ba1be (MC: 1.18.2)",
+    "results": "build/spigot-testing/1.18.2/results"
+  },
+  {
+    "server": "spigot",
+    "version": "1.19.4",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "CraftBukkit 3763-Spigot-7d7b241-5a5e43e (MC: 1.19.4)",
+    "results": "build/spigot-testing/1.19.4/results"
+  },
+  {
+    "server": "spigot",
+    "version": "1.20.1",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "CraftBukkit 3871-Spigot-d2eba2c-3f9263b (MC: 1.20.1)",
+    "results": "build/spigot-testing/1.20.1/results"
+  },
+  {
+    "server": "spigot",
+    "version": "1.20.4",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "CraftBukkit 4090-Spigot-b754dcc-38b1f49 (MC: 1.20.4)",
+    "results": "build/spigot-testing/1.20.4/results"
+  },
+  {
+    "server": "spigot",
+    "version": "1.20.6",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "CraftBukkit 4195-b-Spigot-f6a4805-6524758 (MC: 1.20.6)",
+    "results": "build/spigot-testing/1.20.6/results"
+  },
+  {
+    "server": "spigot",
+    "version": "1.21.4",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "CraftBukkit 4458-Spigot-73860e0-fb3f2b6 (MC: 1.21.4)",
+    "results": "build/spigot-testing/1.21.4/results"
+  },
+  {
+    "server": "spigot",
+    "version": "1.21.11",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "CraftBukkit 4598-Spigot-56165ca-d74c5d8 (MC: 1.21.11 Unobfuscated)",
+    "results": "build/spigot-testing/1.21.11/results"
+  },
+  {
+    "server": "spigot",
+    "version": "26.1.2",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "Spigot 4632-Spigot-566f972-690a402 (MC: 26.1.2)",
+    "results": "build/spigot-testing/26.1.2/results"
+  },
+  {
+    "server": "spigot",
+    "version": "26.2",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "Spigot 4648-Spigot-8db49a2-96ae8cd (MC: 26.2)",
+    "results": "build/spigot-testing/26.2/results"
+  },
+  {
+    "server": "spigot",
+    "version": "26.3",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "Spigot 4665-Spigot-bed90fc-227878d (MC: 26.3)",
+    "results": "build/spigot-testing/26.3/results"
+  },
+  {
+    "server": "paper",
+    "version": "1.8.8",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "CraftBukkit git-PaperSpigot-445 (MC: 1.8.8)",
+    "results": "build/spigot-testing/paper-1.8.8/results"
+  },
+  {
+    "server": "paper",
+    "version": "1.9.4",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "Paper git-Paper-775 (MC: 1.9.4)",
+    "results": "build/spigot-testing/paper-1.9.4/results"
+  },
+  {
+    "server": "paper",
+    "version": "1.10.2",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "Paper git-Paper-918 (MC: 1.10.2)",
+    "results": "build/spigot-testing/paper-1.10.2/results"
+  },
+  {
+    "server": "paper",
+    "version": "1.11.2",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "Paper git-Paper-1106 (MC: 1.11.2)",
+    "results": "build/spigot-testing/paper-1.11.2/results"
+  },
+  {
+    "server": "paper",
+    "version": "1.12.2",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "Paper git-Paper-1620 (MC: 1.12.2)",
+    "results": "build/spigot-testing/paper-1.12.2/results"
+  },
+  {
+    "server": "paper",
+    "version": "1.13.2",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "Paper git-Paper-657 (MC: 1.13.2)",
+    "results": "build/spigot-testing/paper-1.13.2/results"
+  },
+  {
+    "server": "paper",
+    "version": "1.14.4",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "Paper git-Paper-245 (MC: 1.14.4)",
+    "results": "build/spigot-testing/paper-1.14.4/results"
+  },
+  {
+    "server": "paper",
+    "version": "1.15.2",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "Paper git-Paper-393 (MC: 1.15.2)",
+    "results": "build/spigot-testing/paper-1.15.2/results"
+  },
+  {
+    "server": "paper",
+    "version": "1.16.5",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "Paper git-Paper-794 (MC: 1.16.5)",
+    "results": "build/spigot-testing/paper-1.16.5/results"
+  },
+  {
+    "server": "paper",
+    "version": "1.17.1",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "Paper git-Paper-411 (MC: 1.17.1)",
+    "results": "build/spigot-testing/paper-1.17.1/results"
+  },
+  {
+    "server": "paper",
+    "version": "1.18.2",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "Paper git-Paper-388 (MC: 1.18.2)",
+    "results": "build/spigot-testing/paper-1.18.2/results"
+  },
+  {
+    "server": "paper",
+    "version": "1.19.4",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "Paper git-Paper-550 (MC: 1.19.4)",
+    "results": "build/spigot-testing/paper-1.19.4/results"
+  },
+  {
+    "server": "paper",
+    "version": "1.20.1",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "Paper git-Paper-196 (MC: 1.20.1)",
+    "results": "build/spigot-testing/paper-1.20.1/results"
+  },
+  {
+    "server": "paper",
+    "version": "1.20.4",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "Paper git-Paper-499 (MC: 1.20.4)",
+    "results": "build/spigot-testing/paper-1.20.4/results"
+  },
+  {
+    "server": "paper",
+    "version": "1.20.6",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "Paper 1.20.6-151-a4f0f5c (MC: 1.20.6)",
+    "results": "build/spigot-testing/paper-1.20.6/results"
+  },
+  {
+    "server": "paper",
+    "version": "1.21.4",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "Paper 1.21.4-232-12d8fe0 (MC: 1.21.4)",
+    "results": "build/spigot-testing/paper-1.21.4/results"
+  },
+  {
+    "server": "paper",
+    "version": "1.21.11",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "Paper 1.21.11-132-c5eb079 (MC: 1.21.11)",
+    "results": "build/spigot-testing/paper-1.21.11/results"
+  },
+  {
+    "server": "paper",
+    "version": "26.1.2",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "Paper 26.1.2-74-e4e17fc (MC: 26.1.2)",
+    "results": "build/spigot-testing/paper-26.1.2/results"
+  },
+  {
+    "server": "paper",
+    "version": "26.2",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "Paper 26.2-135-e4d6dfd (MC: 26.2)",
+    "results": "build/spigot-testing/paper-26.2/results"
+  },
+  {
+    "server": "paper",
+    "version": "26.3",
+    "status": "PASS",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "server_build": "Paper 26.3-273-f9a9898 (MC: 26.3)",
+    "results": "build/spigot-testing/paper-26.3/results"
+  }
+]

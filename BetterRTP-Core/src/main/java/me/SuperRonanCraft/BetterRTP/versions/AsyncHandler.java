@@ -66,6 +66,17 @@ public class AsyncHandler {
         getFolia().runAtEntity(entity, task -> runnable.run());
     }
 
+    public static void syncAtEntity(Entity entity, Runnable runnable, Runnable retired) {
+        getFolia().runAtEntityWithFallback(entity, task -> runnable.run(), retired);
+    }
+
+    public static CompletableFuture<Boolean> teleportAsync(Entity entity, Location location) {
+        // PaperLib's Minecraft-version detection does not recognize every newer Folia release.
+        return BetterRTP.getInstance().getFoliaHandler().isFolia()
+                ? getFolia().teleportAsync(entity, location)
+                : PaperLib.teleportAsync(entity, location);
+    }
+
     public static WrappedTask asyncLater(Runnable runnable, long ticks) {
         return getFolia().runLaterAsync(runnable, ticks);
     }

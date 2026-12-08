@@ -6,7 +6,8 @@ import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-import io.papermc.lib.PaperLib;
+import me.SuperRonanCraft.BetterRTP.versions.AsyncHandler;
+import java.util.concurrent.CompletableFuture;
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.player.rtp.effects.RTPEffect_Titles;
 import me.SuperRonanCraft.BetterRTP.player.rtp.effects.RTPEffects;
@@ -48,14 +49,19 @@ public class RTPTeleport {
         getPl().getServer().getPluginManager().callEvent(event);
         if (!request.isActive()) return;
         Location loc = event.getLocation();
-        request.getOperation().complete(PaperLib.teleportAsync(p, loc), () -> {
-            if (!request.isActive()) return;
-            afterTeleport(p, loc, wPlayer, attempts, oldLoc, type);
-            if (sendi != p)
-                sendSuccessMsg(sendi, p.getName(), loc, wPlayer, false, attempts);
-            if (type == RTP_TYPE.JOIN && getPl().getSettings().isRtpOnFirstJoin_SetAsRespawn())
-                p.setBedSpawnLocation(loc, true);
-        }, () -> failedTeleport(p, sendi), request::logError);
+        AsyncHandler.teleportAsync(p, loc).whenComplete((success, error) -> request.onPlayer(() -> {
+            CompletableFuture<Boolean> outcome = new CompletableFuture<>();
+            if (error != null) outcome.completeExceptionally(error);
+            else outcome.complete(success);
+            request.getOperation().complete(outcome, () -> {
+                if (!request.isActive()) return;
+                afterTeleport(p, loc, wPlayer, attempts, oldLoc, type);
+                if (sendi != p)
+                    sendSuccessMsg(sendi, p.getName(), loc, wPlayer, false, attempts);
+                if (type == RTP_TYPE.JOIN && getPl().getSettings().isRtpOnFirstJoin_SetAsRespawn())
+                    p.setBedSpawnLocation(loc, true);
+            }, () -> failedTeleport(p, sendi), request::logError);
+        }));
     }
 
     //Effects

@@ -7,10 +7,15 @@ import me.SuperRonanCraft.BetterRTP.BetterRTP;
 public class FoliaHandler {
 
     private ServerImplementation SERVER_IMPLEMENTATION;
+    private boolean folia;
 
     public void load() {
-        this.SERVER_IMPLEMENTATION = new FoliaLib(BetterRTP.getInstance()).getImpl();
+        FoliaLib library = new FoliaLib(BetterRTP.getInstance());
+        this.SERVER_IMPLEMENTATION = library.getImpl();
+        this.folia = library.isFolia();
     }
+
+    public boolean isFolia() { return folia; }
 
     public ServerImplementation get() {
         return SERVER_IMPLEMENTATION;

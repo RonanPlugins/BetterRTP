@@ -12,3 +12,12 @@ BetterRTP.wiki/
 node_modules/
 
 /dist/
+
+# Real-server compatibility harness caches, worlds, logs and reports.
+tests/compatibility/.gradle/
+tests/compatibility/build/
+tests/compatibility/__pycache__/
+
+# Folia integration test worlds and reports.
+tests/folia/build/
+tests/folia/__pycache__/

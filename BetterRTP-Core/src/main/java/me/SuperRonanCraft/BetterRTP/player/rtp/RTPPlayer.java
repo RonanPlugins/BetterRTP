@@ -3,12 +3,10 @@ package me.SuperRonanCraft.BetterRTP.player.rtp;
 import java.util.concurrent.CompletableFuture;
 
 import org.bukkit.Bukkit;
-import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-import io.papermc.lib.PaperLib;
 import lombok.Getter;
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_FailedEvent;
@@ -60,7 +58,7 @@ public class RTPPlayer {
         else runSafely(continuation);
     }
 
-    void awaitChunk(CompletableFuture<Chunk> chunk, Runnable continuation) {
+    void awaitChunk(CompletableFuture<?> chunk, Runnable continuation) {
         chunk.whenComplete((result, error) -> runSafely(() -> {
             if (error != null) {
                 try { operation.finish(); } finally { logError(error); }
@@ -68,8 +66,12 @@ public class RTPPlayer {
         }));
     }
 
+    void onPlayer(Runnable action) {
+        runSafely(() -> AsyncHandler.syncAtEntity(player, () -> runSafely(action), operation::finish));
+    }
+
     void randomlyTeleport(CommandSender sendi) {
-        runSafely(() -> search(sendi));
+        onPlayer(() -> search(sendi));
     }
 
     private void search(CommandSender sendi) {
@@ -82,7 +84,7 @@ public class RTPPlayer {
             //Async Location finder
             if (event.isCancelled()) {
                 attempts++;
-                AsyncHandler.sync(() -> randomlyTeleport(sendi));
+                randomlyTeleport(sendi);
                 return;
             }
             AsyncHandler.async(() -> runSafely(() -> {
@@ -98,16 +100,8 @@ public class RTPPlayer {
                         loc = RandomLocation.generateLocation(worldPlayer);
                 }
                 attempts++; //Add an attempt
-                //Load chunk and find out if safe location (asynchronously)
-                AsyncHandler.sync(() -> runSafely(() -> {
-                    try { //Prior to 1.12 this async chunk will NOT work
-                        CompletableFuture<Chunk> chunk = PaperLib.getChunkAtAsync(loc);
-                        awaitChunk(chunk, () -> attempt(sendi, loc));
-                    } catch (IllegalStateException e) {
-                        //Legacy non-async support
-                        attempt(sendi, loc);
-                    }
-                }));
+                // Both synchronous fallback loading and block inspection require region ownership.
+                awaitChunk(AsyncHandler.atLoadedChunk(loc, () -> runSafely(() -> attempt(sendi, loc))), () -> {});
             }));
         }
     }
@@ -120,18 +114,20 @@ public class RTPPlayer {
         //Valid location?
         if (tpLoc != null && checkDepends(tpLoc)) {
             tpLoc.add(0.5, 0, 0.5); //Center location
-            if (getPl().getEco().charge(player, worldPlayer)) {
-                //Successfully found a safe location, set cooldown and teleport player.
-                if (worldPlayer.getPlayerInfo().isApplyCooldown() && HelperRTP_Check.applyCooldown(player))
-                    getPl().getCooldowns().add(player, worldPlayer.getWorld());
-                tpLoc.setYaw(player.getLocation().getYaw());
-                tpLoc.setPitch(player.getLocation().getPitch());
-                AsyncHandler.sync(() -> runSafely(() -> settings.teleport.sendPlayer(sendi, this, tpLoc)));
-            } else {
-                if (worldPlayer.getPlayerInfo().applyCooldown)
-                    getPl().getCooldowns().removeCooldown(player, worldPlayer.getWorld());
-                operation.finish();
-            }
+            onPlayer(() -> {
+                if (getPl().getEco().charge(player, worldPlayer)) {
+                    //Successfully found a safe location, set cooldown and teleport player.
+                    if (worldPlayer.getPlayerInfo().isApplyCooldown() && HelperRTP_Check.applyCooldown(player))
+                        getPl().getCooldowns().add(player, worldPlayer.getWorld());
+                    tpLoc.setYaw(player.getLocation().getYaw());
+                    tpLoc.setPitch(player.getLocation().getPitch());
+                    settings.teleport.sendPlayer(sendi, this, tpLoc);
+                } else {
+                    if (worldPlayer.getPlayerInfo().applyCooldown)
+                        getPl().getCooldowns().removeCooldown(player, worldPlayer.getWorld());
+                    operation.finish();
+                }
+            });
         } else {
             randomlyTeleport(sendi);
             QueueHandler.remove(loc);

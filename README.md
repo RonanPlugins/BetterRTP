@@ -111,3 +111,21 @@ An existing release is left untouched. Bump `BetterRTP-Core/pom.xml` to publish 
 Core release. An Addons-only version bump does not create a new Core release.
 SNAPSHOT versions are rejected. GitHub's built-in token needs Contents write
 permission, which the workflow declares. No extra publishing token is required.
+
+### Real-server compatibility testing
+
+The [compatibility harness](tests/compatibility/README.md) runs the Maven-built BetterRTP
+JAR through JUnit tests on real Spigot and Paper servers, from Minecraft 1.8.8 through
+26.3. It includes bot-driven RTP, permission, cooldown, cancellation and lifecycle checks.
+Run the complete matrix locally or dispatch the **Minecraft Compatibility** workflow;
+per-version reports distinguish test failures from servers that could not start.
+
+The [2026-12-07 audit](docs/compatibility-audit-2026-12-07.md) records all 40 passing
+targets, the tested artifact checksum and coverage limits.
+
+The separate [Folia suite](tests/folia/README.md) tests releases from 1.19.4 onward
+with real bots, concurrent cross-region RTP and lifecycle cancellation checks.
+
+The [Folia fix validation](docs/folia-fix-validation-2026-12-07.md) records the corrected
+RTP scheduling, 422 passing integration scenarios across 40 targets, and remaining
+coverage limits, including an intermittent SQLite startup issue observed during validation.
