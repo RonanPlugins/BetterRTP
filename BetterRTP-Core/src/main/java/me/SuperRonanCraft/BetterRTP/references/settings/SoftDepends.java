@@ -20,8 +20,8 @@ public class SoftDepends {
         FileOther.FILETYPE config = BetterRTP.getInstance().getFiles().getType(FileOther.FILETYPE.CONFIG);
         String pre = "Settings.Respect.";
         pl.getPlugin().setRespecting(config.getBoolean(pre + pl.getSetting_name()));
-        if (pl.getPlugin().isRespecting())
-            pl.getPlugin().setEnabled(Bukkit.getPluginManager().isPluginEnabled(pl.getPluginyml_name()));
+        pl.getPlugin().setEnabled(pl.getPlugin().isRespecting()
+                && Bukkit.getPluginManager().isPluginEnabled(pl.getPluginyml_name()));
         if (pl.getPlugin().isRespecting())
             debug("Respecting `" + pl.getSetting_name() + "` was " + (pl.getPlugin().enabled ? "SUCCESSFULLY" : "NOT") + " registered");
     }

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.ronanplugins.com/betterrtp/2",
+  "$id": "https://schemas.ronanplugins.com/betterrtp/3",
   "title": "BetterRTP editor configuration",
   "type": "object",
   "properties": {
@@ -10,6 +10,9 @@
         "Respect": {
           "type": "object",
           "properties": {
+            "Dominion": {
+              "type": "boolean"
+            },
             "MinePlots": {
               "type": "boolean"
             },
@@ -387,7 +390,7 @@
   "x-bettersync": {
     "format": 1,
     "plugin": "betterrtp",
-    "schemaVersion": "2",
+    "schemaVersion": "3",
     "displayName": "BetterRTP"
   },
   "required": [

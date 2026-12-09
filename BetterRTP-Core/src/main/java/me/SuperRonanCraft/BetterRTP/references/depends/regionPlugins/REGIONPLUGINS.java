@@ -5,6 +5,7 @@ import me.SuperRonanCraft.BetterRTP.references.settings.SoftDepends;
 
 @Getter
 public enum REGIONPLUGINS {
+    DOMINION("Dominion", new RTP_Dominion()),
     FACTIONSUUID("FactionsUUID", "Factions", new RTP_FactionsUUID()),
     GRIEFDEFENDER("GriefDefender", new RTP_GriefDefender()),
     GRIEFPREVENTION("GriefPrevention", new RTP_GriefPrevention()),

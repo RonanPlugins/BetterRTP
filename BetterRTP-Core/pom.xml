@@ -7,7 +7,7 @@
     <groupId>me.SuperRonanCraft</groupId>
     <artifactId>BetterRTP</artifactId>
     <packaging>jar</packaging>
-    <version>3.7.0</version>
+    <version>3.7.1</version>
 
     <!-- Upload patches to https://repo.ronanplugins.com/#/ -->
 
@@ -248,6 +248,13 @@
             <artifactId>paperlib</artifactId>
             <version>1.0.8</version>
             <scope>compile</scope>
+        </dependency>
+        <!-- Dominion supplies its API at runtime; do not bundle it. -->
+        <dependency>
+            <groupId>cn.lunadeer</groupId>
+            <artifactId>DominionAPI</artifactId>
+            <version>4.9.7</version>
+            <scope>provided</scope>
         </dependency>
         <!-- WorldGuard (https://dev.bukkit.org/projects/worldguard) -->
         <dependency> <!-- Saber Factions screws up if updated -->
