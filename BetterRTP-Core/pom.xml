@@ -184,11 +184,6 @@
             <id>factions-uuid</id>
             <url>https://ci.ender.zone/plugin/repository/everything/</url>
         </repository>
-        <!-- ProtocolLib Repo -->
-        <repository>
-            <id>dmulloy2-repo</id>
-            <url>https://repo.dmulloy2.net/nexus/repository/public/</url>
-        </repository>
         <!-- EssentialsX Repo -->
         <repository>
             <id>essentials-releases</id>
@@ -288,13 +283,6 @@
             <groupId>com.github.angeschossen</groupId>
             <artifactId>LandsAPI</artifactId>
             <version>6.28.11</version>
-            <scope>provided</scope>
-        </dependency>
-        <!-- ProtocolLib -->
-        <dependency>
-            <groupId>com.comphenix.protocol</groupId>
-            <artifactId>ProtocolLib</artifactId>
-            <version>5.3.0</version>
             <scope>provided</scope>
         </dependency>
         <!-- Towny (https://www.spigotmc.org/resources/towny.72694/) -->

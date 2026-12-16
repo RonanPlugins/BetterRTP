@@ -62,6 +62,10 @@ public class AsyncHandler {
         }
     }
 
+    public static boolean isOwnedByCurrentRegion(Entity entity) {
+        return getFolia().isOwnedByCurrentRegion(entity);
+    }
+
     public static void syncAtEntity(Entity entity, Runnable runnable) {
         getFolia().runAtEntity(entity, task -> runnable.run());
     }
