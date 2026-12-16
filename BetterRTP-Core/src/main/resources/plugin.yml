@@ -22,7 +22,6 @@ softdepend:
     - UltimateClaims #Respect UltimateClaims areas (https://songoda.com/marketplace/product/ultimateclaims-the-ultimate-claiming-plugin.65)
     - Pueblos #Respect Pueblos regions (https://www.spigotmc.org/resources/pueblos.91255/) (My Favorite :D)
     # Convince
-    - ProtocolLib
     - Multiverse-Core #Forcing Multiverse to load BEFORE BetterRTP
     - Essentials #adds `/back` support
     - PlaceholderAPI

@@ -49,6 +49,12 @@ public class FileOther {
             return config;
         }
 
+        @Override
+        public void migrateConfig() {
+            if (this == EFFECTS)
+                config.set("Sounds.ProtocolLibSound", null);
+        }
+
         public File getFile() {
             return file;
         }

@@ -80,6 +80,9 @@ public interface FileData {
         getConfig().set(path, value);
     }
 
+    // Apply migrations after successfully reading an existing file, before it is saved.
+    default void migrateConfig() {}
+
     //PROCCESSING
     default void load() {
         YamlConfiguration config = getConfig();
@@ -103,6 +106,7 @@ public interface FileData {
                 } else {
                     System.out.println("Input file was nulled " + fileName());
                 }
+                migrateConfig();
                 config.save(file);
             } catch (Exception e) {
                 e.printStackTrace();
