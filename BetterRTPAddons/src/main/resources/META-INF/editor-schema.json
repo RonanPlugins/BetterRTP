@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.ronanplugins.com/betterrtp-addons/2",
+  "$id": "https://schemas.ronanplugins.com/betterrtp-addons/3",
   "title": "BetterRTP Addons editor configuration",
   "type": "object",
   "properties": {
@@ -283,7 +283,7 @@
   "x-bettersync": {
     "format": 1,
     "plugin": "betterrtp-addons",
-    "schemaVersion": "2",
+    "schemaVersion": "3",
     "displayName": "BetterRTP Addons"
   },
   "required": [
