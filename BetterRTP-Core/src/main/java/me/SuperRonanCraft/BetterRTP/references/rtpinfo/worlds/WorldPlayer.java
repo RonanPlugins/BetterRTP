@@ -2,14 +2,13 @@ package me.SuperRonanCraft.BetterRTP.references.rtpinfo.worlds;
 
 import lombok.Getter;
 import me.SuperRonanCraft.BetterRTP.player.commands.RTP_SETUP_TYPE;
-import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTPSetupInformation;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_PlayerInfo;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_SHAPE;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_TYPE;
+import me.SuperRonanCraft.BetterRTP.references.rtpinfo.RTPBounds;
 import org.bukkit.Location;
 import org.bukkit.World;
-import org.bukkit.WorldBorder;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -29,6 +28,7 @@ public class WorldPlayer implements RTPWorld, RTPWorld_Defaulted {
     private WORLD_TYPE world_type;
     public WorldPermissionGroup config = null;
     private RTP_SHAPE shape;
+    @Getter private RTPBounds bounds;
     public RTP_SETUP_TYPE setup_type = RTP_SETUP_TYPE.DEFAULT;
     public String setup_name;
 
@@ -71,21 +71,11 @@ public class WorldPlayer implements RTPWorld, RTPWorld_Defaulted {
             list.addAll(biomes);
         }
         setBiomes(list);
-        //World border protection
-        if (getUseWorldborder()) {
-            WorldBorder border = getWorld().getWorldBorder();
-            int _borderRad = (int) border.getSize() / 2;
-            if (getMaxRadius() > _borderRad)
-                setMaxRadius(_borderRad);
-            setCenterX(border.getCenter().getBlockX());
-            setCenterZ(border.getCenter().getBlockZ());
-        }
-        //Make sure our borders will not cause an invalid integer
-        if (getMaxRadius() <= getMinRadius()) {
-            setMinRadius(BetterRTP.getInstance().getRTP().getRTPdefaultWorld().getMinRadius());
-            if (getMaxRadius() <= getMinRadius())
-                setMinRadius(0);
-        }
+        // Capture the effective horizontal bounds once for this request.
+        bounds = RTPBounds.resolve(this);
+        setCenterX(bounds.getCenterX());
+        setCenterZ(bounds.getCenterZ());
+        setMaxRadius(bounds.getMaxRadius());
         //MinY
         setMinY(world.getMinY());
         setMaxY(world.getMaxY());
@@ -96,22 +86,8 @@ public class WorldPlayer implements RTPWorld, RTPWorld_Defaulted {
         //BetterRTP.getInstance().getLogger().info("WorldPlayer Center x: " + CenterX);
     }
 
-    public static boolean checkIsValid(Location loc, RTPWorld rtpWorld) { //Will check if a previously given location is valid
-        if (loc.getWorld() != rtpWorld.getWorld())
-            return false;
-        int _xLMax = rtpWorld.getCenterX() - rtpWorld.getMaxRadius(); //I|-||
-        int _xLMin = rtpWorld.getCenterX() - rtpWorld.getMinRadius(); //|I-||
-        int _xRMax = rtpWorld.getCenterX() + rtpWorld.getMaxRadius(); //||-|I
-        int _xRMin = rtpWorld.getCenterX() + rtpWorld.getMinRadius(); //||-I|
-        int _xLoc = loc.getBlockX();
-        if (_xLoc < _xLMax || (_xLoc > _xLMin && _xLoc < _xRMin) || _xLoc > _xRMax)
-            return false;
-        int _zLMax = rtpWorld.getCenterZ() - rtpWorld.getMaxRadius(); //I|-||
-        int _zLMin = rtpWorld.getCenterZ() - rtpWorld.getMinRadius(); //|I-||
-        int _zRMax = rtpWorld.getCenterZ() + rtpWorld.getMaxRadius(); //||-|I
-        int _zRMin = rtpWorld.getCenterZ() + rtpWorld.getMinRadius(); //||-I|
-        int _zLoc = loc.getBlockX();
-        return _zLoc >= _zLMax && (_zLoc <= _zLMin || _zLoc >= _zRMin) && _zLoc <= _zRMax;
+    public static boolean checkIsValid(Location loc, RTPWorld rtpWorld) {
+        return RTPBounds.of(rtpWorld).contains(loc);
     }
 
     @NotNull
