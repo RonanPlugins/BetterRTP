@@ -79,6 +79,60 @@
         }
       }
     },
+    "FloorRipple": {
+      "type": "object",
+      "description": "Client-side floor ripple animation. Requires ProtocolLib.",
+      "properties": {
+        "Enabled": {
+          "type": "boolean"
+        },
+        "OnDeparture": {
+          "type": "boolean"
+        },
+        "OnArrival": {
+          "type": "boolean"
+        },
+        "Materials": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Solid block materials, cycled between rings."
+        },
+        "Radius": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "WaveWidth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 13
+        },
+        "WaveInterval": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "RestoreDelay": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "FollowTerrain": {
+          "type": "boolean"
+        },
+        "VisibleToOthers": {
+          "type": "boolean"
+        },
+        "ViewDistance": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128
+        }
+      }
+    },
     "MagicStick": {
       "type": "object",
       "properties": {
@@ -237,6 +291,7 @@
     "Logger",
     "Portals",
     "ExtraEffects",
+    "FloorRipple",
     "MagicStick",
     "Commands",
     "Parties",
