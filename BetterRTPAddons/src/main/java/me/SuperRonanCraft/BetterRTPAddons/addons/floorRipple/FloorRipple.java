@@ -31,6 +31,7 @@ final class FloorRipple {
 
     private volatile Settings settings;
     private final ConcurrentMap<UUID, Viewer> viewers = new ConcurrentHashMap<>();
+    private final ConcurrentMap<UUID, Object> pendingArrivals = new ConcurrentHashMap<>();
     private final AtomicBoolean warned = new AtomicBoolean();
 
     boolean load(ConfigurationSection config) {
@@ -60,12 +61,78 @@ final class FloorRipple {
         // Invalidate queued frames before restoring. Keep the overlay identities across a reload
         // so an old restoration cannot overwrite a newer ripple.
         settings = null;
+        pendingArrivals.clear();
         for (Viewer viewer : viewers.values())
             restore(viewer, new ArrayList<>(viewer.overlays.values()));
     }
 
     void forget(Player player) {
+        cancelArrival(player);
         viewers.remove(player.getUniqueId());
+    }
+
+    void cancelArrival(Player player) {
+        pendingArrivals.remove(player.getUniqueId());
+    }
+
+    /** Wait for the floor, including when ExtraEffects.YOffset teleports a player into the air. */
+    void startArrival(Player player) {
+        Settings run = settings;
+        cancelArrival(player);
+        if (run == null || !run.onArrival)
+            return;
+        UUID id = player.getUniqueId();
+        Object token = new Object();
+        pendingArrivals.put(id, token);
+        AsyncHandler.syncAtEntity(player, () -> awaitFloor(player, run, token, player.getLocation(), 67),
+                () -> pendingArrivals.remove(id, token));
+    }
+
+    private void awaitFloor(Player player, Settings run, Object token, Location origin, int remaining) {
+        UUID id = player.getUniqueId();
+        if (settings != run || pendingArrivals.get(id) != token || !player.isOnline()) {
+            pendingArrivals.remove(id, token);
+            return;
+        }
+        Location here = player.getLocation();
+        double dx = here.getX() - origin.getX(), dz = here.getZ() - origin.getZ();
+        // Do not leave a pending effect following the player after an unrelated teleport, or
+        // wait indefinitely if they fly away. All block reads are in the player's own chunk.
+        if (!origin.getWorld().equals(here.getWorld()) || dx * dx + dz * dz > 64 || remaining <= 0) {
+            pendingArrivals.remove(id, token);
+            return;
+        }
+        try {
+            if (hasFloor(here, run.followTerrain)) {
+                if (pendingArrivals.remove(id, token))
+                    start(player, here, true);
+                return;
+            }
+        } catch (RuntimeException | LinkageError error) {
+            pendingArrivals.remove(id, token);
+            warn(error);
+            return;
+        }
+        // Poll on the entity scheduler without delaying the actual RTP (up to ten seconds).
+        AsyncHandler.syncLater(() -> {
+            if (settings == run && pendingArrivals.get(id) == token)
+                AsyncHandler.syncAtEntity(player, () -> awaitFloor(player, run, token, origin, remaining - 1),
+                        () -> pendingArrivals.remove(id, token));
+        }, 2);
+    }
+
+    private boolean hasFloor(Location here, boolean follow) {
+        if (!loaded(here))
+            return false;
+        World world = here.getWorld();
+        int max = world.getMaxHeight(), min = minimumHeight(world);
+        int floorY = here.getBlockY() - 1;
+        for (int offset = 0; offset <= (follow ? 3 : 0); offset++) {
+            int y = floorY - offset;
+            if (y >= min && y < max && world.getBlockAt(here.getBlockX(), y, here.getBlockZ()).getType().isSolid())
+                return true;
+        }
+        return false;
     }
 
     void start(Player subject, Location location, boolean arrival) {

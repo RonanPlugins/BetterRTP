@@ -55,13 +55,15 @@ public class AddonFloorRipple implements Addon, Listener {
     public void onTeleport(RTP_TeleportPostEvent event) {
         if (ripple == null)
             return;
-        ripple.start(event.getPlayer(), event.getPlayer().getLocation(), true);
+        ripple.startArrival(event.getPlayer());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDeparture(RTP_TeleportPreEvent event) {
-        if (ripple != null)
+        if (ripple != null) {
+            ripple.cancelArrival(event.getP());
             ripple.start(event.getP(), event.getP().getLocation(), false);
+        }
     }
 
     @EventHandler
