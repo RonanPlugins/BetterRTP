@@ -29,6 +29,21 @@ ExtraEffects:
     Enabled: true
     Offset: 50
 
+##Addon FloorRipple (requires ProtocolLib; client-side only)
+FloorRipple:
+  Enabled: true
+  OnDeparture: false # Animate when RTP starts (does not delay teleporting)
+  OnArrival: true
+  Materials:
+    - GOLD_BLOCK
+  Radius: 5 # Blocks, 1-12
+  WaveWidth: 2 # Rings
+  WaveInterval: 2 # Ticks between rings
+  RestoreDelay: 10 # Additional ticks before each ring fades
+  FollowTerrain: true # Search up/down up to 3 blocks
+  VisibleToOthers: true
+  ViewDistance: 32 # Blocks
+
 ##Addon MagicStick
 MagicStick:
   Enabled: false
