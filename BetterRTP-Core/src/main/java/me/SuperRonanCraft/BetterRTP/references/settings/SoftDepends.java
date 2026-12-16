@@ -21,12 +21,21 @@ public class SoftDepends {
         String pre = "Settings.Respect.";
         pl.getPlugin().setRespecting(config.getBoolean(pre + pl.getSetting_name()));
         pl.getPlugin().setEnabled(pl.getPlugin().isRespecting()
-                && Bukkit.getPluginManager().isPluginEnabled(pl.getPluginyml_name()));
+                && isDependencyEnabled(pl));
         if (pl.getPlugin().isRespecting())
             debug("Respecting `" + pl.getSetting_name() + "` was " + (pl.getPlugin().enabled ? "SUCCESSFULLY" : "NOT") + " registered");
     }
 
 
+
+    private boolean isDependencyEnabled(REGIONPLUGINS pl) {
+        if (Bukkit.getPluginManager().isPluginEnabled(pl.getPluginyml_name()))
+            return true;
+        for (String alias : pl.getPluginyml_aliases())
+            if (Bukkit.getPluginManager().isPluginEnabled(alias))
+                return true;
+        return false;
+    }
 
     @Setter
     @Getter

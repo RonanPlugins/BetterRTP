@@ -5,6 +5,7 @@ author: SuperRonanCraft
 folia-supported: true #As of 3.6.8 thanks to LOOHP#6007, TechnicallyCoded#9095 and loving11ish#2066
 softdepend:
     - Dominion #Respect Dominion claims (https://github.com/LunaDeerMC/Dominion)
+    - MinePlots #Respect MinePlots plots (https://builtbybit.com/resources/mineplots.21646/)
     - Vault
     - WorldGuard #Respect WorldGuard areas (https://dev.bukkit.org/projects/worldguard)
     - GriefPrevention #Respect GriefPrevention areas (https://www.spigotmc.org/resources/griefprevention.1884/)
@@ -18,9 +19,13 @@ softdepend:
     - Residence #Respect Residence areas (https://www.spigotmc.org/resources/residence.11480/)
     - Kingdoms #Respect KingdomsX areas (https://www.spigotmc.org/resources/kingdomsx.77670/)
     - hClaims #Respect hClaims areas (https://www.spigotmc.org/resources/hclaims.90540/)
+    - hClaim #Legacy name used by the hClaims hook
     - GriefDefender #Respect GriefDefender areas (https://www.spigotmc.org/resources/griefdefender.68900/)
     - UltimateClaims #Respect UltimateClaims areas (https://songoda.com/marketplace/product/ultimateclaims-the-ultimate-claiming-plugin.65)
     - Pueblos #Respect Pueblos regions (https://www.spigotmc.org/resources/pueblos.91255/) (My Favorite :D)
+    - HuskTowns #Respect HuskTowns areas (https://www.spigotmc.org/resources/husktowns.92672/)
+    - FactionsBridge #Respect FactionsBridge claims (https://www.spigotmc.org/resources/factionsbridge.89716/)
+    - CrashClaim #Respect CrashClaim areas (https://www.spigotmc.org/resources/crashclaim-claiming-plugin.94037/)
     # Convince
     - Multiverse-Core #Forcing Multiverse to load BEFORE BetterRTP
     - Essentials #adds `/back` support

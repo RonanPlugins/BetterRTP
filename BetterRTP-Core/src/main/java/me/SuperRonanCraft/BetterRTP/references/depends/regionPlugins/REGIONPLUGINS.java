@@ -9,7 +9,7 @@ public enum REGIONPLUGINS {
     FACTIONSUUID("FactionsUUID", "Factions", new RTP_FactionsUUID()),
     GRIEFDEFENDER("GriefDefender", new RTP_GriefDefender()),
     GRIEFPREVENTION("GriefPrevention", new RTP_GriefPrevention()),
-    HCLAIMS("hClaims", "hClaim", new RTP_hClaims()),
+    HCLAIMS("hClaims", "hClaims", new RTP_hClaims(), "hClaim"),
     HUSKCLAIMS("HuskClaims", new RTP_HuskClaims()),
     HUSKTOWNS("HuskTowns", new RTP_HuskTowns()),
     KINGDOMSX("KingdomsX", "Kingdoms", new RTP_KingdomsX()),
@@ -28,15 +28,17 @@ public enum REGIONPLUGINS {
     private final SoftDepends.RegionPlugin plugin = new SoftDepends.RegionPlugin();
     private final String setting_name, pluginyml_name;
     private final RegionPluginCheck validator;
+    private final String[] pluginyml_aliases;
 
     REGIONPLUGINS(String all_name, RegionPluginCheck validator) {
         this(all_name, all_name, validator);
     }
 
-    REGIONPLUGINS(String setting_name, String pluginyml_name, RegionPluginCheck validator) {
+    REGIONPLUGINS(String setting_name, String pluginyml_name, RegionPluginCheck validator, String... pluginyml_aliases) {
         this.setting_name = setting_name;
         this.pluginyml_name = pluginyml_name;
         this.validator = validator;
+        this.pluginyml_aliases = pluginyml_aliases;
     }
 
     public boolean isEnabled() {
