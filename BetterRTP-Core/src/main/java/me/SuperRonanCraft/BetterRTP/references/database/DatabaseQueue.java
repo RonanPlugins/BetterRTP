@@ -4,10 +4,10 @@ import lombok.Getter;
 import lombok.NonNull;
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.QueueData;
+import me.SuperRonanCraft.BetterRTP.references.rtpinfo.RTPBounds;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.QueueGenerator;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.QueueHandler;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.worlds.RTPWorld;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 
@@ -59,6 +59,7 @@ public class DatabaseQueue extends SQLite {
 
     public List<QueueData> getInRange(QueueRangeData range) {
         final List<QueueData> queueDataList = new ArrayList<>();
+        if (!range.bounds.isValid()) return queueDataList;
         try {
             SQLiteExecutor.EXECUTOR.submit(() -> {
                 Connection conn = null;
@@ -70,7 +71,7 @@ public class DatabaseQueue extends SQLite {
                             + COLUMNS.WORLD.name + " = ? AND "
                             + COLUMNS.X.name + " BETWEEN ? AND ?"
                             + " AND " + COLUMNS.Z.name + " BETWEEN ? AND ?"
-                            + " ORDER BY RANDOM() LIMIT " + (QueueGenerator.queueMax + 1)
+                            + " ORDER BY RANDOM()"
                     );
                     ps.setString(1, range.getWorld().getName());
                     ps.setInt(2, range.getXLow());
@@ -78,16 +79,14 @@ public class DatabaseQueue extends SQLite {
                     ps.setInt(4, range.getZLow());
                     ps.setInt(5, range.getZHigh());
                     rs = ps.executeQuery();
-                    while (rs.next()) {
+                    // Apply the exact shape before limiting the result, not after taking a random SQL subset.
+                    while (queueDataList.size() <= QueueGenerator.queueMax && rs.next()) {
                         long x = rs.getLong(COLUMNS.X.name);
                         long z = rs.getLong(COLUMNS.Z.name);
-                        String worldName = rs.getString(COLUMNS.WORLD.name);
+                        if (!range.bounds.contains(x, z)) continue;
                         int id = rs.getInt(COLUMNS.ID.name);
                         long generated = rs.getLong(COLUMNS.GENERATED.name);
-                        World world = Bukkit.getWorld(worldName);
-                        if (world != null) {
-                            queueDataList.add(new QueueData(new Location(world, x, 69, z), generated, id));
-                        }
+                        queueDataList.add(new QueueData(new Location(range.getWorld(), x, 69, z), generated, id));
                     }
                 } catch (SQLException ex) {
                     BetterRTP.getInstance().getLogger().log(Level.SEVERE, Errors.sqlConnectionExecute(), ex);
@@ -178,12 +177,19 @@ public class DatabaseQueue extends SQLite {
         int zLow, zHigh;
         World world;
 
+        private final RTPBounds bounds;
+
         public QueueRangeData(RTPWorld rtpWorld) {
-            this.xLow = rtpWorld.getCenterX() - rtpWorld.getMaxRadius();
-            this.xHigh = rtpWorld.getCenterX() + rtpWorld.getMaxRadius();
-            this.zLow = rtpWorld.getCenterZ() - rtpWorld.getMaxRadius();
-            this.zHigh = rtpWorld.getCenterZ() + rtpWorld.getMaxRadius();
-            this.world = rtpWorld.getWorld();
+            this(RTPBounds.of(rtpWorld));
+        }
+
+        public QueueRangeData(RTPBounds bounds) {
+            this.bounds = bounds;
+            this.xLow = bounds.getXLow();
+            this.xHigh = bounds.getXHigh();
+            this.zLow = bounds.getZLow();
+            this.zHigh = bounds.getZHigh();
+            this.world = bounds.getWorld();
         }
     }
 }

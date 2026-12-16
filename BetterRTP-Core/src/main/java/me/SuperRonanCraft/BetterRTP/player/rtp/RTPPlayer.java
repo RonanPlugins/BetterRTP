@@ -14,6 +14,7 @@ import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_FindLocationEven
 import me.SuperRonanCraft.BetterRTP.references.helpers.HelperRTP_Check;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.QueueData;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.QueueHandler;
+import me.SuperRonanCraft.BetterRTP.references.rtpinfo.RTPBounds;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.RandomLocation;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.worlds.WorldPlayer;
 import me.SuperRonanCraft.BetterRTP.versions.AsyncHandler;
@@ -87,19 +88,29 @@ public class RTPPlayer {
                 randomlyTeleport(sendi);
                 return;
             }
+            RTPBounds bounds = RTPBounds.of(worldPlayer);
+            if (!bounds.isValid()) {
+                metMax(sendi, player);
+                return;
+            }
+            Location external = event.getLocation() == null ? null : event.getLocation().clone();
             AsyncHandler.async(() -> runSafely(() -> {
                 Location loc;
-                if (event.getLocation() != null) // && WorldPlayer.checkIsValid(event.getLocation(), pWorld))
-                    loc = event.getLocation();
+                if (bounds.contains(external))
+                    loc = external;
                 else {
                     QueueData queueData = QueueHandler.getRandomAsync(worldPlayer);
                     //BetterRTP.getInstance().getLogger().warning("Center x " + worldPlayer.getCenterX());
                     if (queueData != null)
                         loc = queueData.getLocation();
                     else
-                        loc = RandomLocation.generateLocation(worldPlayer);
+                        loc = RandomLocation.generateLocation(bounds);
                 }
                 attempts++; //Add an attempt
+                if (!bounds.contains(loc)) {
+                    randomlyTeleport(sendi);
+                    return;
+                }
                 // Both synchronous fallback loading and block inspection require region ownership.
                 awaitChunk(AsyncHandler.atLoadedChunk(loc, () -> runSafely(() -> attempt(sendi, loc))), () -> {});
             }));
