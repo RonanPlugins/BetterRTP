@@ -73,7 +73,7 @@ public class DatabasePlayers extends SQLite {
         try {
             return SQLiteExecutor.EXECUTOR.submit(() -> {
                 try (Connection conn = getSQLConnection();
-                     PreparedStatement ps = conn.prepareStatement("SELECT * FROM " + tables.get(0) + " WHERE " + COLUMNS.UUID.name + " = ?")) {
+                     PreparedStatement ps = conn.prepareStatement("SELECT * FROM " + quoteIdentifier(tables.get(0)) + " WHERE " + COLUMNS.UUID.name + " = ?")) {
                     ps.setString(1, uuid.toString());
                     try (ResultSet rs = ps.executeQuery()) {
                         if (rs.next())
@@ -98,7 +98,7 @@ public class DatabasePlayers extends SQLite {
 
     public void setData(Snapshot data) {
         SQLiteExecutor.EXECUTOR.submit(() -> {
-            String sql = "INSERT OR REPLACE INTO " + tables.get(0) + " ("
+            String sql = "INSERT OR REPLACE INTO " + quoteIdentifier(tables.get(0)) + " ("
                     + COLUMNS.UUID.name + ", " + COLUMNS.COUNT.name + ", "
                     + COLUMNS.LAST_COOLDOWN_DATE.name + ") VALUES(?, ?, ?)";
             List<Object> params = java.util.Arrays.asList(data.uuid.toString(), data.count, data.cooldown);
