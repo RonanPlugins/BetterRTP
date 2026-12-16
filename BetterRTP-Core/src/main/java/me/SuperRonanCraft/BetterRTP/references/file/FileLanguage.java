@@ -47,7 +47,7 @@ public class FileLanguage implements FileData {
             if (in == null)
                 in = plugin().getResource(fileName.replace(File.separator, "/"));
             if (in != null) {
-                config.setDefaults(YamlConfiguration.loadConfiguration(new InputStreamReader(in)));
+                config.setDefaults(YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8)));
                 config.options().copyDefaults(true);
                 in.close();
             }
@@ -66,6 +66,7 @@ public class FileLanguage implements FileData {
             "da.yml", //Danish (Janbchr)
             "de.yml", //German (IBimsDaNico#8690)
             "es.yml", //Spanish (emgv)
+            "et.yml", //Estonian (eesti2rikas)
             "fr.yml", //French (At0micA55 & Mrflo67)
             "he.yml", //Hebrew (thefourcraft)
             "hu.yml", //Hungarian (Has-X)
