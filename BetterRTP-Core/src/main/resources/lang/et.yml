@@ -1,0 +1,68 @@
+# Estonian translation contributed by eesti2rikas (GitHub issue #231).
+# Help translate this file into more languages!
+Messages:
+  Prefix: '&7[&6BetterRTP&7] '
+  Success: ## Placeholders! %x% %y% and %z% are the x, y, and z coordinates that the player is being teleported to! #
+    Paid: '&aTeid on teleporteeritud&7 x=%x% y=%y% z=%z% &c$%price%&7 raha eest!'
+    Bypass: '&aTeid on teleporteeritud&7 x=%x% y=%y% z=%z%'
+    Loading: '&aTurvaline koht leitud! &7Laadime kohta...'
+    Teleport: '&aTeleportimine... &fpalun oodake, kuni leiame turvalise asukoha!'
+  Failed:
+    Price: '&cEbapiisava raha tõttu ei saanud rtp-d teha! &7Teil peab olema vähemalt $%price% &7 raha, et rtp-da!'
+    NotSafe: '&c%attempts% katsega ei leitud turvalist kohta! &7Te ei saanud RTP-d!'
+    Hunger: '&cEi saanud rtp-da, sest sa oled... &7liiga näljane&c, söö midagi, sõber!'
+  Other:
+    Success: '&a%player% on teleporteeritud&7 x=%x% y=%y% z=%z%'
+    NotSafe: '&c%attempts% katsega ei leitud turvalist kohta! &7%player% ei olnud rtp''d!'
+    Biome: '&cTundub, et biome&7 %biome%&c pole olemas! &7Proovige kasutada tabeliloendit'
+  Reload: '&eKonfiguratsiooni uuesti laadimine õnnestus!'
+  Update: '&7Pistikprogrammi &6BetterRTP &7versioon &e#%newVersion% &7on saadaval. Teie versioon on &e#%currentVersion%'
+  NoPermission:
+    Basic: '&cVabandust! &7Teil pole selle käsu kasutamiseks luba! &8Luba: %permission%'
+    World: '&cVabandust! &7Teil ei ole %world% maailmas RTP-d lubatud! &8Luba: %permission%'
+  DisabledWorld: '&cKeelatud maailm %world%! &7 RTP-da ei saanud!'
+  Cooldown: '&cVabandust! &7Te ei saa &c%time%&7 rtp-d kasutada!'
+  Locked: '&cVabandust! &7Olete kõik oma RTP-d ära kasutanud!'
+  Invalid: '&cVigane argument. Proovi ''/%command% help'''
+  NotOnline: '&cMängija &7%player% &cpole võrgus!'
+  Delay: '&aTeleportimine &f%time% &asekundi pärast! Ära liiguta!'
+  Moved: '&cOlete liikunud! &7RTP tühistati!'
+  NotExist: '&cPaistab, et maailma &7%world% &cpole olemas!'
+  Already: '&cOih! &7Tundub, et olete juba rtp-ga tegelemas, ole kannatlik!'
+  Sign: '&7Käsumärk on loodud! &7Käsk on... ''&f/rtp %command%&7'''
+  Edit:
+    Error: '&cViga! &7Sisestatud on vigane sisend!'
+    Set: '&bEdu! &7%type% väärtuseks on määratud %value%'
+    Remove: '&cEemaldatud! &7Eemaldasite kohandatud maailma %world%'
+
+Help:
+  Prefix: '&e&m-----&6&l BetterRTP &8| Abi &e&m-----'
+  Main: ' &7- &e/%command% &7- Teleporteerib teid juhuslikult!'
+  Biome: ' &7- &e/%command% biome <biome1, biome2...> &7- Teleporteeruge juhuslikult nende bioomidega'
+  Edit: ' &7- &e/%command% edit <default/world> [args...] &7- Muutke mõnda pistikprogrammi seadet'
+  EditorSync: ' &7- &e/%command% editorsync <token> &7- Rakendage veebiredaktoris salvestatud konfiguratsioon'
+  Editor: ' &7- &e/%command% editor &7- Avage veebiredaktor konfiguratsiooni lihtsamaks muutmiseks'
+  Help: ' &7- &e/%command% help &7- Näitab abinimekirja'
+  Info: ' &7- &e/%command% info [world/particles/shapes/potion_effects] &7- Vaadake konkreetset teavet pistikprogrammi parameetrite kohta'
+  Player: ' &7- &e/%command% player <player> [world] [biome1, biome2...] &7- Teleportige juhuslikult teine mängija'
+  Reload: ' &7- &e/%command% reload &7- Laadib pistikprogrammi uuesti'
+  Settings: ' &7- &e/%command% settings &7- Tõmmake üles juhend ja muutke mõnda seadet'
+  Test: ' &7- &e/%command% test &7- Katsetage programmi efekte pärast teleporti ilma liigutamata'
+  Version: ' &7- &e/%command% version &7- Vaadake hetkel jooksvat versioon'
+  World: ' &7- &e/%command% world <world> [biome1, biome2...] &7- Juhuslikult teleportreeruge teise maailma'
+  Location: ' &7- &e/%command% location <location_name> &7- Rtp, kasutades konkreetset asukohta'
+
+Usage:
+  Player: '&cKasutus&7: /%command% player <player> [world] [biome1, biome2]'
+  World: '&cKasutus&7: /%command% world <world> [biome1, biome2...]'
+  Biome: '&cKasutus&7: /%command% biome <biome1, biome2...>'
+  Location: '&cKasutus&7: /%command% location <location_name>'
+  Edit:
+    Base: '&cKasutus&7: /%command% edit <default/world> [args...]'
+    Default: '&cKasutus&7: /%command% edit default <max/min/useworldborder/center> <value>'
+    World: '&cKasutus&7: /%command% edit customworld <world> <max/min/useworldborder/center> <value>'
+    PermissionGroup: '&cKasutus&7: /%command% edit permission_group <group> <world> <max/min/useworldborder/center> <value>'
+    Location: '&cKasutus&7: /%command% edit location <location_name> <max/min/useworldborder/center> <value>'
+    Worldtype: '&cKasutus&7: /%command% edit world_type <world> <NETHER/NORMAL>'
+    Override: '&cKasutus&7: /%command% edit override <world> <world_to>'
+    BlacklistedBlocks: '&cKasutus&7: /%command% edit blacklistedblocks <add/remove> <block_id>'
