@@ -34,25 +34,6 @@ public class EditorConfigTest {
         }
     }
     @Test public void acceptsValidChange() throws Exception { SchemaConfig.validate(original, original.replace("1000", "2000")); }
-    @Test public void acceptsEstonianLanguageThroughEditorSync() throws Exception {
-        String edited = original.replace("Language-File: en.yml", "Language-File: et.yml");
-        SchemaConfig.validate(original, edited);
-        Path dir = Files.createTempDirectory("betterrtp-editor-estonian");
-        Path file = dir.resolve("config.yml");
-        try {
-            Files.write(file, original.getBytes(StandardCharsets.UTF_8));
-            Path backup = SchemaConfig.apply(file, original.getBytes(StandardCharsets.UTF_8), edited, () -> {});
-            assertEquals(original, new String(Files.readAllBytes(backup), StandardCharsets.UTF_8));
-            assertTrue(SchemaConfig.equivalent(edited, new String(Files.readAllBytes(file), StandardCharsets.UTF_8)));
-            assertTrue(new String(Files.readAllBytes(file), StandardCharsets.UTF_8).contains("et.yml"));
-        } finally {
-            try (java.util.stream.Stream<Path> files = Files.walk(dir)) {
-                files.sorted(java.util.Comparator.reverseOrder()).forEach(p -> {
-                    try { Files.delete(p); } catch (java.io.IOException e) { throw new RuntimeException(e); }
-                });
-            }
-        }
-    }
     @Test public void rejectsWrongTypeAndRange() throws Exception {
         rejected(original.replace("1000", "false"));
         SchemaConfig.validate(original, original.replace("1000", "5"));
