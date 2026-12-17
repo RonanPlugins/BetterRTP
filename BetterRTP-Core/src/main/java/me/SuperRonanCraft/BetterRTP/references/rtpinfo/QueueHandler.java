@@ -47,7 +47,7 @@ public class QueueHandler implements Listener { //Randomly queues up some safe l
 
     public static QueueData getRandomAsync(RTPWorld rtpWorld) {
         List<QueueData> queueData = getApplicableAsync(rtpWorld);
-        if (queueData.size() <= QueueGenerator.queueMin && !BetterRTP.getInstance().getQueue().generator.generating)
+        if (queueData.size() <= QueueGenerator.queueMin)
             BetterRTP.getInstance().getQueue().generator.generate(rtpWorld);
         if (!queueData.isEmpty()) {
             QueueData randomQueue = queueData.get(ThreadLocalRandom.current().nextInt(queueData.size()));
@@ -86,3 +86,4 @@ public class QueueHandler implements Listener { //Randomly queues up some safe l
         return RTPBounds.of(rtpWorld).contains(loc, RTP_SHAPE.SQUARE);
     }
 }
+

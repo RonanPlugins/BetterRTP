@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.logging.Level;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -24,93 +25,136 @@ import me.SuperRonanCraft.BetterRTP.versions.AsyncHandler;
 public class QueueGenerator {
 
 
-    boolean loaded = false;
     public static final int queueMax = 32, queueMin = 2; //Amount to ready up for each rtp world
     private final int queueMaxAttempts = 50;
-    boolean generating;
+
+    // Claim the entire refill pass, including the database readiness delay. Old callbacks
+    // must not restart generation after a reload or clear a newer pass.
+    private volatile QueueRun activeRun;
     private WrappedTask task;
 
-    public void unload() {
-        if (task != null)
+    public synchronized void unload() {
+        activeRun = null;
+        if (task != null) {
             task.cancel();
+            task = null;
+        }
     }
 
-    public void load() {
+    public synchronized void load() {
         unload();
-        loaded = false;
         generate(null);
     }
 
-    void generate(@Nullable RTPWorld rtpWorld) {
-        if (!QueueHandler.isEnabled()) return;
-        AsyncHandler.asyncLater(() -> {
-            if (!DatabaseHandler.getQueue().isLoaded()) {
-                generate(rtpWorld);
-                return;
-            }
-            loaded = true;
-            //BetterRTP.debug("Loaded " + queueList.size() + " previously generated safe locations!");
-            //Queue after everything was loaded
-            BetterRTP.debug("Attempting to queue up some more safe locations...");
-            queueGenerator(new ReQueueData(rtpWorld, queueMax, queueMin, 0, "noone", 0));
-        }, 10L);
+    synchronized void generate(@Nullable RTPWorld rtpWorld) {
+        if (!QueueHandler.isEnabled() || activeRun != null) return;
+        QueueRun run = new QueueRun(rtpWorld);
+        activeRun = run;
+        waitForDatabase(run);
     }
 
-    private void queueGenerator(ReQueueData data) {
-        generating = true;
+    private void waitForDatabase(QueueRun run) {
+        schedule(run, true, 10L, () -> {
+            if (!DatabaseHandler.getQueue().isLoaded()) {
+                waitForDatabase(run);
+                return;
+            }
+            BetterRTP.debug("Attempting to queue up some more safe locations...");
+            queueGenerator(run);
+        });
+    }
+
+    private boolean isCurrent(QueueRun run) {
+        return activeRun == run && QueueHandler.isEnabled();
+    }
+
+    private synchronized void finish(QueueRun run) {
+        if (activeRun == run) {
+            activeRun = null;
+            task = null;
+        }
+    }
+
+    private void runSafely(QueueRun run, Runnable action) {
+        if (!isCurrent(run)) return;
+        try {
+            action.run();
+        } catch (RuntimeException | LinkageError error) {
+            finish(run);
+            BetterRTP.getInstance().getLogger().log(Level.WARNING, "Queue generation failed", error);
+        }
+    }
+
+    private synchronized void schedule(QueueRun run, boolean async, long ticks, Runnable action) {
+        if (!isCurrent(run)) return;
+        try {
+            Runnable guarded = () -> runSafely(run, action);
+            task = async ? AsyncHandler.asyncLater(guarded, ticks) : AsyncHandler.syncLater(guarded, ticks);
+        } catch (RuntimeException | LinkageError error) {
+            finish(run);
+            BetterRTP.getInstance().getLogger().log(Level.WARNING, "Could not schedule queue generation", error);
+        }
+    }
+
+    private void queueGenerator(QueueRun run) {
         // Resolve world borders on the global/main scheduler, then do database work asynchronously.
-        task = AsyncHandler.syncLater(() -> {
-            RTPBounds requested = data.rtpWorld == null ? null : RTPBounds.of(data.rtpWorld);
+        schedule(run, false, 20L, () -> {
+            RTPBounds requested = run.rtpWorld == null ? null : RTPBounds.of(run.rtpWorld);
             List<QueueTarget> targets = new ArrayList<>();
             for (RTP_SETUP_TYPE setup : RTP_SETUP_TYPE.values()) {
                 HashMap<String, RTPWorld> map = getFromSetup(setup);
                 if (map == null) continue;
-                for (Map.Entry<String, RTPWorld> entry : map.entrySet())
-                    targets.add(new QueueTarget(entry.getValue(), getId(setup, entry.getKey())));
+                for (Map.Entry<String, RTPWorld> entry : map.entrySet()) {
+                    String id = getId(setup, entry.getKey());
+                    if (!run.isDone(id))
+                        targets.add(new QueueTarget(entry.getValue(), id));
+                }
             }
-            AsyncHandler.async(() -> fillQueue(data, requested, targets));
-        }, 20L);
+            AsyncHandler.async(() -> runSafely(run, () -> fillQueue(run, requested, targets)));
+        });
     }
 
-    private void fillQueue(ReQueueData data, RTPBounds requested, List<QueueTarget> targets) {
-        // Rare cases where an RTP world didn't have a location generated (Permission Groups?)
+    private void fillQueue(QueueRun run, RTPBounds requested, List<QueueTarget> targets) {
+        // Prefer the requested setup (including permission-group bounds), but an exhausted
+        // requested setup must not prevent other worlds or locations from being filled.
         if (requested != null && requested.isValid()) {
-            List<QueueData> applicable = QueueHandler.getApplicableAsync(requested);
-            String type = "rtp_" + (data.rtpWorld.getID() != null ? data.rtpWorld.getID() : requested.getWorld().getName());
-            int newCount = data.lastType.equalsIgnoreCase(type) ? data.lastCount : applicable.size();
-            int attempt = data.lastType.equalsIgnoreCase(type) ? data.attempts + 1 : 0;
-            if (newCount < queueMin && applicable.size() < queueMax) {
-                if (attempt > queueMaxAttempts) {
-                    BetterRTP.debug("Max attempts to create a Queue reached for " + type + " (amount: " + applicable.size() + ")");
-                    generating = false;
-                    return;
-                }
-                addQueue(data.rtpWorld, requested, type, new ReQueueData(data.rtpWorld, queueMax, queueMin, newCount, type, attempt));
-                return;
-            }
-            if (data.lastType.equalsIgnoreCase(type))
-                BetterRTP.debug("Queue max reached for " + type + " (amount: " + applicable.size() + ") lastCount: " + data.lastCount);
+            String type = "rtp_" + (run.rtpWorld.getID() != null ? run.rtpWorld.getID() : requested.getWorld().getName());
+            if (tryTarget(run, run.rtpWorld, requested, type)) return;
         }
 
-        for (QueueTarget target : targets) {
-            if (!target.bounds.isValid()) continue;
-            List<QueueData> applicable = QueueHandler.getApplicableAsync(target.bounds);
-            String type = target.id;
-            int newCount = data.lastType.equalsIgnoreCase(type) ? data.lastCount : applicable.size();
-            int attempt = data.lastType.equalsIgnoreCase(type) ? data.attempts + 1 : 0;
-            if (newCount < queueMin && applicable.size() < queueMax) {
-                if (attempt > queueMaxAttempts) {
-                    BetterRTP.debug("Max attempts to create a Queue reached for " + type + " (amount: " + applicable.size() + ")");
-                    continue;
-                }
-                addQueue(target.world, target.bounds, type, new ReQueueData(null, queueMax, queueMin, newCount, type, attempt));
-                return;
-            }
-            if (data.lastType.equalsIgnoreCase(type))
-                BetterRTP.debug("Max queue reached for " + type + " (amount: " + applicable.size() + ") lastCount: " + data.lastCount);
+        for (QueueTarget target : targets)
+            if (tryTarget(run, target.world, target.bounds, target.id)) return;
+
+        finish(run);
+        BetterRTP.debug("Queueing paused, all targets filled or retry limits reached!");
+    }
+
+    private boolean tryTarget(QueueRun run, RTPWorld world, RTPBounds bounds, String id) {
+        if (!isCurrent(run) || !bounds.isValid() || run.isDone(id)) return false;
+        TargetProgress progress = run.progress.get(id);
+        int count = QueueHandler.getApplicableAsync(bounds).size();
+
+        // Start a refill below the low-water mark, and fill toward queueMax once started.
+        if (count >= queueMax || (progress == null && count >= queueMin)) {
+            run.complete(id);
+            return false;
         }
-        generating = false;
-        BetterRTP.debug("Queueing paused, max queue limit reached!");
+
+        if (progress == null) {
+            progress = new TargetProgress();
+            run.progress.put(id, progress);
+        }
+        if (progress.attempts >= queueMaxAttempts) {
+            progress.done = true;
+            BetterRTP.debug("Max attempts to create a Queue reached for " + id + " (amount: " + count + ")");
+            return false;
+        }
+
+        // Count every candidate, even if no coordinate is generated, the chunk load fails,
+        // no safe block is found, or the database cannot save it.
+        progress.attempts++;
+        addQueue(world, bounds, id, run);
+        return true;
     }
 
     private static final class QueueTarget {
@@ -120,24 +164,32 @@ public class QueueGenerator {
 
         private QueueTarget(RTPWorld world, String id) {
             this.world = world;
-            this.bounds = RTPBounds.of(world);
             this.id = id;
+            this.bounds = RTPBounds.of(world);
         }
     }
 
-    static class ReQueueData {
+    private static final class QueueRun {
+        private final RTPWorld rtpWorld;
+        private final Map<String, TargetProgress> progress = new HashMap<>();
 
-        RTPWorld rtpWorld;
-        int queueMax, queueMin, lastCount, attempts;
-        String lastType;
-        ReQueueData(RTPWorld rtpWorld, int queueMax, int queueMin, int lastCount, String lastType, int attempts) {
+        private QueueRun(@Nullable RTPWorld rtpWorld) {
             this.rtpWorld = rtpWorld;
-            this.queueMax = queueMax;
-            this.queueMin = queueMin;
-            this.lastCount = lastCount;
-            this.lastType = lastType;
-            this.attempts = attempts;
         }
+
+        private boolean isDone(String id) {
+            TargetProgress target = progress.get(id);
+            return target != null && target.done;
+        }
+
+        private void complete(String id) {
+            progress.computeIfAbsent(id, key -> new TargetProgress()).done = true;
+        }
+    }
+
+    private static final class TargetProgress {
+        private int attempts;
+        private boolean done;
     }
 
     private static HashMap<String, RTPWorld> getFromSetup(RTP_SETUP_TYPE type) {
@@ -168,45 +220,52 @@ public class QueueGenerator {
         return "unknown_" + id;
     }
 
-    private void addQueue(RTPWorld rtpWorld, RTPBounds bounds, String id, ReQueueData reQueueData) {
+    private void addQueue(RTPWorld rtpWorld, RTPBounds bounds, String id, QueueRun run) {
+        if (!isCurrent(run)) return;
         Location loc = RandomLocation.generateLocation(bounds);
-        if (loc != null) {
-            AsyncHandler.atLoadedChunk(loc, () -> {
-                Location safeLoc = RandomLocation.getSafeLocation(
-                        HelperRTP.getWorldType(rtpWorld.getWorld()),
-                        loc.getWorld(),
-                        loc,
-                        rtpWorld.getMinY(),
-                        rtpWorld.getMaxY(),
-                        rtpWorld.getBiomes());
-                //data.setLocation(safeLoc);
-                if (safeLoc != null) {
-                    AsyncHandler.async(() -> {
-                        QueueData data = DatabaseHandler.getQueue().addQueue(safeLoc);
-                        if (data != null) {
-                            //queueList.add(data);
-                            String _x = String.valueOf(data.getLocation().getBlockX());
-                            String _y = String.valueOf(data.getLocation().getBlockY());
-                            String _z = String.valueOf(data.getLocation().getBlockZ());
-                            String _world = data.getLocation().getWorld().getName();
-                            BetterRTP.debug("Queue position generated"
-                                    + ": id= " + id + ", database_ID= " + data.database_id
-                                    + ", location= x: " + _x + ", y: " + _y + ", z: " + _z + ", world: " + _world);
-                        } else
-                            BetterRTP.debug("Database error occurred for a queue when trying to save: " + safeLoc);
-                        queueGenerator(reQueueData);
-                    });
-                } else
-                    queueGenerator(reQueueData);
-            }).exceptionally(error -> {
-                BetterRTP.getInstance().getLogger().log(java.util.logging.Level.WARNING,
-                        "Failed to generate queue position for " + id + " at " + loc, error);
-                queueGenerator(reQueueData);
-                return null;
-            });
-        } else {
+        if (loc == null) {
             BetterRTP.debug("Queue position wasn't able to generate a location!");
-            queueGenerator(reQueueData);
+            queueGenerator(run);
+            return;
         }
+
+        AsyncHandler.atLoadedChunk(loc, () -> {
+            if (!isCurrent(run)) return;
+            Location safeLoc = RandomLocation.getSafeLocation(
+                    HelperRTP.getWorldType(rtpWorld.getWorld()),
+                    loc.getWorld(),
+                    loc,
+                    rtpWorld.getMinY(),
+                    rtpWorld.getMaxY(),
+                    rtpWorld.getBiomes());
+
+            if (safeLoc == null) {
+                queueGenerator(run);
+                return;
+            }
+
+            AsyncHandler.async(() -> runSafely(run, () -> {
+                QueueData data = DatabaseHandler.getQueue().addQueue(safeLoc);
+                if (data != null) {
+                    String _x = String.valueOf(data.getLocation().getBlockX());
+                    String _y = String.valueOf(data.getLocation().getBlockY());
+                    String _z = String.valueOf(data.getLocation().getBlockZ());
+                    String _world = data.getLocation().getWorld().getName();
+                    BetterRTP.debug("Queue position generated"
+                            + ": id= " + id + ", database_ID= " + data.database_id
+                            + ", location= x: " + _x + ", y: " + _y + ", z: " + _z + ", world: " + _world);
+                } else {
+                    BetterRTP.debug("Database error occurred for a queue when trying to save: " + safeLoc);
+                }
+                queueGenerator(run);
+            }));
+        }).exceptionally(error -> {
+            if (isCurrent(run)) {
+                BetterRTP.getInstance().getLogger().log(Level.WARNING,
+                        "Failed to generate queue position for " + id + " at " + loc, error);
+                queueGenerator(run);
+            }
+            return null;
+        });
     }
 }
