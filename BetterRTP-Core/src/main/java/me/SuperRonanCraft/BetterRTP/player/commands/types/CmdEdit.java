@@ -195,10 +195,7 @@ public class CmdEdit implements RTPCommand, RTPCommandHelpable { //Edit a worlds
                                     list.add(world.getName());
                             break;
                         case DEFAULT:
-                            if (args[2].equalsIgnoreCase(RTP_CMD_EDIT_SUB.CENTER_X.name()))
-                                list.add(String.valueOf(((Player) sendi).getLocation().getBlockX()));
-                            else if (args[2].equalsIgnoreCase(RTP_CMD_EDIT_SUB.CENTER_Z.name()))
-                                list.add(String.valueOf(((Player) sendi).getLocation().getBlockZ()));
+                            list.addAll(tabCompleteValue(sendi, args[2]));
                             break;
                         case WORLD_TYPE:
                             for (WORLD_TYPE _type : WORLD_TYPE.values())
@@ -232,13 +229,7 @@ public class CmdEdit implements RTPCommand, RTPCommandHelpable { //Edit a worlds
                     switch (cmd) {
                         case CUSTOMWORLD:
                         case LOCATION:
-                            if (args[3].equalsIgnoreCase(RTP_CMD_EDIT_SUB.CENTER_X.name()))
-                                list.add(String.valueOf(((Player) sendi).getLocation().getBlockX()));
-                            else if (args[3].equalsIgnoreCase(RTP_CMD_EDIT_SUB.CENTER_Z.name()))
-                                list.add(String.valueOf(((Player) sendi).getLocation().getBlockZ()));
-                            else if (args[3].equalsIgnoreCase(RTP_CMD_EDIT_SUB.SHAPE.name()))
-                                for (RTP_SHAPE shape : RTP_SHAPE.values())
-                                    list.add(shape.name().toLowerCase());
+                            list.addAll(tabCompleteValue(sendi, args[3]));
                             /*else if (args[3].equalsIgnoreCase(RTP_CMD_EDIT_SUB.BIOME_ADD.name()))
                                 for (Biome biome : Biome.values()) {
                                     if (biome.name().toLowerCase().startsWith(args[4].toLowerCase()) && list.size() < 20)
@@ -253,17 +244,30 @@ public class CmdEdit implements RTPCommand, RTPCommandHelpable { //Edit a worlds
                 if (cmd.name().equalsIgnoreCase(args[1]))
                     switch (cmd) {
                         case PERMISSION_GROUP:
-                            if (args[4].equalsIgnoreCase(RTP_CMD_EDIT_SUB.CENTER_X.name()))
-                                list.add(String.valueOf(((Player) sendi).getLocation().getBlockX()));
-                            else if (args[4].equalsIgnoreCase(RTP_CMD_EDIT_SUB.CENTER_Z.name()))
-                                list.add(String.valueOf(((Player) sendi).getLocation().getBlockZ()));
-                            else if (args[4].equalsIgnoreCase(RTP_CMD_EDIT_SUB.SHAPE.name()))
-                                for (RTP_SHAPE shape : RTP_SHAPE.values())
-                                    list.add(shape.name().toLowerCase());
+                            list.addAll(tabCompleteValue(sendi, args[4]));
                             break;
                     }
         }
         return list;
+    }
+
+    private List<String> tabCompleteValue(CommandSender sender, String field) {
+        List<String> values = new ArrayList<>();
+        if (field.equalsIgnoreCase(RTP_CMD_EDIT_SUB.SHAPE.name())) {
+            for (RTP_SHAPE shape : RTP_SHAPE.values())
+                values.add(shape.name().toLowerCase(java.util.Locale.ROOT));
+        } else if (sender instanceof Player) {
+            Player player = (Player) sender;
+            if (field.equalsIgnoreCase(RTP_CMD_EDIT_SUB.CENTER_X.name())
+                    || field.equalsIgnoreCase(RTP_CMD_EDIT_SUB.MIN_X.name())
+                    || field.equalsIgnoreCase(RTP_CMD_EDIT_SUB.MAX_X.name()))
+                values.add(String.valueOf(player.getLocation().getBlockX()));
+            else if (field.equalsIgnoreCase(RTP_CMD_EDIT_SUB.CENTER_Z.name())
+                    || field.equalsIgnoreCase(RTP_CMD_EDIT_SUB.MIN_Z.name())
+                    || field.equalsIgnoreCase(RTP_CMD_EDIT_SUB.MAX_Z.name()))
+                values.add(String.valueOf(player.getLocation().getBlockZ()));
+        }
+        return values;
     }
 
     private List<String> tabCompleteSub(String[] args, RTP_CMD_EDIT cmd) {
@@ -325,6 +329,10 @@ public class CmdEdit implements RTPCommand, RTPCommandHelpable { //Edit a worlds
         CENTER_Z("CenterZ", "INT"),
         MAXRAD("MaxRadius", "INT"),
         MINRAD("MinRadius", "INT"),
+        MIN_X("MinX", "INT"),
+        MAX_X("MaxX", "INT"),
+        MIN_Z("MinZ", "INT"),
+        MAX_Z("MaxZ", "INT"),
         MAXY("MaxY", "INT"),
         MINY("MinY", "INT"),
         PRICE("Price", "INT"),

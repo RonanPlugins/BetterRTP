@@ -28,6 +28,10 @@ public interface RTPWorld {
 
     RTP_SHAPE getShape();
 
+    default RTPRectangle getRectangle() {
+        return RTPRectangle.DEFAULT;
+    }
+
     int getMinY();
 
     int getMaxY();

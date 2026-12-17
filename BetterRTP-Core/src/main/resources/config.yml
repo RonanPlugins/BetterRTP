@@ -77,12 +77,20 @@ Default:
   ## "Biomes: []" means all biomes are allowed! #
   ## Biomes are optional, more biomes at https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/block/Biome.html #
   Biomes: []
+  ## Radius and center settings are used for square and circle shapes. #
   MaxRadius: 1000
   MinRadius: 10
-  ## If "UseWorldBorder" is set to true above, Center X and Z will be ignored! #
+  ## For square/circle, UseWorldBorder centers the search on the world border. #
   CenterX: 0
   CenterZ: 0
+  ## Available shapes: square, circle, rectangle
   Shape: 'square'
+  ## Rectangle only: inclusive, absolute block X/Z coordinates. CenterX/Z and Min/MaxRadius are ignored.
+  ## UseWorldBorder clips the rectangle to the world border instead of moving its center.
+  MinX: -1000
+  MaxX: 1000
+  MinZ: -1000
+  MaxZ: 1000
   MaxY: 320
   MinY: 0
   RTPOnDeath: false
@@ -111,11 +119,13 @@ DisabledWorlds:
   - creative
 
 ## Worlds you want to have a custom min/max and spawn center in #
-## [MaxRadius] and [MinRadius] MUST be positive! These cannot be equal to each other!
+## For square/circle: MaxRadius must be greater than MinRadius (which may be 0).
+## For rectangle: set Shape: rectangle and MinX/MaxX/MinZ/MaxZ. Omitted coordinates inherit Default.
+## These same shape/coordinate settings also work in PermissionGroup.Groups and locations.yml.
 CustomWorlds:
   - custom_world_1:
       UseWorldBorder: false
-      ## If UseWorldBorder is true, everything will be ignored EXCEPT "MinRadius"!
+      ## UseWorldBorder centers square/circle searches on the border and clips rectangular searches.
       MaxRadius: 1000
       MinRadius: 100
       CenterX: 0

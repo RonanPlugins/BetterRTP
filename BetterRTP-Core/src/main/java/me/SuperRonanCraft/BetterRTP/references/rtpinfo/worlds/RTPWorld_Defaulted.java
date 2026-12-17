@@ -26,6 +26,8 @@ public interface RTPWorld_Defaulted {
 
     void setShape(RTP_SHAPE value);
 
+    default void setRectangle(RTPRectangle value) {}
+
     void setMinY(int value);
 
     void setMaxY(int value);
@@ -47,6 +49,7 @@ public interface RTPWorld_Defaulted {
         setPrice(rtpWorld.getPrice());
         setBiomes(rtpWorld.getBiomes());
         setShape(rtpWorld.getShape());
+        setRectangle(rtpWorld.getRectangle());
         setMinY(rtpWorld.getMinY());
         setMaxY(rtpWorld.getMaxY());
         setCooldown(rtpWorld.getCooldown());

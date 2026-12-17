@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.ronanplugins.com/betterrtp/3",
+  "$id": "https://schemas.ronanplugins.com/betterrtp/4",
   "title": "BetterRTP editor configuration",
   "type": "object",
   "properties": {
@@ -175,7 +175,34 @@
           "type": "number"
         },
         "Shape": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "square",
+            "circle",
+            "rectangle"
+          ],
+          "x-caseInsensitive": true,
+          "description": "Rectangle uses absolute MinX/MaxX/MinZ/MaxZ coordinates instead of center and radius."
+        },
+        "MinX": {
+          "type": "integer",
+          "default": -1000,
+          "description": "Rectangle only: inclusive minimum absolute block X coordinate."
+        },
+        "MaxX": {
+          "type": "integer",
+          "default": 1000,
+          "description": "Rectangle only: inclusive maximum absolute block X coordinate."
+        },
+        "MinZ": {
+          "type": "integer",
+          "default": -1000,
+          "description": "Rectangle only: inclusive minimum absolute block Z coordinate."
+        },
+        "MaxZ": {
+          "type": "integer",
+          "default": 1000,
+          "description": "Rectangle only: inclusive maximum absolute block Z coordinate."
         },
         "MaxY": {
           "type": "number"
@@ -266,7 +293,34 @@
             },
             "Shape": {
               "type": "string",
-              "default": "square"
+              "default": "square",
+              "enum": [
+                "square",
+                "circle",
+                "rectangle"
+              ],
+              "x-caseInsensitive": true,
+              "description": "Rectangle uses absolute MinX/MaxX/MinZ/MaxZ coordinates instead of center and radius."
+            },
+            "MinX": {
+              "type": "integer",
+              "default": -1000,
+              "description": "Rectangle only: inclusive minimum absolute block X coordinate."
+            },
+            "MaxX": {
+              "type": "integer",
+              "default": 1000,
+              "description": "Rectangle only: inclusive maximum absolute block X coordinate."
+            },
+            "MinZ": {
+              "type": "integer",
+              "default": -1000,
+              "description": "Rectangle only: inclusive minimum absolute block Z coordinate."
+            },
+            "MaxZ": {
+              "type": "integer",
+              "default": 1000,
+              "description": "Rectangle only: inclusive maximum absolute block Z coordinate."
             },
             "MaxY": {
               "type": "integer",
@@ -339,7 +393,34 @@
                     },
                     "Shape": {
                       "type": "string",
-                      "default": "square"
+                      "default": "square",
+                      "enum": [
+                        "square",
+                        "circle",
+                        "rectangle"
+                      ],
+                      "x-caseInsensitive": true,
+                      "description": "Rectangle uses absolute MinX/MaxX/MinZ/MaxZ coordinates instead of center and radius."
+                    },
+                    "MinX": {
+                      "type": "integer",
+                      "default": -1000,
+                      "description": "Rectangle only: inclusive minimum absolute block X coordinate."
+                    },
+                    "MaxX": {
+                      "type": "integer",
+                      "default": 1000,
+                      "description": "Rectangle only: inclusive maximum absolute block X coordinate."
+                    },
+                    "MinZ": {
+                      "type": "integer",
+                      "default": -1000,
+                      "description": "Rectangle only: inclusive minimum absolute block Z coordinate."
+                    },
+                    "MaxZ": {
+                      "type": "integer",
+                      "default": 1000,
+                      "description": "Rectangle only: inclusive maximum absolute block Z coordinate."
                     },
                     "MaxY": {
                       "type": "integer",
@@ -390,7 +471,7 @@
   "x-bettersync": {
     "format": 1,
     "plugin": "betterrtp",
-    "schemaVersion": "3",
+    "schemaVersion": "4",
     "displayName": "BetterRTP"
   },
   "required": [

@@ -5,6 +5,7 @@ import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_SHAPE;
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.references.file.FileOther;
 import org.bukkit.World;
+import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
@@ -18,12 +19,15 @@ public class WorldDefault implements RTPWorld {
     private List<String> Biomes;
     private final HashMap<String, Integer> prices = new HashMap<>();
     private RTP_SHAPE shape;
+    private RTPRectangle rectangle = RTPRectangle.DEFAULT;
 
     public void load() {
         BetterRTP.debug("Loading Defaults...");
         //Setups
         String pre = "Default";
         FileOther.FILETYPE config = BetterRTP.getInstance().getFiles().getType(FileOther.FILETYPE.CONFIG);
+        ConfigurationSection defaults = config.getConfigurationSection(pre);
+        rectangle = RTPRectangle.DEFAULT.withOverrides(defaults == null ? null : defaults.getValues(false));
         //Booleans
         useWorldborder = config.getBoolean(pre + ".UseWorldBorder");
         RTPOnDeath = config.getBoolean(pre + ".RTPOnDeath");
@@ -36,6 +40,7 @@ public class WorldDefault implements RTPWorld {
         } catch (Exception e) {
             shape = RTP_SHAPE.SQUARE;
         }
+        rectangle.warnIfInvalid(shape, BetterRTP.getInstance().getLogger(), "Default");
         if (maxRad <= 0) {
             BetterRTP.getInstance().getLogger().warning("WARNING! Default Maximum radius of '" + maxRad + "' is not allowed! Value set to '1000'");
             maxRad = 1000;
@@ -130,6 +135,11 @@ public class WorldDefault implements RTPWorld {
     @NotNull @Override
     public World getWorld() {
         return null;
+    }
+
+    @Override
+    public RTPRectangle getRectangle() {
+        return rectangle;
     }
 
     @Override

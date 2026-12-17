@@ -20,6 +20,7 @@ public class WorldCustom implements RTPWorld, RTPWorld_Defaulted {
     private long cooldown;
     private List<String> biomes;
     private RTP_SHAPE shape;
+    private RTPRectangle rectangle = RTPRectangle.DEFAULT;
 
     public WorldCustom(World world) {
         //String pre = "CustomWorlds.";
@@ -39,6 +40,7 @@ public class WorldCustom implements RTPWorld, RTPWorld_Defaulted {
                 Map<?, ?> test = ((Map<?, ?>) m.get(key));
                 if (test == null)
                     continue;
+                rectangle = rectangle.withOverrides(test);
                 if (test.get("UseWorldBorder") != null) {
                     if (test.get("UseWorldBorder").getClass() == Boolean.class) {
                         useWorldborder = Boolean.parseBoolean(test.get("UseWorldBorder").toString());
@@ -130,6 +132,7 @@ public class WorldCustom implements RTPWorld, RTPWorld_Defaulted {
             }
         }
 
+        rectangle.warnIfInvalid(shape, BetterRTP.getInstance().getLogger(), "custom world '" + world.getName() + "'");
         if (maxRad <= 0) {
             Message_RTP.sms(Bukkit.getConsoleSender(),
                     "WARNING! Custom world '" + world + "' Maximum radius of '" + maxRad + "' is not allowed! Set to default value!");
@@ -187,6 +190,16 @@ public class WorldCustom implements RTPWorld, RTPWorld_Defaulted {
     @Override
     public World getWorld() {
         return world;
+    }
+
+    @Override
+    public RTPRectangle getRectangle() {
+        return rectangle;
+    }
+
+    @Override
+    public void setRectangle(RTPRectangle value) {
+        this.rectangle = value;
     }
 
     @Override

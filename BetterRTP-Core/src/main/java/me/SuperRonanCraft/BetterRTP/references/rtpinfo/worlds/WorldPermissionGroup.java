@@ -19,6 +19,7 @@ public class WorldPermissionGroup implements RTPWorld, RTPWorld_Defaulted {
     private List<String> biomes;
     public World world;
     private RTP_SHAPE shape;
+    private RTPRectangle rectangle = RTPRectangle.DEFAULT;
     @Getter private int priority;
     @Getter private final String groupName;
     private long cooldown;
@@ -27,6 +28,7 @@ public class WorldPermissionGroup implements RTPWorld, RTPWorld_Defaulted {
         this.groupName = group;
         this.world = world;
         setupDefaults();
+        rectangle = rectangle.withOverrides((Map<?, ?>) fields.getValue());
 
         this.priority = 0;
         //Find Location and cache its values
@@ -130,6 +132,7 @@ public class WorldPermissionGroup implements RTPWorld, RTPWorld_Defaulted {
                 }
             }
         }
+        rectangle.warnIfInvalid(shape, BetterRTP.getInstance().getLogger(), "permission group '" + group + "' in '" + world.getName() + "'");
     }
 
     @Override
@@ -170,6 +173,16 @@ public class WorldPermissionGroup implements RTPWorld, RTPWorld_Defaulted {
     @NotNull @Override
     public @NonNull World getWorld() {
         return world;
+    }
+
+    @Override
+    public RTPRectangle getRectangle() {
+        return rectangle;
+    }
+
+    @Override
+    public void setRectangle(RTPRectangle value) {
+        this.rectangle = value;
     }
 
     @Override
