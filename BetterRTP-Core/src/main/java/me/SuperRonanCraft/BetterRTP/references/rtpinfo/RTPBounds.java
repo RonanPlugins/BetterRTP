@@ -2,6 +2,7 @@ package me.SuperRonanCraft.BetterRTP.references.rtpinfo;
 
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_SHAPE;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.worlds.RTPWorld;
+import me.SuperRonanCraft.BetterRTP.references.rtpinfo.worlds.RTPRectangle;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.worlds.WorldPlayer;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -23,18 +24,27 @@ public final class RTPBounds {
     private final int xLow, xHigh, zLow, zHigh;
 
     private RTPBounds(World world, RTP_SHAPE shape, int centerX, int centerZ, int minRadius, int maxRadius,
-                      int borderXLow, int borderXHigh, int borderZLow, int borderZHigh) {
+                      int borderXLow, int borderXHigh, int borderZLow, int borderZHigh, RTPRectangle rectangle) {
         this.world = world;
         this.shape = shape;
         this.centerX = centerX;
         this.centerZ = centerZ;
         this.minRadius = minRadius;
         this.maxRadius = maxRadius;
-        // Use long arithmetic before clipping to prevent overflowing center +/- radius.
-        this.xLow = (int) Math.max(borderXLow, (long) centerX - Math.max(0, maxRadius));
-        this.xHigh = (int) Math.min(borderXHigh, (long) centerX + Math.max(0, maxRadius));
-        this.zLow = (int) Math.max(borderZLow, (long) centerZ - Math.max(0, maxRadius));
-        this.zHigh = (int) Math.min(borderZHigh, (long) centerZ + Math.max(0, maxRadius));
+        if (shape == RTP_SHAPE.RECTANGLE) {
+            // Intersect the absolute rectangle with the world and optional world-border limits.
+            boolean valid = rectangle != null && rectangle.isValid();
+            this.xLow = valid ? Math.max(borderXLow, rectangle.getMinX()) : 1;
+            this.xHigh = valid ? Math.min(borderXHigh, rectangle.getMaxX()) : 0;
+            this.zLow = valid ? Math.max(borderZLow, rectangle.getMinZ()) : 1;
+            this.zHigh = valid ? Math.min(borderZHigh, rectangle.getMaxZ()) : 0;
+        } else {
+            // Use long arithmetic before clipping to prevent overflowing center +/- radius.
+            this.xLow = (int) Math.max(borderXLow, (long) centerX - Math.max(0, maxRadius));
+            this.xHigh = (int) Math.min(borderXHigh, (long) centerX + Math.max(0, maxRadius));
+            this.zLow = (int) Math.max(borderZLow, (long) centerZ - Math.max(0, maxRadius));
+            this.zHigh = (int) Math.min(borderZHigh, (long) centerZ + Math.max(0, maxRadius));
+        }
     }
 
     /** Resolve the world border once, before handing bounds to an async search. */
@@ -42,22 +52,26 @@ public final class RTPBounds {
         World world = settings.getWorld();
         int centerX = settings.getCenterX(), centerZ = settings.getCenterZ();
         int max = settings.getMaxRadius();
+        RTP_SHAPE shape = settings.getShape();
         int xLow = WORLD_MIN, xHigh = WORLD_MAX, zLow = WORLD_MIN, zHigh = WORLD_MAX;
         if (world != null && settings.getUseWorldborder()) {
             WorldBorder border = world.getWorldBorder();
             Location center = border.getCenter();
             double half = border.getSize() / 2.0;
-            centerX = center.getBlockX();
-            centerZ = center.getBlockZ();
-            max = Math.min(max, (int) half);
+            // Rectangles use absolute coordinates, so the border clips rather than recenters them.
+            if (shape != RTP_SHAPE.RECTANGLE) {
+                centerX = center.getBlockX();
+                centerZ = center.getBlockZ();
+                max = Math.min(max, (int) half);
+            }
             // Validate the actual destination block center (x + .5, z + .5).
             xLow = Math.max(xLow, (int) Math.ceil(center.getX() - half - 0.5));
             xHigh = Math.min(xHigh, (int) Math.ceil(center.getX() + half - 0.5) - 1);
             zLow = Math.max(zLow, (int) Math.ceil(center.getZ() - half - 0.5));
             zHigh = Math.min(zHigh, (int) Math.ceil(center.getZ() + half - 0.5) - 1);
         }
-        return new RTPBounds(world, settings.getShape(), centerX, centerZ, settings.getMinRadius(), max,
-                xLow, xHigh, zLow, zHigh);
+        return new RTPBounds(world, shape, centerX, centerZ, settings.getMinRadius(), max,
+                xLow, xHigh, zLow, zHigh, settings.getRectangle());
     }
 
     public static RTPBounds of(RTPWorld settings) {
@@ -78,8 +92,8 @@ public final class RTPBounds {
     public int getZHigh() { return zHigh; }
 
     public boolean isValid() {
-        return world != null && minRadius >= 0 && maxRadius > minRadius
-                && xLow <= xHigh && zLow <= zHigh;
+        return world != null && xLow <= xHigh && zLow <= zHigh
+                && (shape == RTP_SHAPE.RECTANGLE || (minRadius >= 0 && maxRadius > minRadius));
     }
 
     public boolean contains(Location location) {
@@ -99,6 +113,8 @@ public final class RTPBounds {
 
     private boolean contains(long x, long z, RTP_SHAPE candidateShape) {
         if (!isValid() || x < xLow || x > xHigh || z < zLow || z > zHigh) return false;
+        if (shape == RTP_SHAPE.RECTANGLE || candidateShape == RTP_SHAPE.RECTANGLE)
+            return shape == candidateShape;
         long dx = x - centerX, dz = z - centerZ;
         if (candidateShape == RTP_SHAPE.CIRCLE) {
             // Bounds above guarantee |dx| and |dz| <= maxRadius, so their squared sum fits in a long.
@@ -112,11 +128,11 @@ public final class RTPBounds {
     public Location randomLocation() {
         if (!isValid()) return null;
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        return shape == RTP_SHAPE.CIRCLE ? randomCircle(random) : randomSquare(random);
+        return shape == RTP_SHAPE.CIRCLE ? randomCircle(random) : randomSquareOrRectangle(random);
     }
 
-    private Location randomSquare(ThreadLocalRandom random) {
-        if (minRadius == 0)
+    private Location randomSquareOrRectangle(ThreadLocalRandom random) {
+        if (shape == RTP_SHAPE.RECTANGLE || minRadius == 0)
             return new Location(world, random.nextLong(xLow, (long) xHigh + 1), 69,
                     random.nextLong(zLow, (long) zHigh + 1));
 

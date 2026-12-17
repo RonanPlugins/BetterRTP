@@ -3,12 +3,21 @@
 # - LOCATION_NAME:
 #     World: world
 #     CenterX: 100
-#     CenterY: 150
+#     CenterZ: 150
 #     MaxRadius: 100
 #     MinRadius: 5
 #     Shape: square
 #     MinY: 0
 #     MaxY: 320
+# Rectangle example (absolute inclusive block coordinates, inheriting omitted values from Default):
+# - rectangle_loc:
+#     World: world
+#     Shape: rectangle
+#     MinX: -500
+#     MaxX: 1500
+#     MinZ: 200
+#     MaxZ: 800
+#     UseWorldBorder: false
 
 Enabled: false #enable the locations feature
 RequirePermission: false #Require players to have `betterrtp.location.<world_name>`

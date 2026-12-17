@@ -20,6 +20,7 @@ public class WorldLocation implements RTPWorld, RTPWorld_Defaulted {
     private List<String> biomes;
     private World world;
     private RTP_SHAPE shape;
+    private RTPRectangle rectangle = RTPRectangle.DEFAULT;
     private final String name;
 
     public WorldLocation(String location_name) {
@@ -40,6 +41,7 @@ public class WorldLocation implements RTPWorld, RTPWorld_Defaulted {
                 Map<?, ?> section = ((Map<?, ?>) m.get(key));
                 if (section == null)
                     continue;
+                rectangle = rectangle.withOverrides(section);
                 if (section.get("World") != null) {
                     if (section.get("World").getClass() == String.class) {
                         world = Bukkit.getWorld(section.get("World").toString());
@@ -154,6 +156,7 @@ public class WorldLocation implements RTPWorld, RTPWorld_Defaulted {
                 }
             }
         }
+        rectangle.warnIfInvalid(shape, BetterRTP.getInstance().getLogger(), "location '" + location_name + "'");
     }
 
     public boolean isValid() {
@@ -199,6 +202,16 @@ public class WorldLocation implements RTPWorld, RTPWorld_Defaulted {
     @Override
     public List<String> getBiomes() {
         return biomes;
+    }
+
+    @Override
+    public RTPRectangle getRectangle() {
+        return rectangle;
+    }
+
+    @Override
+    public void setRectangle(RTPRectangle value) {
+        this.rectangle = value;
     }
 
     @Override

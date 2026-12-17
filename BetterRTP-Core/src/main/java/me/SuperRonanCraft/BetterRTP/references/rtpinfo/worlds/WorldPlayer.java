@@ -28,6 +28,7 @@ public class WorldPlayer implements RTPWorld, RTPWorld_Defaulted {
     private WORLD_TYPE world_type;
     public WorldPermissionGroup config = null;
     private RTP_SHAPE shape;
+    private RTPRectangle rectangle = RTPRectangle.DEFAULT;
     @Getter private RTPBounds bounds;
     public RTP_SETUP_TYPE setup_type = RTP_SETUP_TYPE.DEFAULT;
     public String setup_name;
@@ -61,6 +62,7 @@ public class WorldPlayer implements RTPWorld, RTPWorld_Defaulted {
         setMaxRadius(world.getMaxRadius());
         setMinRadius(world.getMinRadius());
         setShape(world.getShape());
+        setRectangle(world.getRectangle());
         if (world instanceof WorldDefault)
             setPrice(((WorldDefault) world).getPrice(getWorld().getName()));
         else
@@ -129,6 +131,16 @@ public class WorldPlayer implements RTPWorld, RTPWorld_Defaulted {
     @Override
     public List<String> getBiomes() {
         return Biomes;
+    }
+
+    @Override
+    public RTPRectangle getRectangle() {
+        return rectangle;
+    }
+
+    @Override
+    public void setRectangle(RTPRectangle value) {
+        this.rectangle = value;
     }
 
     @Override
