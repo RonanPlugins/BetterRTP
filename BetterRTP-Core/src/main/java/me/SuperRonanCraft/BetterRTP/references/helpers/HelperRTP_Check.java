@@ -43,7 +43,7 @@ public class HelperRTP_Check {
     public static boolean isCoolingDown(Player player, WorldPlayer pWorld) {
         if (!applyCooldown(player))
             return false;
-        return getCooldown(player, pWorld) > 0L || isLocked(player);
+        return getCooldown(player, pWorld) != 0L;
     }
 
     public static boolean isLocked(Player player) {
@@ -52,21 +52,16 @@ public class HelperRTP_Check {
 
     public static long getCooldown(Player player, WorldPlayer pWorld) {
         CooldownHandler cooldownHandler = getPl().getCooldowns();
+        if (!cooldownHandler.isEnabled()) return 0L;
         if (!cooldownHandler.isLoaded() || !cooldownHandler.loadedPlayer(player)) { //Cooldowns have yet to download
             return 1L;
         }
-        //Cooldown Data
-        CooldownData cooldownData = getPl().getCooldowns().get(player, pWorld.getWorld());
-        if (cooldownData != null) {
-            if (cooldownData.getTime() == 0) //Global cooldown with nothing
-                return 0;
-            else if (isLocked(player)) { //Infinite cooldown (locked)
-                return -1L;
-            } else { //Normal cooldown
-                return cooldownHandler.timeLeft(player, cooldownData, pWorld);
-            }
-        }
-        return 0L;
+        long quotaWait = cooldownHandler.limitWait(player, pWorld.getWorld());
+        if (quotaWait < 0) return -1L;
+        CooldownData cooldownData = cooldownHandler.get(player, pWorld.getWorld());
+        long cooldownWait = cooldownData == null || cooldownData.getTime() == 0
+                ? 0L : Math.max(0L, cooldownHandler.timeLeft(player, cooldownData, pWorld));
+        return Math.max(quotaWait, cooldownWait);
     }
 
     public static boolean applyCooldown(Player player) {

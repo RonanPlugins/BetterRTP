@@ -53,6 +53,22 @@ public class FileOther {
         public void migrateConfig() {
             if (this == EFFECTS)
                 config.set("Sounds.ProtocolLibSound", null);
+            if (this == CONFIG) {
+                // Inspect actual stored values, not the resource defaults.
+                boolean copyDefaults = config.options().copyDefaults();
+                config.options().copyDefaults(false);
+                String old = "Settings.Cooldown.LockAfter";
+                String limit = "Settings.Cooldown.Limit";
+                if (config.isSet(old)) {
+                    if (!config.isSet(limit) && config.getInt(old) > 0) {
+                        config.set(limit + ".Amount", config.getInt(old));
+                        config.set(limit + ".Time", 0);
+                        config.set(limit + ".PerWorld", false);
+                    }
+                    config.set(old, null);
+                }
+                config.options().copyDefaults(copyDefaults);
+            }
         }
 
         public File getFile() {

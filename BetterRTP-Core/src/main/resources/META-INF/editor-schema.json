@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.ronanplugins.com/betterrtp/5",
+  "$id": "https://schemas.ronanplugins.com/betterrtp/6",
   "title": "BetterRTP editor configuration",
   "type": "object",
   "properties": {
@@ -161,8 +161,35 @@
             "Enabled": {
               "type": "boolean"
             },
-            "LockAfter": {
-              "type": "number"
+            "Limit": {
+              "type": "object",
+              "properties": {
+                "Amount": {
+                  "type": "integer",
+                  "default": 0,
+                  "minimum": 0,
+                  "description": "Maximum successful RTPs per window; 0 = unlimited."
+                },
+                "Time": {
+                  "type": "integer",
+                  "default": 86400,
+                  "minimum": 0,
+                  "description": "Rolling usage window in seconds; 0 = lifetime limit."
+                },
+                "PerWorld": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Count limits separately by destination world."
+                },
+                "Worlds": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "description": "Optional amount overrides by destination world when PerWorld is true."
+                }
+              }
             },
             "Time": {
               "type": "number"
@@ -534,7 +561,7 @@
   "x-bettersync": {
     "format": 1,
     "plugin": "betterrtp",
-    "schemaVersion": "5",
+    "schemaVersion": "6",
     "displayName": "BetterRTP"
   },
   "required": [

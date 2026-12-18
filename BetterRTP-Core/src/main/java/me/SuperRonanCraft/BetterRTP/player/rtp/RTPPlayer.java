@@ -11,7 +11,6 @@ import lombok.Getter;
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_FailedEvent;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_FindLocationEvent;
-import me.SuperRonanCraft.BetterRTP.references.helpers.HelperRTP_Check;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.QueueData;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.QueueHandler;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.RTPBounds;
@@ -127,15 +126,11 @@ public class RTPPlayer {
             tpLoc.add(0.5, 0, 0.5); //Center location
             onPlayer(() -> {
                 if (getPl().getEco().charge(player, worldPlayer)) {
-                    //Successfully found a safe location, set cooldown and teleport player.
-                    if (worldPlayer.getPlayerInfo().isApplyCooldown() && HelperRTP_Check.applyCooldown(player))
-                        getPl().getCooldowns().add(player, worldPlayer.getWorld());
+                    //Successfully found a safe location. Record usage only on teleport completion.
                     tpLoc.setYaw(player.getLocation().getYaw());
                     tpLoc.setPitch(player.getLocation().getPitch());
                     settings.teleport.sendPlayer(sendi, this, tpLoc);
                 } else {
-                    if (worldPlayer.getPlayerInfo().applyCooldown)
-                        getPl().getCooldowns().removeCooldown(player, worldPlayer.getWorld());
                     operation.finish();
                 }
             });
@@ -148,7 +143,6 @@ public class RTPPlayer {
     // Compressed code for MaxAttempts being met
     private void metMax(CommandSender sendi, Player p) {
         settings.teleport.failedTeleport(p, sendi);
-        getPl().getCooldowns().removeCooldown(p, worldPlayer.getWorld());
         operation.finish();
         //RTP Failed Event
         Bukkit.getServer().getPluginManager().callEvent(new RTP_FailedEvent(this));

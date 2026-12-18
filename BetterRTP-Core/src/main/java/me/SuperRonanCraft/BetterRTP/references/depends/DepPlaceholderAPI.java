@@ -88,8 +88,7 @@ public class DepPlaceholderAPI extends PlaceholderExpansion {
 
     private String cooldown(PlayerData data, World world) {
         if (world == null) return "Invalid World";
-        long lng = BetterRTP.getInstance().getCooldowns().locked(data.player) ? -1L :
-                HelperRTP_Check.getCooldown(data.player, HelperRTP.getPlayerWorld(new RTPSetupInformation(world, data.player, data.player, true)));
+        long lng = HelperRTP_Check.getCooldown(data.player, HelperRTP.getPlayerWorld(new RTPSetupInformation(world, data.player, data.player, true)));
         return HelperDate.total(lng);
     }
 
@@ -97,8 +96,9 @@ public class DepPlaceholderAPI extends PlaceholderExpansion {
         if (world == null) return "Invalid World";
         RTPSetupInformation setup_info = new RTPSetupInformation(HelperRTP.getActualWorld(data.player, world), data.player, data.player, true);
         WorldPlayer pWorld = HelperRTP.getPlayerWorld(setup_info);
-        Long cooldownTime = BetterRTP.getInstance().getCooldowns().locked(data.player) ? -1L :
-                (HelperRTP_Check.applyCooldown(data.player) ? pWorld.getCooldown() * 1000L : 0L);
+        long quotaWait = BetterRTP.getInstance().getCooldowns().limitWait(data.player, pWorld.getWorld());
+        long cooldownTime = quotaWait < 0 ? -1L : (HelperRTP_Check.applyCooldown(data.player)
+                ? Math.max(quotaWait, pWorld.getCooldown() * 1000L) : 0L);
         return HelperDate.total(cooldownTime);
     }
 
