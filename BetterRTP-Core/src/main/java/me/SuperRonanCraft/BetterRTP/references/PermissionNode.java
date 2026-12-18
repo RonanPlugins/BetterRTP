@@ -17,6 +17,7 @@ public enum PermissionNode implements PermissionCheck {
     INFO("info"),
     UPDATER("updater"),
     RTP_OTHER("player"),
+    RTP_PLAYER_OVERRIDE("player.override"),
     BIOME("biome"),
     WORLD("world"),
     SIGN_CREATE("sign"),

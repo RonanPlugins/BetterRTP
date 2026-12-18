@@ -39,7 +39,7 @@ Help:
   Edit: ' &7- &e/%command% edit <default/world> [args...] &7- Chỉnh sửa một số cài đặt plugin'
   Help: ' &7- &e/%command% help &7- Hiển thị danh sách trợ giúp'
   Info: ' &7- &e/%command% info [world/particles/shapes/potion_effects] &7- Xem cụ thể thông tin về các thông số plugin'
-  Player: ' &7- &e/%command% player <người chơi> [thế giới] [quần xã 1, quần xã 2,......] &7-Dịch chuyển ngẫu nhiên người chơi khác'
+  Player: ' &7- &e/%command% player <người chơi> [thế giới] [options...] [flags...] &7-Dịch chuyển ngẫu nhiên người chơi khác'
   Reload: ' &7- &e/%command% reload &7- Tải lại plugins'
   Settings: ' &7- &e/%command% settings &7- Kéo một gui lên và chỉnh sửa một số cài đặt'
   Test: ' &7- &e/%command% test &7- Kiểm tra các hiệu ứng plugin sau khi dịch chuyển tức thời mà không có động'
@@ -47,7 +47,7 @@ Help:
   World: ' &7- &e/%command% world <thế giới> [quần xã 1, quần xã 2,......] &7- Dịch chuyển ngẫu nhiên ở một thế giới khác'
   Location: ' &7- &e/%command% location <tên địa điểm> &7- Dịch chuyển bằng cách sử dụng một vị trí cụ thể'
 Usage:
-  Player: '&cUsage&7: /%command% player <người chơi> [thế giới] [quần xã 1, quần xã 2]'
+  Player: '&cUsage&7: /%command% player <người chơi> [thế giới] [options...] [flags...]'
   World: '&cUsage&7: /%command% world <thế giới> [quần xã 1, quần xã 2,......]'
   Biome: '&cUsage&7: /%command% biome <quần xã 1, quần xã 2,......>'
   Location: '&cUsage&7: /%command% location <tên địa điểm>'

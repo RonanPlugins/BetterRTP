@@ -41,7 +41,7 @@ Help:
   Edit: ' &7- &e/%command% edit <default/world> [args...] &7- Editar algunos ajustes del plugin'
   Help: ' &7- &e/%command% help &7- Muestra la lista de ayuda'
   Info: ' &7- &e/%command% info [world/particles/shapes/potion_effects] &7- Ver información específica sobre los parámetros del plugin'
-  Player: ' &7- &e/%command% player <jugador> [mundo] [bioma1, bioma2...] &7- Teletransportar aleatoriamente a otro jugador'
+  Player: ' &7- &e/%command% player <jugador> [mundo] [options...] [flags...] &7- Teletransportar aleatoriamente a otro jugador'
   Reload: ' &7- &e/%command% reload &7- Recarga el plugin'
   Settings: ' &7- &e/%command% settings &7- Abre una GUI y edita algunos ajustes'
   Test: ' &7- &e/%command% test &7- Probar los efectos del plugin después de un teletransporte sin moverse'
@@ -50,7 +50,7 @@ Help:
   Location: ' &7- &e/%command% location <nombre_de_la_ubicación> &7- Teletransportarse aleatoriamente utilizando una ubicación específica'
 
 Usage:
-  Player: '&cUso&7: /%command% player <jugador> [world] [bioma1, bioma2]'
+  Player: '&cUso&7: /%command% player <jugador> [world] [options...] [flags...]'
   World: '&cUso&7: /%command% world <mundo> [bioma1, bioma2...]'
   Biome: '&cUso&7: /%command% biome <bioma1, bioma2...>'
   Location: '&cUso&7: /%command% location <nombre_de_la_ubicación>'

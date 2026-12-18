@@ -45,10 +45,14 @@ public class RTPTeleport {
         RTP_TYPE type = request.getType();
         Location oldLoc = p.getLocation();
         loadingTeleport(p, sendi);
+        // Events can mutate the supplied Location in place. Preserve the validated original
+        // for one-off bounds, but keep the existing trusted event behavior for normal RTP.
+        Location validated = wPlayer.getRequestOptions() == null ? null : location.clone();
         RTP_TeleportEvent event = new RTP_TeleportEvent(p, location, wPlayer.getWorldtype());
         getPl().getServer().getPluginManager().callEvent(event);
         if (!request.isActive()) return;
-        Location loc = event.getLocation();
+        Location eventLocation = event.getLocation();
+        Location loc = validated != null && !wPlayer.getBounds().contains(eventLocation) ? validated : eventLocation;
         AsyncHandler.teleportAsync(p, loc).whenComplete((success, error) -> request.onPlayer(() -> {
             CompletableFuture<Boolean> outcome = new CompletableFuture<>();
             if (error != null) outcome.completeExceptionally(error);

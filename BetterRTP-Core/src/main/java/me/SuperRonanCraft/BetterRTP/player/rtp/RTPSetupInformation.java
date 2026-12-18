@@ -21,6 +21,7 @@ public class RTPSetupInformation {
     @Getter @Setter @Nullable private WorldLocation location;
     @Getter @Nullable private final RTP_TYPE rtp_type;
     @Getter private final RTP_PlayerInfo playerInfo;
+    @Getter @Setter @Nullable private RTPRequestOptions requestOptions;
 
     public RTPSetupInformation(@Nullable World world,
                                @NonNull CommandSender sender,

@@ -49,17 +49,24 @@ public final class RTPBounds {
 
     /** Resolve the world border once, before handing bounds to an async search. */
     public static RTPBounds resolve(RTPWorld settings) {
-        World world = settings.getWorld();
-        int centerX = settings.getCenterX(), centerZ = settings.getCenterZ();
-        int max = settings.getMaxRadius();
-        RTP_SHAPE shape = settings.getShape();
+        return resolve(settings.getWorld(), settings.getShape(), settings.getCenterX(), settings.getCenterZ(),
+                settings.getMinRadius(), settings.getMaxRadius(), settings.getRectangle(), settings.getUseWorldborder(), true);
+    }
+
+    /** A one-off region always clips to the actual border without moving an explicit center. */
+    public static RTPBounds override(World world, RTP_SHAPE shape, int centerX, int centerZ, int minRadius, int maxRadius) {
+        return resolve(world, shape, centerX, centerZ, minRadius, maxRadius, null, true, false);
+    }
+
+    private static RTPBounds resolve(World world, RTP_SHAPE shape, int centerX, int centerZ, int minRadius, int max,
+                                     RTPRectangle rectangle, boolean useBorder, boolean recenter) {
         int xLow = WORLD_MIN, xHigh = WORLD_MAX, zLow = WORLD_MIN, zHigh = WORLD_MAX;
-        if (world != null && settings.getUseWorldborder()) {
+        if (world != null && useBorder) {
             WorldBorder border = world.getWorldBorder();
             Location center = border.getCenter();
             double half = border.getSize() / 2.0;
             // Rectangles use absolute coordinates, so the border clips rather than recenters them.
-            if (shape != RTP_SHAPE.RECTANGLE) {
+            if (recenter && shape != RTP_SHAPE.RECTANGLE) {
                 centerX = center.getBlockX();
                 centerZ = center.getBlockZ();
                 max = Math.min(max, (int) half);
@@ -70,8 +77,8 @@ public final class RTPBounds {
             zLow = Math.max(zLow, (int) Math.ceil(center.getZ() - half - 0.5));
             zHigh = Math.min(zHigh, (int) Math.ceil(center.getZ() + half - 0.5) - 1);
         }
-        return new RTPBounds(world, shape, centerX, centerZ, settings.getMinRadius(), max,
-                xLow, xHigh, zLow, zHigh, settings.getRectangle());
+        return new RTPBounds(world, shape, centerX, centerZ, minRadius, max,
+                xLow, xHigh, zLow, zHigh, rectangle);
     }
 
     public static RTPBounds of(RTPWorld settings) {
@@ -86,6 +93,8 @@ public final class RTPBounds {
     public int getCenterX() { return centerX; }
     public int getCenterZ() { return centerZ; }
     public int getMaxRadius() { return maxRadius; }
+    public int getMinRadius() { return minRadius; }
+    public RTP_SHAPE getShape() { return shape; }
     public int getXLow() { return xLow; }
     public int getXHigh() { return xHigh; }
     public int getZLow() { return zLow; }

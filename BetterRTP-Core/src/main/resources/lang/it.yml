@@ -39,14 +39,14 @@ Help:
   Edit: ' &7- &e/%command% edit <default/mondo> [argomenti...] &7- Modifica alcuni settings del plugin.'
   Help: ' &7- &e/%command% help &7- Mostra la lista dei comandi'
   Info: ' &7- &e/%command% info [mondo/effetti/forme/effetti pozione] &7- Vedi alcuni parametri impostati suoi config'
-  Player: ' &7- &e/%command% player <player> [mondo] [bioma1, bioma2...] &7- Teletrasporta randomicamente un altro utente'
+  Player: ' &7- &e/%command% player <player> [mondo] [options...] [flags...] &7- Teletrasporta randomicamente un altro utente'
   Reload: ' &7- &e/%command% reload &7- Riavvia le configurazioni'
   Settings: ' &7- &e/%command% settings &7- Apri una gui e modifica alcune impostazioni'
   Test: ' &7- &e/%command% test &7- Testa gli effetti generati dall''RTP, ma senza teletrasportarti'
   Version: ' &7- &e/%command% version &7- Visualizza la versione del plugin'
   World: ' &7- &e/%command% world <mondo> [bioma1, bioma2...] &7- Teletrasporto randomico in un altro mondo'
 Usage:
-  Player: '&cUsa&7: /%command% player <giocatore> [mondo] [bioma1, bioma2]'
+  Player: '&cUsa&7: /%command% player <giocatore> [mondo] [options...] [flags...]'
   World: '&cUsa&7: /%command% world <mondo> [bioma1, bioma2...]'
   Biome: '&cUsa&7: /%command% biome <bioma1, bioma2...>'
   Edit:

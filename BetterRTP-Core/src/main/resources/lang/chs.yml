@@ -40,7 +40,7 @@ Help:
   Edit: ' &7- &e/%command% edit <默认/世界> [参数...] &7- 修改插件设置。'
   Help: ' &7- &e/%command% help &7- 打开帮助菜单。'
   Info: ' &7- &e/%command% info [world/particles/shapes/potion_effects] &7- 查看有关插件参数的特定信息。'
-  Player: ' &7- &e/%command% player <玩家> [世界] [生物群系1，生物群系2...] &7- 指定一个玩家随机传送。'
+  Player: ' &7- &e/%command% player <玩家> [世界] [options...] [flags...] &7- 指定一个玩家随机传送。'
   Reload: ' &7- &e/%command% reload &7- 重载插件。'
   Settings: ' &7- &e/%command% settings &7- 打开GUI设置。'
   Test: ' &7- &e/%command% test &7- 测试传送后的插件效果。'
@@ -49,7 +49,7 @@ Help:
 #  Location: ' &7- &e/%command% location <location_name> &7- Rtp using a specific location'
 
 Usage:
-  Player: '&c用法&7：/%command% player <玩家> [世界] [生物群系1, 生物群系2]'
+  Player: '&c用法&7：/%command% player <玩家> [世界] [options...] [flags...]'
   World: '&c用法&7：/%command% world <世界> [生物群系1, 生物群系2...]'
   Biome: '&c用法&7：/%command% biome <生物群系1, 生物群系2...>'
 #  Location: '&cUsage&7: /%command% location <location_name>'

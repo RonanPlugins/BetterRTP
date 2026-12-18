@@ -22,6 +22,7 @@ Messages:
   DisabledWorld: '&cDisabled World %world%! &7Could not RTP!'
   Cooldown: '&cSorry! &7You can''t rtp for another &c%time%&7!'
   Locked: '&cSorry! &7You''ve used up all your RTP''s!'
+  InvalidPlayerOptions: '&cInvalid RTP options! &7%reason%'
   Invalid: '&cInvalid argument. Try ''/%command% help'''
   NotOnline: '&cThe player &7%player% &cis not online!'
   Delay: '&aTeleporting in &f%time% &aseconds! Don''t move!'
@@ -43,7 +44,7 @@ Help:
   Editor: ' &7- &e/%command% editor &7- Initialize an online config editor for easier configuration'
   Help: ' &7- &e/%command% help &7- Shows help list'
   Info: ' &7- &e/%command% info [world/particles/shapes/potion_effects] &7- View specific information about plugin parameters'
-  Player: ' &7- &e/%command% player <player> [world] [biome1, biome2...] &7- Randomly teleport another player'
+  Player: ' &7- &e/%command% player <player> [world] [options...] [flags...] &7- Randomly teleport another player'
   Reload: ' &7- &e/%command% reload &7- Reloads the plugin'
   Settings: ' &7- &e/%command% settings &7- Pull up a gui and edit some settings'
   Test: ' &7- &e/%command% test &7- Test out plugin effects after a teleport without moving'
@@ -52,7 +53,8 @@ Help:
   Location: ' &7- &e/%command% location <location_name> &7- Rtp using a specific location'
 
 Usage:
-  Player: '&cUsage&7: /%command% player <player> [world] [biome1, biome2]'
+  Player: '&cUsage&7: /%command% player <player> [world] [options...] [flags...]'
+  PlayerOptions: '&7/%command% player <player> <world> rad=500 minrad=100 center=0,0 shape=circle|square &8| &7Flags: NODELAY NOCOOLDOWN IGNORECOOLDOWN IGNOREMONEY IGNOREHUNGER'
   World: '&cUsage&7: /%command% world <world> [biome1, biome2...]'
   Biome: '&cUsage&7: /%command% biome <biome1, biome2...>'
   Location: '&cUsage&7: /%command% location <location_name>'

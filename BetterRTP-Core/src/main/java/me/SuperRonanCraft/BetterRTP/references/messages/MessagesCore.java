@@ -25,6 +25,7 @@ public enum MessagesCore {
     DISABLED_WORLD("DisabledWorld"),
     COOLDOWN("Cooldown"),
     INVALID("Invalid"),
+    INVALID_PLAYER_OPTIONS("InvalidPlayerOptions"),
     NOTONLINE("NotOnline"),
     DELAY("Delay"),
     SIGN("Sign"),
@@ -46,6 +47,10 @@ public enum MessagesCore {
 
     public void send(CommandSender sendi) {
         Message_RTP.sms(sendi, Message_RTP.getLang().getString(pre + section));
+    }
+
+    public void sendReason(CommandSender sendi, String reason) {
+        Message_RTP.sms(sendi, Message_RTP.getLang().getString(pre + section).replace("%reason%", reason));
     }
 
     public void send(CommandSender sendi, Object placeholderInfo) {

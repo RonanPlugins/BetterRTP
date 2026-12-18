@@ -6,6 +6,7 @@ import org.bukkit.command.CommandSender;
 public enum MessagesUsage implements MessageData {
 
     RTP_OTHER("Player"),
+    RTP_OTHER_OPTIONS("PlayerOptions"),
     WORLD("World"),
     BIOME("Biome"),
     LOCATION("Location"),

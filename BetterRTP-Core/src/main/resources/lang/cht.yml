@@ -40,7 +40,7 @@ Help:
   Edit: ' &7- &e/%command% edit <default/world> [參數...] &7- 編輯插件設定。'
   Help: ' &7- &e/%command% help &7- 打開幫助菜單。'
   Info: ' &7- &e/%command% info [world/particles/shapes/potion_effects] &7- 查看插件參數的特定訊息。'
-  Player: ' &7- &e/%command% player <玩家> [世界] [生態域1，生態域2...] &7- 指定一個玩家隨機傳送。'
+  Player: ' &7- &e/%command% player <玩家> [世界] [options...] [flags...] &7- 指定一個玩家隨機傳送。'
   Reload: ' &7- &e/%command% reload &7- 重新讀取插件設定。'
   Settings: ' &7- &e/%command% settings &7- 開啟設定GUI。'
   Test: ' &7- &e/%command% test &7- 測試傳送後效果'
@@ -49,7 +49,7 @@ Help:
   Location: ' &7- &e/%command% location <地點名稱> &7- 依地點名稱來隨機傳送。'
 
 Usage:
-  Player: '&c用法&7: /%command% player <玩家> [世界] [生態域1, 生態域2]'
+  Player: '&c用法&7: /%command% player <玩家> [世界] [options...] [flags...]'
   World: '&c用法&7: /%command% world <世界> [生態域1, 生態域2...]'
   Biome: '&c用法&7: /%command% biome <生態域1, 生態域2...>'
   Location: '&c用法&7: /%command% location <地點名稱>'

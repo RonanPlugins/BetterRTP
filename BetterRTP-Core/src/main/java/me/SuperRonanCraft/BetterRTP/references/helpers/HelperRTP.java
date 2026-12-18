@@ -17,6 +17,8 @@ import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.player.commands.types.CmdLocation;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTPSetupInformation;
+import me.SuperRonanCraft.BetterRTP.player.rtp.RTPRequestOptions;
+import me.SuperRonanCraft.BetterRTP.references.messages.MessagesCore;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_ERROR_REQUEST_REASON;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_PlayerInfo;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_TYPE;
@@ -97,7 +99,13 @@ public class HelperRTP {
                           CommandSender sendi,
                           @NotNull RTPSetupInformation setup_info) {
         //RTP request cancelled reason
-        WorldPlayer pWorld = getPlayerWorld(setup_info);
+        WorldPlayer pWorld;
+        try {
+            pWorld = getPlayerWorld(setup_info);
+        } catch (RTPRequestOptions.InvalidOptionsException invalid) {
+            MessagesCore.INVALID_PLAYER_OPTIONS.sendReason(sendi, invalid.getMessage());
+            return;
+        }
         RTP_ERROR_REQUEST_REASON cantReason = HelperRTP_Check.canRTP(player, sendi, pWorld, setup_info.getPlayerInfo());
         if (cantReason != null) {
             String msg = cantReason.getMsg().get(player, null);
@@ -147,7 +155,7 @@ public class HelperRTP {
         WorldPlayer pWorld = new WorldPlayer(setup_info);
 
         //Random Location
-        if (setup_info.getLocation() == null
+        if (setup_info.getRequestOptions() == null && setup_info.getLocation() == null
                 && BetterRTP.getInstance().getSettings().isLocationEnabled()
                 && BetterRTP.getInstance().getSettings().isUseLocationIfAvailable()) {
             WorldLocation worldLocation = HelperRTP.getRandomLocation(setup_info.getSender(), setup_info.getWorld());

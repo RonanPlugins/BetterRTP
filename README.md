@@ -33,6 +33,10 @@ BetterRTP uses and is compiled with the following libraries:
 - [PaperLib](https://github.com/PaperMC/PaperLib) (included) - Library for interfacing with PaperMC specific APIs, used for async chunk loading.
 - [FoliaLib](https://github.com/TechnicallyCoded/FoliaLib) (included) - Library for interfacing with Folia specific APIs, used for cross-platform timers.
 
+## One-off player RTP commands
+
+See the [player command and temporary region options](docs/rtp-player-command.md) for syntax, permissions, configuration precedence and examples.
+
 ## Build instructions on Ubuntu
 
 From this directory, run `mvn clean package` to build BetterRTP followed by BetterRTP Addons. Maven resolves Addons against the BetterRTP built in the same run; a separate `install` step is unnecessary.
