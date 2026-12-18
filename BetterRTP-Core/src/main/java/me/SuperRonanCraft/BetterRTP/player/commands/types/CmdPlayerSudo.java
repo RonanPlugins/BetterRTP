@@ -24,40 +24,34 @@ public class CmdPlayerSudo implements RTPCommand {
         return "player_sudo";
     }
 
-    //rtp sudoplayer <player> <world> <RTP_PlayerInfo.RTP_PLAYERINFO_FLAG...>
+    //rtp player_sudo <player> [world]
     public void execute(CommandSender sendi, String label, String[] args) {
-        if (args.length == 2)
-            if (Bukkit.getPlayer(args[1]) != null && Bukkit.getPlayer(args[1]).isOnline()) {
-                HelperRTP.tp(Bukkit.getPlayer(args[1]),
-                        sendi,
-                        Bukkit.getPlayer(args[1]).getWorld(),
-                        null,
-                        RTP_TYPE.FORCED,
-                        null,
-                        new RTP_PlayerInfo(false, true, false, false, false));
-            } else if (Bukkit.getPlayer(args[1]) != null)
-                MessagesCore.NOTONLINE.send(sendi, args[1]);
-            else
-                usage(sendi, label);
-        else if (args.length >= 3)
-            if (Bukkit.getPlayer(args[1]) != null && Bukkit.getPlayer(args[1]).isOnline()) {
-                World world = Bukkit.getWorld(args[2]);
-                if (world != null) {
-                    HelperRTP.tp(Bukkit.getPlayer(args[1]),
-                            sendi,
-                            world,
-                            null,
-                            RTP_TYPE.FORCED,
-                            null,
-                            new RTP_PlayerInfo(false, true, false, false, false));
-                } else
-                    MessagesCore.NOTEXIST.send(sendi, args[2]);
-            } else if (Bukkit.getPlayer(args[1]) != null)
-                MessagesCore.NOTONLINE.send(sendi, args[1]);
-            else
-                usage(sendi, label);
-        else
+        if (args.length < 2) {
             usage(sendi, label);
+            return;
+        }
+        Player target = Bukkit.getPlayer(args[1]);
+        if (target == null) {
+            usage(sendi, label);
+            return;
+        }
+        if (!target.isOnline()) {
+            MessagesCore.NOTONLINE.send(sendi, args[1]);
+            return;
+        }
+        World world = args.length == 2 ? target.getWorld() : Bukkit.getWorld(args[2]);
+        if (world == null) {
+            if (args.length > 2) MessagesCore.NOTEXIST.send(sendi, args[2]);
+            else usage(sendi, label);
+            return;
+        }
+        RTP_PlayerInfo info = new RTP_PlayerInfo();
+        info.setApplyDelay(false);
+        info.setCheckCooldown(false);
+        info.setCheckLimit(false);
+        info.setTakeMoney(false);
+        info.setTakeHunger(false);
+        HelperRTP.tp(target, sendi, world, null, RTP_TYPE.FORCED, null, info);
     }
 
     public List<String> tabComplete(CommandSender sendi, String[] args) {

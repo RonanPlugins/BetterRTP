@@ -1,10 +1,22 @@
 package me.SuperRonanCraft.BetterRTP.references.player.playerdata;
 
 import me.SuperRonanCraft.BetterRTP.references.database.DatabasePlayers;
+import me.SuperRonanCraft.BetterRTP.references.database.SQLiteExecutor;
 import org.bukkit.entity.Player;
 import org.junit.Test;
 import java.lang.reflect.Proxy;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.TimeUnit;
 import static org.junit.Assert.*;
 
 public class PlayerSessionTest {
@@ -76,36 +88,55 @@ public class PlayerSessionTest {
         PlayerData data = manager.startSession(player);
         data.setRtpCount(23);
         data.setGlobalCooldown(987654L);
-        java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
-        java.util.concurrent.atomic.AtomicReference<java.util.List<Object>> written =
-                new java.util.concurrent.atomic.AtomicReference<>();
-        DatabasePlayers database = new DatabasePlayers() {
-            @Override protected boolean sqlUpdate(String sql, java.util.List<Object> params) {
-                written.set(params);
-                return true;
-            }
-        };
-        // Table setup without starting Bukkit or opening a database connection.
-        java.lang.reflect.Field tables = database.getClass().getSuperclass().getSuperclass().getDeclaredField("tables");
-        tables.setAccessible(true);
-        tables.set(database, java.util.Collections.singletonList("Players"));
-        java.util.concurrent.ExecutorService executor =
-                me.SuperRonanCraft.BetterRTP.references.database.SQLiteExecutor.EXECUTOR;
-        executor.submit(() -> {
-            try { release.await(5, java.util.concurrent.TimeUnit.SECONDS); }
-            catch (InterruptedException e) { Thread.currentThread().interrupt(); }
-        });
+
+        Class.forName("org.sqlite.JDBC");
+        Path file = Files.createTempFile("betterrtp-player-session-", ".db");
+        String url = "jdbc:sqlite:" + file.toAbsolutePath();
         try {
-            database.setData(data);
-            data.setRtpCount(0);
-            data.setGlobalCooldown(0);
-            manager.clear(player);
+            // Use a real database without depending on a Bukkit plugin instance.
+            try (Connection connection = DriverManager.getConnection(url);
+                 Statement statement = connection.createStatement()) {
+                statement.executeUpdate("CREATE TABLE Players (uuid varchar(32) PRIMARY KEY, count long, last_rtp_date long)");
+            }
+            DatabasePlayers database = new DatabasePlayers() {
+                @Override public Connection getSQLConnection() {
+                    try {
+                        return DriverManager.getConnection(url);
+                    } catch (SQLException ex) {
+                        throw new IllegalStateException("Could not open test database", ex);
+                    }
+                }
+            };
+            CountDownLatch release = new CountDownLatch(1);
+            ExecutorService executor = SQLiteExecutor.EXECUTOR;
+            executor.submit(() -> {
+                try { release.await(5, TimeUnit.SECONDS); }
+                catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+            });
+            try {
+                database.setData(data);
+                data.setRtpCount(0);
+                data.setGlobalCooldown(0);
+                manager.clear(player);
+            } finally {
+                release.countDown();
+            }
+            executor.submit(() -> {}).get(5, TimeUnit.SECONDS);
+
+            try (Connection connection = DriverManager.getConnection(url);
+                 PreparedStatement statement = connection.prepareStatement(
+                         "SELECT count, last_rtp_date FROM Players WHERE uuid = ?")) {
+                statement.setString(1, player.getUniqueId().toString());
+                try (ResultSet persisted = statement.executeQuery()) {
+                    assertTrue("Deferred player snapshot was not persisted", persisted.next());
+                    assertEquals(23, persisted.getInt("count"));
+                    assertEquals(987654L, persisted.getLong("last_rtp_date"));
+                }
+            }
+            assertNull(manager.getData(player));
         } finally {
-            release.countDown();
+            Files.deleteIfExists(file);
         }
-        executor.submit(() -> {}).get(5, java.util.concurrent.TimeUnit.SECONDS);
-        assertEquals(java.util.Arrays.asList(player.getUniqueId().toString(), 23, 987654L), written.get());
-        assertNull(manager.getData(player));
     }
 
     @Test public void lookupNeverCreatesSessionAndAcceptsNull() {

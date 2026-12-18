@@ -14,6 +14,7 @@ public enum RTPCommandType {
     PLAYERSUDO(new CmdPlayerSudo()),
     QUEUE(new CmdQueue(), true),
     RELOAD(new CmdReload()),
+    RESET_LIMIT(new CmdResetLimit()),
     //SETTINGS(new CmdSettings(), true),
     TEST(new CmdTest(), true),
     VERSION(new CmdVersion()),

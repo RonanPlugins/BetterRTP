@@ -9,6 +9,8 @@ public class RTP_PlayerInfo {
             applyDelay,
             applyCooldown,
             checkCooldown,
+            applyLimit,
+            checkLimit,
             takeMoney,
             takeHunger;
 
@@ -29,15 +31,29 @@ public class RTP_PlayerInfo {
                           boolean checkCooldown,
                           boolean takeMoney,
                           boolean takeHunger) {
+        // Legacy API calls treated LockAfter as a cooldown restriction.
+        this(applyDelay, applyCooldown, checkCooldown, takeMoney, takeHunger,
+                applyCooldown, checkCooldown);
+    }
+
+    public RTP_PlayerInfo(boolean applyDelay,
+                          boolean applyCooldown,
+                          boolean checkCooldown,
+                          boolean takeMoney,
+                          boolean takeHunger,
+                          boolean applyLimit,
+                          boolean checkLimit) {
         this.applyDelay = applyDelay;
         this.applyCooldown = applyCooldown;
         this.checkCooldown = checkCooldown;
         this.takeMoney = takeMoney;
         this.takeHunger = takeHunger;
+        this.applyLimit = applyLimit;
+        this.checkLimit = checkLimit;
     }
 
     public enum RTP_PLAYERINFO_FLAG {
-        NODELAY, NOCOOLDOWN, IGNORECOOLDOWN, IGNOREMONEY, IGNOREHUNGER;
+        NODELAY, NOCOOLDOWN, IGNORECOOLDOWN, NOLIMIT, IGNORELIMIT, IGNOREMONEY, IGNOREHUNGER;
     }
 
 }

@@ -14,6 +14,7 @@ public enum MessagesHelp implements MessageData {
     INFO("Info"),
     PLAYER("Player"),
     RELOAD("Reload"),
+    RESET_LIMIT("ResetLimit"),
     SETTINGS("Settings"),
     TEST("Test"),
     VERSION("Version"),

@@ -15,7 +15,7 @@ public abstract class SQLite {
 
     private static final String db_file_name = "database";
     List<String> tables;
-    private boolean loaded;
+    private volatile boolean loaded;
 
     public String addMissingColumns = "ALTER TABLE %table% ADD COLUMN %column% %type%";
 
@@ -71,40 +71,37 @@ public abstract class SQLite {
         }
 
         AsyncHandler.async(() -> {
-            Connection connection = getSQLConnection();
-            try {
-                Statement s = connection.createStatement();
-                for (String table : tables) {
-                    s.executeUpdate(getCreateTable(table));
-                    //s.executeUpdate(createTable_bank);
-                    for (Enum<?> c : getColumns(type)) { //Add missing columns dynamically
-                        try {
-                            String _name = getColumnName(type, c);
-                            String _type = getColumnType(type, c);
-                            //System.out.println("Adding " + _name);
-                            s.executeUpdate(addMissingColumns.replace("%column%", quoteIdentifier(_name)).replace("%type%", _type).replace("%table%", quoteIdentifier(table)));
-                        } catch (SQLException e) {
-                            //e.printStackTrace();
+            try (Connection connection = getSQLConnection()) {
+                if (connection == null) return;
+                try (Statement s = connection.createStatement()) {
+                    for (String table : tables) {
+                        s.executeUpdate(getCreateTable(table));
+                        //s.executeUpdate(createTable_bank);
+                        for (Enum<?> c : getColumns(type)) { //Add missing columns dynamically
+                            try {
+                                String _name = getColumnName(type, c);
+                                String _type = getColumnType(type, c);
+                                //System.out.println("Adding " + _name);
+                                s.executeUpdate(addMissingColumns.replace("%column%", quoteIdentifier(_name)).replace("%type%", _type).replace("%table%", quoteIdentifier(table)));
+                            } catch (SQLException e) {
+                                //e.printStackTrace();
+                            }
                         }
+                        BetterRTP.debug("Database " + type.name() + ":" + table + " configured and loaded!");
                     }
-                    BetterRTP.debug("Database " + type.name() + ":" + table + " configured and loaded!");
                 }
-                s.close();
+                initializeSchema(connection);
             } catch (SQLException e) {
-                e.printStackTrace();
-            } finally {
-                if (connection != null) {
-                    try {
-                        connection.close();
-                    } catch (SQLException e) {
-                        e.printStackTrace();
-                    }
-                }
+                BetterRTP.getInstance().getLogger().log(Level.SEVERE, "Unable to initialize " + type.name() + " database", e);
+                return;
             }
             initialize();
             loaded = true;
         });
     }
+
+    /** Additional tables and indexes required by a database, before it is marked loaded. */
+    protected void initializeSchema(Connection connection) throws SQLException {}
 
     private String getCreateTable(String table) {
         String str = "CREATE TABLE IF NOT EXISTS " + quoteIdentifier(table) + " (";

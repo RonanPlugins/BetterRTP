@@ -5,6 +5,8 @@ import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Locale;
+
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTPSetupInformation;
 import me.SuperRonanCraft.BetterRTP.references.PermissionCheck;
@@ -40,65 +42,45 @@ public class DepPlaceholderAPI extends PlaceholderExpansion {
     public String onPlaceholderRequest(Player player, String request) {
         PlayerData data = HelperPlayer.getData(player);
         if (data == null) return null;
-        if (request.equalsIgnoreCase("count")) {
-            return String.valueOf(data.getRtpCount());
-        } else if (request.startsWith("cooldown")) {
-            if (request.equalsIgnoreCase("cooldown")) {
-                return cooldown(data, player.getWorld());
-            } else if (request.startsWith("cooldown_")) {
-                return cooldown(data, getWorld(request.replace("cooldown_", "")));
-            } else if (request.equalsIgnoreCase("cooldowntime")) {
-                return cooldownTime(data, player.getWorld());
-            } else if (request.startsWith("cooldowntime_")) {
-                return cooldownTime(data, getWorld(request.replace("cooldowntime_", "")));
-            }
-        } else if (request.startsWith("canrtp")) {
-            if (request.equalsIgnoreCase("canrtp")) {
-                return canRTPALL(player, player.getWorld());
-            } else if (request.startsWith("canrtp_")) {
-                return canRTPALL(player, getWorld(request.replace("canrtp_", "")));
-            } else if (request.startsWith("canrtpcooldown")) {
-                if (request.equalsIgnoreCase("canrtpcooldown")) {
-                    return canRTP_cooldown(player, player.getWorld());
-                } else if (request.startsWith("canrtpcooldown_")) {
-                    return canRTP_cooldown(player, getWorld(request.replace("canrtpcooldown_", "")));
-                }
-            } else if (request.startsWith("canrtpprice")) {
-                if (request.equalsIgnoreCase("canrtpprice")) {
-                    return canRTP_price(player, player.getWorld());
-                } else if (request.startsWith("canrtpprice_")) {
-                    return canRTP_price(player, getWorld(request.replace("canrtpprice_", "")));
-                }
-            } else if (request.startsWith("canrtphunger")) {
-                if (request.equalsIgnoreCase("canrtphunger")) {
-                    return canRTP_hunger(player, player.getWorld());
-                } else if (request.startsWith("canrtphunger_")) {
-                    return canRTP_hunger(player, getWorld(request.replace("canrtphunger_", "")));
-                }
-            }
-        } else if (request.startsWith("price")) {
-            if (request.equalsIgnoreCase("price")) {
-                return price(player, player.getWorld());
-            } else if (request.startsWith("price_")) {
-                return price(player, getWorld(request.replace("price_", "")));
-            }
+        if (request.equalsIgnoreCase("count")) return String.valueOf(data.getRtpCount());
+
+        int separator = request.indexOf('_');
+        String key = (separator < 0 ? request : request.substring(0, separator)).toLowerCase(Locale.ROOT);
+        World world = separator < 0 ? player.getWorld() : getWorld(request.substring(separator + 1));
+        switch (key) {
+            case "cooldown": return cooldown(data, world);
+            case "cooldowntime": return cooldownTime(data, world);
+            case "limitwait": return limitWait(data, world);
+            case "canrtp": return canRTPALL(player, world);
+            case "canrtpcooldown": return canRTP_cooldown(player, world);
+            case "canrtplimit": return canRTP_limit(player, world);
+            case "canrtpprice": return canRTP_price(player, world);
+            case "canrtphunger": return canRTP_hunger(player, world);
+            case "price": return price(player, world);
+            default: return null;
         }
-        return null;
+    }
+
+    private WorldPlayer playerWorld(Player player, World world) {
+        return HelperRTP.getPlayerWorld(new RTPSetupInformation(world, player, player, true));
+    }
+
+    private WorldPlayer effectivePlayerWorld(Player player, World world) {
+        return playerWorld(player, HelperRTP.getActualWorld(player, world));
     }
 
     private String cooldown(PlayerData data, World world) {
         if (world == null) return "Invalid World";
-        long lng = BetterRTP.getInstance().getCooldowns().locked(data.player) ? -1L :
-                HelperRTP_Check.getCooldown(data.player, HelperRTP.getPlayerWorld(new RTPSetupInformation(world, data.player, data.player, true)));
+        long lng = HelperRTP_Check.getCooldown(data.player, playerWorld(data.player, world));
         return HelperDate.total(lng);
     }
 
     private String cooldownTime(PlayerData data, World world) {
         if (world == null) return "Invalid World";
-        RTPSetupInformation setup_info = new RTPSetupInformation(HelperRTP.getActualWorld(data.player, world), data.player, data.player, true);
-        WorldPlayer pWorld = HelperRTP.getPlayerWorld(setup_info);
-        Long cooldownTime = BetterRTP.getInstance().getCooldowns().locked(data.player) ? -1L :
-                (HelperRTP_Check.applyCooldown(data.player) ? pWorld.getCooldown() * 1000L : 0L);
+        WorldPlayer pWorld = effectivePlayerWorld(data.player, world);
+        long quotaWait = HelperRTP_Check.getLimitWait(data.player, pWorld);
+        long configuredCooldown = HelperRTP_Check.applyCooldown(data.player) ? pWorld.getCooldown() * 1000L : 0L;
+        long cooldownTime = quotaWait < 0 ? -1L : Math.max(quotaWait, configuredCooldown);
         return HelperDate.total(cooldownTime);
     }
 
@@ -108,8 +90,7 @@ public class DepPlaceholderAPI extends PlaceholderExpansion {
         //Permission
         if (!PermissionCheck.getAWorld(player, world.getName()))
             return BetterRTP.getInstance().getSettings().getPlaceholder_nopermission();
-        RTPSetupInformation setupInformation = new RTPSetupInformation(world, player, player, true);
-        WorldPlayer pWorld = HelperRTP.getPlayerWorld(setupInformation);
+        WorldPlayer pWorld = playerWorld(player, world);
         //Cooldown
         if (HelperRTP_Check.isCoolingDown(player, pWorld))
             return BetterRTP.getInstance().getSettings().getPlaceholder_cooldown();
@@ -125,10 +106,7 @@ public class DepPlaceholderAPI extends PlaceholderExpansion {
 
     private String canRTP_cooldown(Player player, World world) {
         if (world == null) return "Invalid World";
-        world = HelperRTP.getActualWorld(player, world);
-
-        RTPSetupInformation setupInformation = new RTPSetupInformation(world, player, player, true);
-        WorldPlayer pWorld = HelperRTP.getPlayerWorld(setupInformation);
+        WorldPlayer pWorld = effectivePlayerWorld(player, world);
         //Cooldown
         if (HelperRTP_Check.isCoolingDown(player, pWorld))
             return BetterRTP.getInstance().getSettings().getPlaceholder_cooldown();
@@ -136,12 +114,23 @@ public class DepPlaceholderAPI extends PlaceholderExpansion {
         return BetterRTP.getInstance().getSettings().getPlaceholder_true();
     }
 
+    private String limitWait(PlayerData data, World world) {
+        if (world == null) return "Invalid World";
+        WorldPlayer pWorld = effectivePlayerWorld(data.player, world);
+        return HelperDate.total(HelperRTP_Check.getLimitWait(data.player, pWorld));
+    }
+
+    private String canRTP_limit(Player player, World world) {
+        if (world == null) return "Invalid World";
+        WorldPlayer pWorld = effectivePlayerWorld(player, world);
+        return HelperRTP_Check.getLimitWait(player, pWorld) != 0L
+                ? BetterRTP.getInstance().getSettings().getPlaceholder_cooldown()
+                : BetterRTP.getInstance().getSettings().getPlaceholder_true();
+    }
+
     private String canRTP_price(Player player, World world) {
         if (world == null) return "Invalid World";
-        world = HelperRTP.getActualWorld(player, world);
-
-        RTPSetupInformation setupInformation = new RTPSetupInformation(world, player, player, true);
-        WorldPlayer pWorld = HelperRTP.getPlayerWorld(setupInformation);
+        WorldPlayer pWorld = effectivePlayerWorld(player, world);
         //Price
         if (!BetterRTP.getInstance().getEco().hasBalance(pWorld))
             return BetterRTP.getInstance().getSettings().getPlaceholder_balance();
@@ -151,10 +140,7 @@ public class DepPlaceholderAPI extends PlaceholderExpansion {
 
     private String canRTP_hunger(Player player, World world) {
         if (world == null) return "Invalid World";
-        world = HelperRTP.getActualWorld(player, world);
-
-        RTPSetupInformation setupInformation = new RTPSetupInformation(world, player, player, true);
-        WorldPlayer pWorld = HelperRTP.getPlayerWorld(setupInformation);
+        WorldPlayer pWorld = effectivePlayerWorld(player, world);
         //Hunger
         if (!BetterRTP.getInstance().getEco().hasHunger(pWorld))
             return BetterRTP.getInstance().getSettings().getPlaceholder_hunger();
@@ -164,9 +150,7 @@ public class DepPlaceholderAPI extends PlaceholderExpansion {
 
     private String price(Player player, World world) {
         if (world == null) return "Invalid World";
-        world = HelperRTP.getActualWorld(player, world);
-        RTPSetupInformation setupInformation = new RTPSetupInformation(world, player, player, true);
-        WorldPlayer pWorld = HelperRTP.getPlayerWorld(setupInformation);
+        WorldPlayer pWorld = effectivePlayerWorld(player, world);
         return String.valueOf(pWorld.getPrice());
     }
 

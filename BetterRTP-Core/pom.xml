@@ -210,6 +210,13 @@
         <dependency>
             <groupId>junit</groupId><artifactId>junit</artifactId><version>4.13.2</version><scope>test</scope>
         </dependency>
+        <!-- Standalone SQLite for persistence tests without a running Bukkit server. -->
+        <dependency>
+            <groupId>org.xerial</groupId>
+            <artifactId>sqlite-jdbc</artifactId>
+            <version>3.46.1.0</version>
+            <scope>test</scope>
+        </dependency>
         <!-- Download the tagged GitHub library through JitPack; bundled by Shade. -->
         <dependency>
             <groupId>com.github.RonanPlugins</groupId>

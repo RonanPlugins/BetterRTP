@@ -108,11 +108,7 @@ public class HelperRTP {
         }
         RTP_ERROR_REQUEST_REASON cantReason = HelperRTP_Check.canRTP(player, sendi, pWorld, setup_info.getPlayerInfo());
         if (cantReason != null) {
-            String msg = cantReason.getMsg().get(player, null);
-            if (cantReason == RTP_ERROR_REQUEST_REASON.COOLDOWN) {
-                msg = msg.replace(Placeholders.COOLDOWN.name, HelperDate.total(HelperRTP_Check.getCooldown(player, pWorld)));
-                msg = msg.replace(Placeholders.TIME.name, HelperDate.total(HelperRTP_Check.getCooldown(player, pWorld)));
-            }
+            String msg = getFailureMessage(player, pWorld, cantReason);
             Message_RTP.sms(player, msg, pWorld);
             if (sendi != player)
                 Message_RTP.sms(sendi, msg, pWorld);
@@ -121,6 +117,19 @@ public class HelperRTP {
 
         //Start teleport sequence!
         BetterRTP.getInstance().getRTP().start(pWorld);
+    }
+
+    /** Format the existing rejection message for an RTP request, including either remaining wait. */
+    public static String getFailureMessage(Player player, WorldPlayer world, RTP_ERROR_REQUEST_REASON reason) {
+        String msg = reason.getMsg().get(player, null);
+        if (reason == RTP_ERROR_REQUEST_REASON.COOLDOWN || reason == RTP_ERROR_REQUEST_REASON.LIMIT) {
+            long wait = reason == RTP_ERROR_REQUEST_REASON.LIMIT
+                    ? HelperRTP_Check.getLimitWait(player, world)
+                    : HelperRTP_Check.getOrdinaryCooldown(player, world);
+            String time = HelperDate.total(wait);
+            msg = msg.replace(Placeholders.COOLDOWN.name, time).replace(Placeholders.TIME.name, time);
+        }
+        return msg;
     }
 
     public static World getActualWorld(Player player,

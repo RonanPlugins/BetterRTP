@@ -12,6 +12,7 @@ import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.player.rtp.effects.RTPEffect_Titles;
 import me.SuperRonanCraft.BetterRTP.player.rtp.effects.RTPEffects;
 import me.SuperRonanCraft.BetterRTP.references.PermissionNode;
+import me.SuperRonanCraft.BetterRTP.references.helpers.HelperRTP_Check;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_TeleportEvent;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_TeleportPostEvent;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_TeleportPreEvent;
@@ -53,19 +54,31 @@ public class RTPTeleport {
         if (!request.isActive()) return;
         Location eventLocation = event.getLocation();
         Location loc = validated != null && !wPlayer.getBounds().contains(eventLocation) ? validated : eventLocation;
-        AsyncHandler.teleportAsync(p, loc).whenComplete((success, error) -> request.onPlayer(() -> {
-            CompletableFuture<Boolean> outcome = new CompletableFuture<>();
-            if (error != null) outcome.completeExceptionally(error);
-            else outcome.complete(success);
-            request.getOperation().complete(outcome, () -> {
-                if (!request.isActive()) return;
-                afterTeleport(p, loc, wPlayer, attempts, oldLoc, type);
-                if (sendi != p)
-                    sendSuccessMsg(sendi, p.getName(), loc, wPlayer, false, attempts);
-                if (type == RTP_TYPE.JOIN && getPl().getSettings().isRtpOnFirstJoin_SetAsRespawn())
-                    p.setBedSpawnLocation(loc, true);
-            }, () -> failedTeleport(p, sendi), request::logError);
-        }));
+        boolean recordCooldown = wPlayer.getPlayerInfo().isApplyCooldown() && HelperRTP_Check.applyCooldown(p);
+        boolean recordLimit = wPlayer.getPlayerInfo().isApplyLimit() && HelperRTP_Check.applyLimit(p);
+        java.util.UUID uuid = p.getUniqueId();
+        AsyncHandler.teleportAsync(p, loc).whenComplete((success, error) -> {
+            if ((recordCooldown || recordLimit) && error == null && Boolean.TRUE.equals(success)) {
+                try {
+                    getPl().getCooldowns().recordSuccessful(uuid, wPlayer.getWorld(), recordCooldown, recordLimit);
+                } catch (RuntimeException ex) {
+                    request.logError(ex);
+                }
+            }
+            request.onPlayer(() -> {
+                CompletableFuture<Boolean> outcome = new CompletableFuture<>();
+                if (error != null) outcome.completeExceptionally(error);
+                else outcome.complete(success);
+                request.getOperation().complete(outcome, () -> {
+                    if (!request.isActive()) return;
+                    afterTeleport(p, loc, wPlayer, attempts, oldLoc, type);
+                    if (sendi != p)
+                        sendSuccessMsg(sendi, p.getName(), loc, wPlayer, false, attempts);
+                    if (type == RTP_TYPE.JOIN && getPl().getSettings().isRtpOnFirstJoin_SetAsRespawn())
+                        p.setBedSpawnLocation(loc, true);
+                }, () -> failedTeleport(p, sendi), request::logError);
+            });
+        });
     }
 
     //Effects
@@ -114,7 +127,7 @@ public class RTPTeleport {
     private void loadingTeleport(Player p, CommandSender sendi) {
         effects.getTitles().showTitle(RTPEffect_Titles.RTP_TITLE_TYPE.LOADING, p, p.getLocation(), 0, 0);
         if (effects.getTitles().sendMsg(RTPEffect_Titles.RTP_TITLE_TYPE.LOADING) && sendStatusMessage()) { //Show msg if enabled or if not same player
-            if (p == sendi)
+            if (p != sendi)
                 MessagesCore.SUCCESS_LOADING.send(sendi);
             MessagesCore.SUCCESS_LOADING.send(p);
         }
