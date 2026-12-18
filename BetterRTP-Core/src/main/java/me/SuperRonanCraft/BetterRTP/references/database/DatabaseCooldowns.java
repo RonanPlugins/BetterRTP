@@ -27,7 +27,7 @@ public class DatabaseCooldowns extends SQLite {
         List<String> list = new ArrayList<>();
 
         // Ignore loaded world names if cooldowns are disabled
-        if (!BetterRTP.getInstance().getCooldowns().isEnabled())
+        if (!isShared() && !BetterRTP.getInstance().getCooldowns().isEnabled())
             return list;
 
         // One remote table uses world + UUID as its key; SQLite retains existing per-world tables.
@@ -78,6 +78,10 @@ public class DatabaseCooldowns extends SQLite {
 
     public void removePlayer(UUID uuid, World world) {
         String worldName = world.getName();
+        if (isShared()) {
+            BetterRTP.getInstance().getDatabaseHandler().getSharedCooldowns().reset(uuid, worldName, true);
+            return;
+        }
         SQLiteExecutor.EXECUTOR.execute(() ->
                 sqlUpdate("DELETE FROM " + table(worldName) + " WHERE " + playerFilter(), playerKey(uuid, worldName)));
     }
@@ -145,6 +149,10 @@ public class DatabaseCooldowns extends SQLite {
         String worldName = world.getName();
         UUID uuid = data.getUuid();
         long time = data.getTime();
+        if (isShared()) {
+            BetterRTP.getInstance().getDatabaseHandler().getSharedCooldowns().setWorldCooldown(uuid, worldName, time);
+            return;
+        }
         SQLiteExecutor.EXECUTOR.execute(() -> {
             String sql = replaceInto() + table(worldName) + " ("
                     + identifier(COLUMNS.UUID.name) + (isRemote() ? ", " + identifier("world") : "")

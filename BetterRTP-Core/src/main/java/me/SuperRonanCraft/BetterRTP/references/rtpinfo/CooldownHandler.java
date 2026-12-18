@@ -19,6 +19,7 @@ import me.SuperRonanCraft.BetterRTP.references.database.DatabaseCooldowns;
 import me.SuperRonanCraft.BetterRTP.references.database.DatabaseHandler;
 import me.SuperRonanCraft.BetterRTP.references.database.DatabasePlayers;
 import me.SuperRonanCraft.BetterRTP.references.database.SQLite;
+import me.SuperRonanCraft.BetterRTP.references.database.SharedCooldownStore;
 import me.SuperRonanCraft.BetterRTP.references.file.FileOther;
 import me.SuperRonanCraft.BetterRTP.references.player.HelperPlayer;
 import me.SuperRonanCraft.BetterRTP.references.player.playerdata.PlayerData;
@@ -62,8 +63,44 @@ public class CooldownHandler {
         }, 10L);
     }
 
+    public boolean isShared() {
+        return BetterRTP.getInstance().getDatabaseHandler().isSharedCooldowns();
+    }
+
+    public int getLockedAfter() {
+        return lockedAfter;
+    }
+
+    /** Cache only for displays/API reads; shared admission always reads the database. */
+    public void cacheShared(Player player, World world, SharedCooldownStore.State state) {
+        cacheShared(getData(player), world, state);
+    }
+
+    private void cacheShared(PlayerData session, World world, SharedCooldownStore.State state) {
+        if (session == null || state == null) return;
+        BetterRTP.getInstance().getPlayerDataManager().applyIfCurrent(session, current -> {
+            current.setRtpCount(state.count);
+            current.setGlobalCooldown(state.globalTime);
+            if (state.worldTime > 0)
+                current.getCooldowns().put(world, new CooldownData(current.player.getUniqueId(), state.worldTime));
+            else current.getCooldowns().remove(world);
+        });
+    }
+
     public void add(Player player, World world) {
         if (!enabled) return;
+        if (isShared()) {
+            // Compatibility for callers which explicitly add cooldowns outside Core RTP requests.
+            PlayerData session = getData(player);
+            SharedCooldownStore.Request request = new SharedCooldownStore.Request(player.getUniqueId(),
+                    world.getName(), cooldownByWorld, false, true, 0, lockedAfter);
+            BetterRTP.getInstance().getDatabaseHandler().getSharedCooldowns().recordExternal(request)
+                    .whenComplete((state, error) -> {
+                        SharedCooldownStore.logAsync("Could not record explicit shared cooldown.", error);
+                        if (error == null) cacheShared(session, world, state);
+                    });
+            return;
+        }
         PlayerData playerData = getData(player);
         if (playerData == null || (BetterRTP.getInstance().getDatabaseHandler().isRemote() && !playerData.cooldownsLoaded)) return;
         if (cooldownByWorld) {
@@ -113,6 +150,13 @@ public class CooldownHandler {
 
     public void removeCooldown(Player player, World world) {
         if (!enabled) return;
+        if (isShared()) {
+            PlayerData session = getData(player);
+            BetterRTP.getInstance().getDatabaseHandler().getSharedCooldowns()
+                    .reset(player.getUniqueId(), world.getName(), cooldownByWorld)
+                    .thenAccept(state -> cacheShared(session, world, state));
+            return;
+        }
         PlayerData playerData = getData(player);
         if (playerData == null || (BetterRTP.getInstance().getDatabaseHandler().isRemote() && !playerData.cooldownsLoaded)) return;
         CooldownData cooldownData = playerData.getCooldowns().getOrDefault(world, null);

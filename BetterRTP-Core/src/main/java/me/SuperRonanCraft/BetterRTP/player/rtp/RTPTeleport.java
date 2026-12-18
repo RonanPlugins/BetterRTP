@@ -12,6 +12,7 @@ import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.player.rtp.effects.RTPEffect_Titles;
 import me.SuperRonanCraft.BetterRTP.player.rtp.effects.RTPEffects;
 import me.SuperRonanCraft.BetterRTP.references.PermissionNode;
+import me.SuperRonanCraft.BetterRTP.references.database.SharedCooldownStore;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_TeleportEvent;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_TeleportPostEvent;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_TeleportPreEvent;
@@ -53,19 +54,41 @@ public class RTPTeleport {
         if (!request.isActive()) return;
         Location eventLocation = event.getLocation();
         Location loc = validated != null && !wPlayer.getBounds().contains(eventLocation) ? validated : eventLocation;
-        AsyncHandler.teleportAsync(p, loc).whenComplete((success, error) -> request.onPlayer(() -> {
-            CompletableFuture<Boolean> outcome = new CompletableFuture<>();
-            if (error != null) outcome.completeExceptionally(error);
-            else outcome.complete(success);
-            request.getOperation().complete(outcome, () -> {
-                if (!request.isActive()) return;
-                afterTeleport(p, loc, wPlayer, attempts, oldLoc, type);
-                if (sendi != p)
-                    sendSuccessMsg(sendi, p.getName(), loc, wPlayer, false, attempts);
-                if (type == RTP_TYPE.JOIN && getPl().getSettings().isRtpOnFirstJoin_SetAsRespawn())
-                    p.setBedSpawnLocation(loc, true);
-            }, () -> failedTeleport(p, sendi), request::logError);
-        }));
+        if (!request.beginSharedTeleport()) {
+            MessagesCore.SHARED_COOLDOWN_UNAVAILABLE.send(p);
+            if (sendi != p) MessagesCore.SHARED_COOLDOWN_UNAVAILABLE.send(sendi);
+            request.getOperation().finish();
+            return;
+        }
+        CompletableFuture<Boolean> teleport;
+        try {
+            teleport = AsyncHandler.teleportAsync(p, loc);
+        } catch (RuntimeException | Error error) {
+            request.completeSharedTeleport(false).whenComplete((state, failure) ->
+                    SharedCooldownStore.logAsync("Could not release shared cooldown reservation.", failure));
+            throw error;
+        }
+        teleport.whenComplete((success, error) ->
+            // Always resolve the reservation from the actual teleport result, even if
+            // the player disconnects or the local operation is cancelled after dispatch.
+            request.completeSharedTeleport(error == null && Boolean.TRUE.equals(success)).whenComplete((state, dbError) -> {
+                SharedCooldownStore.logAsync("Could not finalize shared cooldown reservation.", dbError);
+                request.onPlayer(() -> {
+                    if (dbError == null && state != null) getPl().getCooldowns().cacheShared(p, wPlayer.getWorld(), state);
+                    CompletableFuture<Boolean> outcome = new CompletableFuture<>();
+                    if (error != null) outcome.completeExceptionally(error);
+                    else outcome.complete(success);
+                    request.getOperation().complete(outcome, () -> {
+                        if (!request.isActive()) return;
+                        afterTeleport(p, loc, wPlayer, attempts, oldLoc, type);
+                        if (sendi != p)
+                            sendSuccessMsg(sendi, p.getName(), loc, wPlayer, false, attempts);
+                        if (type == RTP_TYPE.JOIN && getPl().getSettings().isRtpOnFirstJoin_SetAsRespawn())
+                            p.setBedSpawnLocation(loc, true);
+                    }, () -> failedTeleport(p, sendi), request::logError);
+                });
+            }));
+
     }
 
     //Effects

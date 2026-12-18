@@ -99,6 +99,11 @@ public class DatabasePlayers extends SQLite {
     }
 
     public void setData(Snapshot data) {
+        // A session snapshot cannot replace a shared counter or erase another server's reservation.
+        if (isShared()) {
+            BetterRTP.debug("Ignored a direct player snapshot write while shared cooldowns are enabled.");
+            return;
+        }
         SQLiteExecutor.EXECUTOR.submit(() -> {
             String sql = replaceInto() + table("Players") + " ("
                     + identifier(COLUMNS.UUID.name) + ", " + identifier(COLUMNS.COUNT.name) + ", "

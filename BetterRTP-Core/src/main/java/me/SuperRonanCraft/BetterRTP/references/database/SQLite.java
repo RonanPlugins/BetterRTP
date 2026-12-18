@@ -40,7 +40,11 @@ public abstract class SQLite {
 
     protected String table(String logical) {
         DatabaseStorage storage = storage();
-        return storage.dialect.quote(storage.dialect.tableName(storage.prefix, type, logical));
+        return storage.dialect.quote(storage.tableName(type, logical));
+    }
+
+    protected boolean isShared() {
+        return storage().isShared();
     }
 
     protected boolean isRemote() {
@@ -79,6 +83,9 @@ public abstract class SQLite {
                             }
                             if (isRemote() && type == DATABASE_TYPE.COOLDOWN && !existing.contains("world"))
                                 throw new SQLException("Remote cooldown table is missing its world column.");
+                            if (isShared() && type == DATABASE_TYPE.PLAYERS
+                                    && (!existing.contains("claim_token") || !existing.contains("claim_until")))
+                                throw new SQLException("Shared player table is missing reservation columns.");
                             for (Enum<?> column : getColumns(type)) {
                                 String name = getColumnName(type, column);
                                 if (!existing.contains(name.toLowerCase(Locale.ROOT))) {
@@ -116,6 +123,9 @@ public abstract class SQLite {
             sql.append(identifier(getColumnName(type, column))).append(" ").append(getColumnType(type, column));
             if (column != columns[columns.length - 1]) sql.append(", ");
         }
+        if (isShared() && type == DATABASE_TYPE.PLAYERS)
+            sql.append(", ").append(identifier("claim_token")).append(" VARCHAR(36), ")
+                    .append(identifier("claim_until")).append(" BIGINT NOT NULL DEFAULT 0");
         return sql.append(")").append(storage().dialect.tableSuffix()).toString();
     }
 

@@ -106,7 +106,8 @@ public class HelperRTP {
             MessagesCore.INVALID_PLAYER_OPTIONS.sendReason(sendi, invalid.getMessage());
             return;
         }
-        RTP_ERROR_REQUEST_REASON cantReason = HelperRTP_Check.canRTP(player, sendi, pWorld, setup_info.getPlayerInfo());
+        RTP_ERROR_REQUEST_REASON cantReason = HelperRTP_Check.canRTP(player, sendi, pWorld, setup_info.getPlayerInfo(),
+                BetterRTP.getInstance().getCooldowns().isShared());
         if (cantReason != null) {
             String msg = cantReason.getMsg().get(player, null);
             if (cantReason == RTP_ERROR_REQUEST_REASON.COOLDOWN) {

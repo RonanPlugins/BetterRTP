@@ -14,12 +14,14 @@ import java.util.Properties;
 final class DatabaseStorage {
     final SqlDialect dialect;
     final String prefix;
+    final String sharedGroup;
     private final String url;
     private final Properties properties;
 
-    private DatabaseStorage(SqlDialect dialect, String prefix, String url, Properties properties) {
+    private DatabaseStorage(SqlDialect dialect, String prefix, String sharedGroup, String url, Properties properties) {
         this.dialect = dialect;
         this.prefix = prefix;
+        this.sharedGroup = sharedGroup;
         this.url = url;
         this.properties = properties;
     }
@@ -39,11 +41,13 @@ final class DatabaseStorage {
 
     static DatabaseStorage fromConfig(YamlConfiguration config, File folder) {
         String type = config.getString("Type", "SQLite").trim().toUpperCase(Locale.ROOT);
+        boolean sharing = config.getBoolean("MySQL.SharedCooldowns.Enabled", false);
         if ("SQLITE".equals(type)) {
+            if (sharing) throw new IllegalArgumentException("SharedCooldowns requires MySQL or MariaDB.");
             File data = new File(folder, "data");
             if (!data.isDirectory() && !data.mkdirs() && !data.isDirectory())
                 throw new IllegalArgumentException("Could not create the BetterRTP data directory.");
-            return new DatabaseStorage(SqlDialect.SQLITE, "", "jdbc:sqlite:" + new File(data, "database.db"), new Properties());
+            return new DatabaseStorage(SqlDialect.SQLITE, "", null, "jdbc:sqlite:" + new File(data, "database.db"), new Properties());
         }
         if (!"MYSQL".equals(type) && !"MARIADB".equals(type))
             throw new IllegalArgumentException("database.yml Type must be SQLite, MySQL or MariaDB.");
@@ -64,14 +68,33 @@ final class DatabaseStorage {
         if (!"verify-full".equals(ssl) && !"disable".equals(ssl))
             throw new IllegalArgumentException("MySQL.SSLMode must be verify-full or disable.");
 
+        // Reserve a separate namespace for group tables, never for local queue/chunk tables.
+        if (prefix.startsWith("betterrtp_shared_"))
+            throw new IllegalArgumentException("MySQL.TablePrefix cannot begin with betterrtp_shared_.");
+        String group = sharing ? config.getString("MySQL.SharedCooldowns.Group", "global") : null;
+        if (sharing && (group == null || !group.matches("[a-z0-9_]{1,32}")))
+            throw new IllegalArgumentException("SharedCooldowns.Group must use 1-32 lowercase letters, digits or underscores.");
+        if (sharing && "betterrtp_".equals(prefix))
+            throw new IllegalArgumentException("Set a unique MySQL.TablePrefix for each server before enabling SharedCooldowns.");
+
         Properties props = new Properties();
         props.setProperty("user", username);
         props.setProperty("password", password);
         props.setProperty("sslMode", ssl);
         props.setProperty("connectTimeout", "5000");
         props.setProperty("socketTimeout", "10000");
-        return new DatabaseStorage(SqlDialect.MYSQL, prefix,
+        return new DatabaseStorage(SqlDialect.MYSQL, prefix, group,
                 "jdbc:mariadb://" + host + ":" + port + "/" + database, props);
+    }
+
+    boolean isShared() {
+        return sharedGroup != null;
+    }
+
+    String tableName(SQLite.DATABASE_TYPE type, String logical) {
+        String namespace = isShared() && (type == SQLite.DATABASE_TYPE.PLAYERS || type == SQLite.DATABASE_TYPE.COOLDOWN)
+                ? "betterrtp_shared_" + sharedGroup + "_" : prefix;
+        return dialect.tableName(namespace, type, logical);
     }
 
     Connection connect() throws SQLException {

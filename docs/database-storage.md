@@ -30,6 +30,9 @@ MySQL:
   Password: 'replace-with-your-own-password'
   TablePrefix: survival_
   SSLMode: verify-full
+  SharedCooldowns:
+    Enabled: false
+    Group: global
 ```
 
 Use `Type: MariaDB` for MariaDB with the same settings. The plugin bundles the
@@ -58,9 +61,10 @@ digits or underscores.
   existing SQLite records automatically. The SQLite database remains intact;
   switching back to SQLite after restart resumes using those existing records.
   Back up both databases before switching backends.
-- Use a different database or table prefix on each Minecraft server. A remote
-  backend stores data centrally but does not provide cross-server cooldown
-  synchronization, atomic shared RTP counts or shared queue coordination.
+- With shared cooldowns disabled, use a different database or table prefix on
+  each Minecraft server. All data remains server-specific. With shared cooldowns
+  enabled, only player data and cooldowns use a shared group namespace; queue
+  and chunk tables continue using the server's own distinct table prefix.
 - Remote table names use the configured prefix: `players`, `queue`,
   `chunk_data`, and `cooldowns`. Remote per-world cooldowns are consolidated
   into one table with a composite `world` + `uuid` key, making them easy to
@@ -75,4 +79,104 @@ digits or underscores.
   teleport before remote player data has loaded will not replace stored
   cooldown data with an incomplete session.
 - PostgreSQL is not included in this change.
+
+
+## Optional network-wide cooldowns
+
+This feature requires MySQL or MariaDB and is disabled by default. It does not
+require a proxy plugin or Redis. Each participating server must connect to the
+same writable database/schema, use the same `SharedCooldowns.Group`, and have
+its own unique `TablePrefix`.
+
+**Survival** (`plugins/BetterRTP/database.yml`):
+
+```yaml
+Type: MySQL
+MySQL:
+  Host: db.example.com
+  Port: 3306
+  Database: betterrtp
+  Username: betterrtp
+  Password: 'replace-with-your-own-password'
+  TablePrefix: survival_
+  SSLMode: verify-full
+  SharedCooldowns:
+    Enabled: true
+    Group: global
+```
+
+**Skyblock**: use the same database/credentials and group, but change
+`TablePrefix` to `skyblock_`:
+
+```yaml
+Type: MySQL
+MySQL:
+  Host: db.example.com
+  Port: 3306
+  Database: betterrtp
+  Username: betterrtp
+  Password: 'replace-with-your-own-password'
+  TablePrefix: skyblock_
+  SSLMode: verify-full
+  SharedCooldowns:
+    Enabled: true
+    Group: global
+```
+
+Restart both servers. They now share `betterrtp_shared_global_players`
+and `betterrtp_shared_global_cooldowns`. Their queues and chunk caches stay
+in `survival_queue`, `survival_chunk_data`, `skyblock_queue` and
+`skyblock_chunk_data`. **Do not reuse a server's TablePrefix on another server.**
+The default `betterrtp_` prefix is rejected when sharing is enabled to prevent
+accidentally sharing the default queue; a unique custom prefix is required.
+Prefixes beginning with `betterrtp_shared_` are reserved for group tables.
+Group names allow 1–32 lowercase letters, numbers and underscores.
+
+For a separate prison network, use a unique prefix such as `prison_` and
+`Group: prison`. To keep all storage independently managed, leave
+`SharedCooldowns.Enabled: false` (or turn it off and restart). SQLite requires
+sharing to be disabled. Changing the group or toggling sharing requires a
+restart and does not migrate existing player data: the selected group or
+server-local tables are used as-is, and the queue tables do not change.
+
+### Configuration and scope
+
+- In `config.yml`, enable `Settings.Cooldown.Enabled` on participating
+  servers. With `PerWorld: false`, a player's last RTP timestamp is checked
+  across the group, independent of world. With `PerWorld: true`, matching
+  **destination world names** share their timestamps. Different world names
+  have independent world cooldowns. Use consistent cooldown mode, times,
+  permission-group settings and `LockAfter` across participating servers
+  for predictable behavior; each server evaluates its own configured duration
+  and lock limit. A successful per-world RTP also updates the global last-RTP
+  timestamp, as in the original behavior.
+- The RTP count is group-wide and incremented atomically on successful Core
+  teleport; `LockAfter` checks that count. Player UUIDs must match across
+  servers (use consistent online-mode/proxy forwarding).
+- `NOCOOLDOWN` does not record a new cooldown or count, but still checks the
+  existing one. `IGNORECOOLDOWN` skips the time/count check, but records
+  cooldown on success unless combined with `NOCOOLDOWN`. Bypass permissions
+  and disabled cooldowns retain their normal behavior.
+- Explicit API cooldown resets clear the relevant global or world timestamp
+  in the shared group while preserving counts and other active reservations.
+  A cancelled delay, failed location search, or failed teleport does not reset
+  an existing shared cooldown.
+- Normal Core RTP reads the database before starting, then rechecks and
+  reserves the player's group-wide cooldown state transactionally just before
+  teleporting. The reservation prevents two servers from approving competing
+  checked/applying requests (even into different worlds), and expires after
+  five minutes if a server crashes. No database transaction remains open while
+  chunks load or teleportation runs. A successful teleport records the timestamp
+  using database time; a failed teleport releases only its own token.
+- If a shared query fails, affected RTP requests are refused rather than using
+  stale cached cooldowns. A DB failure after the actual teleport can still
+  prevent saving its cooldown; the failure is logged and an unresolved
+  reservation expires automatically. There is no durable retry buffer.
+- Placeholders and synchronous API getters use the last downloaded local cache,
+  not a live query on every display update. Core RTP authorization is always
+  based on the authoritative shared database. Other plugins that use the Core
+  RTP flow receive the same enforcement; explicit calls to the cooldown
+  recording API use atomic shared writes but cannot enforce a cooldown on an
+  external teleport they did not authorize (including direct Addons party
+  teleports). BetterRTP Addons storage remains independent.
 

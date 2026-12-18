@@ -15,3 +15,9 @@ MySQL:
   # verify-full validates the TLS certificate and hostname. Set disable only
   # for a trusted local/private connection with no TLS.
   SSLMode: verify-full
+
+  # Optional network-wide cooldowns; servers in the same group share cooldowns and RTP counts.
+  # Every server must have a distinct TablePrefix above (e.g. survival_, skyblock_).
+  SharedCooldowns:
+    Enabled: false
+    Group: global

@@ -11,11 +11,13 @@ public class DatabaseHandler {
     @Getter private final DatabaseChunkData databaseChunks = new DatabaseChunkData();
 
     private DatabaseStorage storage;
+    private SharedCooldownStore sharedCooldowns;
 
     /** Storage settings stay fixed for the lifetime of this enabled plugin. */
     public void configure() {
         storage = DatabaseStorage.load(BetterRTP.getInstance());
-        BetterRTP.debug("Database backend: " + storage.dialect.name());
+        sharedCooldowns = storage.isShared() ? new SharedCooldownStore(this, storage) : null;
+        BetterRTP.debug("Database backend: " + storage.dialect.name() + (storage.isShared() ? " (shared cooldown group: " + storage.sharedGroup + ")" : ""));
     }
 
     DatabaseStorage getStorage() {
@@ -24,6 +26,14 @@ public class DatabaseHandler {
 
     public boolean isRemote() {
         return storage.dialect == SqlDialect.MYSQL;
+    }
+
+    public boolean isSharedCooldowns() {
+        return sharedCooldowns != null;
+    }
+
+    public SharedCooldownStore getSharedCooldowns() {
+        return sharedCooldowns;
     }
 
     public void load() {
