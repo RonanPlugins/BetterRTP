@@ -66,6 +66,9 @@
             },
             "CrashClaim": {
               "type": "boolean"
+            },
+            "XClaim": {
+              "type": "boolean"
             }
           }
         },

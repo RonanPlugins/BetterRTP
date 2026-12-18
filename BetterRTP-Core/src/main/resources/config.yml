@@ -43,6 +43,8 @@ Settings:
     FactionsBridge: false
     ## Respect CrashClaim claims (https://www.spigotmc.org/resources/crashclaim-claiming-plugin.94037/) (Added in 3.6.9)
     CrashClaim: false
+    ## Respect XClaim claimed chunks (https://www.spigotmc.org/resources/102843/)
+    XClaim: false
 
   ## Output to console some debugging info
   Debugger: false
