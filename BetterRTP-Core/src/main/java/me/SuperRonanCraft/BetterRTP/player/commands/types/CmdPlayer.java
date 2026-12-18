@@ -83,32 +83,23 @@ public class CmdPlayer implements RTPCommand, RTPCommandHelpable {
     }
 
     private RTP_PlayerInfo getFlags(String[] args) {
-        boolean applyDelay = true;
-        boolean applyCooldown = true;
-        boolean checkCooldown = true;
-        boolean applyLimit = true;
-        boolean checkLimit = true;
-        boolean takeMoney = true;
-        boolean takeHunger = true;
-
-        if (args.length > 3) {
-            for (int i = 3; i < args.length; i++) {
-                for (RTP_PlayerInfo.RTP_PLAYERINFO_FLAG flag : RTP_PlayerInfo.RTP_PLAYERINFO_FLAG.values()) {
-                    if (flag.name().equalsIgnoreCase(args[i])) {
-                        switch (flag) {
-                            case NODELAY: applyDelay = false; break;
-                            case NOCOOLDOWN: applyCooldown = false; break;
-                            case IGNORECOOLDOWN: checkCooldown = false; break;
-                            case NOLIMIT: applyLimit = false; break;
-                            case IGNORELIMIT: checkLimit = false; break;
-                            case IGNOREMONEY: takeMoney = false; break;
-                            case IGNOREHUNGER: takeHunger = false; break;
-                        }
-                    }
+        RTP_PlayerInfo info = new RTP_PlayerInfo();
+        for (int i = 3; i < args.length; i++) {
+            for (RTP_PlayerInfo.RTP_PLAYERINFO_FLAG flag : RTP_PlayerInfo.RTP_PLAYERINFO_FLAG.values()) {
+                if (!flag.name().equalsIgnoreCase(args[i])) continue;
+                switch (flag) {
+                    case NODELAY: info.setApplyDelay(false); break;
+                    case NOCOOLDOWN: info.setApplyCooldown(false); break;
+                    case IGNORECOOLDOWN: info.setCheckCooldown(false); break;
+                    case NOLIMIT: info.setApplyLimit(false); break;
+                    case IGNORELIMIT: info.setCheckLimit(false); break;
+                    case IGNOREMONEY: info.setTakeMoney(false); break;
+                    case IGNOREHUNGER: info.setTakeHunger(false); break;
                 }
+                break;
             }
         }
-        return new RTP_PlayerInfo(applyDelay, applyCooldown, checkCooldown, takeMoney, takeHunger, applyLimit, checkLimit);
+        return info;
     }
 
     public List<String> tabComplete(CommandSender sendi, String[] args) {

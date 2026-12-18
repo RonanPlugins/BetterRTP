@@ -160,14 +160,22 @@ lifetime RTP statistic.
   five-minute cooldown, resetting the quota does not remove that wait.
 - The `%betterrtp_count%` lifetime statistic is not reset.
 
+## Party teleports (BetterRTP Addons)
+
+Party followers are checked individually against their own cooldown, quota and
+bypass permissions for the actual destination. A follower who is restricted
+receives the normal cooldown/limit message and is not teleported; the leader
+and other eligible followers are unaffected. Party followers do not pay an
+additional RTP charge. Only a confirmed successful follower teleport records
+usage, and bypassing ordinary cooldowns does not bypass the quota.
+
 ## Compatibility and storage
 
 - Existing nonzero `Settings.Cooldown.LockAfter` values migrate on startup to
   `Settings.Limit.Amount`, `Time: 0`, `PerWorld: false`. The previous
   cooldown enable state is retained in `Limit.Enabled`, and the legacy lifetime
-  total is preserved. Earlier PR #282 builds using `Settings.Cooldown.Limit`
-  migrate to the new sibling section too; an explicitly configured new
-  `Settings.Limit` takes precedence. A zero/absent legacy lock leaves limits off.
+  total is preserved. An explicitly configured `Settings.Limit` takes
+  precedence. A zero/absent legacy lock leaves limits off.
 - Existing `%betterrtp_count%` remains the global lifetime RTP statistic,
   incremented once when either cooldown or limit accounting applies. It is
   kept separate from the usage quota so cooldown-only RTPs do not consume quota.

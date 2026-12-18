@@ -30,9 +30,9 @@ public final class LimitUsage {
     }
 
     /** 0 if available, -1 if lifetime exhausted, or milliseconds until a use is available. */
-    public long waitTime(long amount, long duration, long now, long lifetimeCount) {
+    public long waitTime(long amount, long duration, long now) {
         if (amount <= 0) return 0;
-        if (duration == 0) return lifetimeCount >= amount ? -1 : 0;
+        if (duration == 0) return total >= amount ? -1 : 0;
         long cutoff = now - duration;
         int first = 0;
         while (first < times.size() && times.get(first) <= cutoff) first++;

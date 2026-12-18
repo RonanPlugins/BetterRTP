@@ -127,7 +127,7 @@ public class RTPTeleport {
     private void loadingTeleport(Player p, CommandSender sendi) {
         effects.getTitles().showTitle(RTPEffect_Titles.RTP_TITLE_TYPE.LOADING, p, p.getLocation(), 0, 0);
         if (effects.getTitles().sendMsg(RTPEffect_Titles.RTP_TITLE_TYPE.LOADING) && sendStatusMessage()) { //Show msg if enabled or if not same player
-            if (p == sendi)
+            if (p != sendi)
                 MessagesCore.SUCCESS_LOADING.send(sendi);
             MessagesCore.SUCCESS_LOADING.send(p);
         }

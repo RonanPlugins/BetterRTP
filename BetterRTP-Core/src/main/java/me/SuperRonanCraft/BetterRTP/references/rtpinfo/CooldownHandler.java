@@ -65,13 +65,10 @@ public class CooldownHandler {
 
     private void queueDownload() {
         AsyncHandler.asyncLater(() -> {
-            if (cooldownByWorld && !DatabaseHandler.getCooldowns().isLoaded()) {
-               queueDownload();
-               return;
-            }
-            if (!DatabaseHandler.getPlayers().isLoaded()) {
-               queueDownload();
-               return;
+            if (!DatabaseHandler.getPlayers().isLoaded()
+                    || (cooldownByWorld && !DatabaseHandler.getCooldowns().isLoaded())) {
+                queueDownload();
+                return;
             }
             //Load any online players cooldowns (mostly after a reload)
             for (Player p : Bukkit.getOnlinePlayers())
@@ -92,10 +89,6 @@ public class CooldownHandler {
      * Called when a dispatched teleport actually succeeds, even if its player session retired.
      * The database increment is based on persisted data, not a stale disconnect snapshot.
      */
-    public CompletableFuture<DatabasePlayers.Snapshot> recordSuccessful(UUID uuid, World world) {
-        return recordSuccessful(uuid, world, enabled, limitEnabled);
-    }
-
     public synchronized CompletableFuture<DatabasePlayers.Snapshot> recordSuccessful(
             UUID uuid, World world, boolean recordCooldown, boolean recordLimit) {
         if ((!recordCooldown && !recordLimit) || world == null) return CompletableFuture.completedFuture(null);
@@ -241,10 +234,6 @@ public class CooldownHandler {
         return player != null && limitWait(player, player.getWorld()) != 0;
     }
 
-    public boolean locked(Player player, World world) {
-        return limitWait(player, world) != 0;
-    }
-
     /** Remaining quota wait, or -1 for a lifetime lock. Does not modify cooldown state. */
     public long limitWait(Player player, World world) {
         if (!limitEnabled || world == null || player == null || PermissionNode.BYPASS_LIMIT.check(player)) return 0;
@@ -254,7 +243,7 @@ public class CooldownHandler {
         long amount = LimitPermissions.resolve(player, worldName, limitAmount);
         synchronized (data) {
             LimitUsage usage = data.getLimitUsage().getOrDefault(limitPerWorld ? worldName : LimitUsage.GLOBAL, LimitUsage.EMPTY);
-            return usage.waitTime(amount, limitPeriod, System.currentTimeMillis(), usage.total);
+            return usage.waitTime(amount, limitPeriod, System.currentTimeMillis());
         }
     }
 
@@ -280,18 +269,14 @@ public class CooldownHandler {
         if (session == null) return;
         if (!DatabaseHandler.getPlayers().isLoaded()
                 || (cooldownByWorld && !DatabaseHandler.getCooldowns().isLoaded())) {
-            AsyncHandler.asyncLater(() -> {
-                if (getData(player) == session) loadPlayer(player);
-            }, 20L);
+            retryLoad(player, session, 20L);
             return;
         }
         UUID uuid = player.getUniqueId();
         final long revision;
         synchronized (this) {
             if (pendingWrites.containsKey(uuid)) {
-                AsyncHandler.asyncLater(() -> {
-                    if (getData(player) == session) loadPlayer(player);
-                }, 20L);
+                retryLoad(player, session, 20L);
                 return;
             }
             synchronized (session) {
@@ -330,11 +315,15 @@ public class CooldownHandler {
             } finally {
                 session.loading = false;
                 if (!session.cooldownsLoaded && getData(player) == session && (enabled || limitEnabled))
-                    AsyncHandler.asyncLater(() -> {
-                        if (getData(player) == session) loadPlayer(player);
-                    }, 40L);
+                    retryLoad(player, session, 40L);
             }
         });
+    }
+
+    private void retryLoad(Player player, PlayerData session, long ticks) {
+        AsyncHandler.asyncLater(() -> {
+            if (getData(player) == session) loadPlayer(player);
+        }, ticks);
     }
 
     public boolean loadedPlayer(Player player) {

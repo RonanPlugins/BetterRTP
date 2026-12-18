@@ -60,28 +60,16 @@ public class FileOther {
                 try {
                     String cooldown = "Settings.Cooldown";
                     String old = cooldown + ".LockAfter";
-                    String nested = cooldown + ".Limit";
                     String limit = "Settings.Limit";
                     boolean wasEnabled = !config.isSet(cooldown + ".Enabled")
                             || config.getBoolean(cooldown + ".Enabled");
-                    if (!config.isSet(limit)) {
-                        if (config.isSet(nested)) {
-                            // Builds of PR #282 previously kept the quota inside Cooldown.
-                            config.set(limit + ".Enabled", wasEnabled);
-                            config.set(limit + ".Amount", config.isSet(nested + ".Amount")
-                                    ? config.getLong(nested + ".Amount") : 0);
-                            config.set(limit + ".Time", config.isSet(nested + ".Time")
-                                    ? config.getLong(nested + ".Time") : 86400);
-                            config.set(limit + ".PerWorld", config.getBoolean(nested + ".PerWorld"));
-                        } else if (config.getInt(old) > 0) {
-                            config.set(limit + ".Enabled", wasEnabled);
-                            config.set(limit + ".Amount", config.getInt(old));
-                            config.set(limit + ".Time", 0);
-                            config.set(limit + ".PerWorld", false);
-                        }
+                    if (!config.isSet(limit) && config.getInt(old) > 0) {
+                        config.set(limit + ".Enabled", wasEnabled);
+                        config.set(limit + ".Amount", config.getInt(old));
+                        config.set(limit + ".Time", 0);
+                        config.set(limit + ".PerWorld", false);
                     }
                     config.set(old, null);
-                    config.set(nested, null);
                 } finally {
                     config.options().copyDefaults(copyDefaults);
                 }

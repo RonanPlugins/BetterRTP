@@ -22,6 +22,7 @@ public class DatabasePlayers extends SQLite {
 
     private static final String LIMIT_TABLE = "__BetterRTP_RtpLimitEvents";
     private static final String LIMIT_LEGACY_TABLE = "__BetterRTP_RtpLimitLegacy";
+    private boolean limitSchemaReady;
 
     public DatabasePlayers() {
         super(DATABASE_TYPE.PLAYERS);
@@ -72,11 +73,18 @@ public class DatabasePlayers extends SQLite {
         }
     }
 
-    private static void ensureLimits(Connection conn) throws SQLException {
+    @Override
+    protected synchronized void initializeSchema(Connection conn) throws SQLException {
+        limitSchemaReady = false;
+        ensureLimits(conn);
+    }
+
+    private synchronized void ensureLimits(Connection conn) throws SQLException {
+        if (limitSchemaReady) return;
         try (Statement statement = conn.createStatement()) {
             statement.executeUpdate("CREATE TABLE IF NOT EXISTS " + quoteIdentifier(LIMIT_TABLE)
                     + " (id INTEGER PRIMARY KEY, uuid TEXT NOT NULL, world TEXT NOT NULL, used_at BIGINT NOT NULL)");
-            // Only players whose quota has been reset need an explicit legacy baseline.
+            // Keep pre-upgrade usage separate from the independently recorded statistics.
             statement.executeUpdate("CREATE TABLE IF NOT EXISTS " + quoteIdentifier(LIMIT_LEGACY_TABLE)
                     + " (uuid TEXT PRIMARY KEY, count BIGINT NOT NULL)");
             statement.executeUpdate("CREATE INDEX IF NOT EXISTS " + quoteIdentifier(LIMIT_TABLE + "_player_time")
@@ -84,12 +92,21 @@ public class DatabasePlayers extends SQLite {
             statement.executeUpdate("CREATE INDEX IF NOT EXISTS " + quoteIdentifier(LIMIT_TABLE + "_player_world")
                     + " ON " + quoteIdentifier(LIMIT_TABLE) + " (uuid, world)");
         }
+        limitSchemaReady = true;
     }
 
     private Connection connection() throws SQLException {
         Connection conn = getSQLConnection();
         if (conn == null) throw new SQLException("SQLite connection unavailable");
-        return conn;
+        try {
+            // Compatibility for callers/tests using the DAO directly before load().
+            ensureLimits(conn);
+            return conn;
+        } catch (SQLException | RuntimeException ex) {
+            try { conn.close(); }
+            catch (SQLException closeError) { ex.addSuppressed(closeError); }
+            throw ex;
+        }
     }
 
     private Snapshot read(Connection conn, UUID uuid, long now, long period) throws SQLException {
@@ -130,7 +147,7 @@ public class DatabasePlayers extends SQLite {
         Map<String, List<Long>> times = new HashMap<>();
         if (period > 0) {
             try (PreparedStatement ps = conn.prepareStatement("SELECT world, used_at FROM "
-                    + quoteIdentifier(LIMIT_TABLE) + " WHERE uuid = ? AND used_at > ? ORDER BY used_at")) {
+                    + quoteIdentifier(LIMIT_TABLE) + " WHERE uuid = ? AND used_at > ?")) {
                 ps.setString(1, id);
                 ps.setLong(2, now - period);
                 try (ResultSet rs = ps.executeQuery()) {
@@ -188,7 +205,6 @@ public class DatabasePlayers extends SQLite {
         try {
             return SQLiteExecutor.EXECUTOR.submit(() -> {
                 try (Connection conn = connection()) {
-                    ensureLimits(conn);
                     return read(conn, uuid, System.currentTimeMillis(), period);
                 }
             }).get();
@@ -206,7 +222,6 @@ public class DatabasePlayers extends SQLite {
     public void setData(Snapshot data) {
         SQLiteExecutor.EXECUTOR.submit(() -> {
             try (Connection conn = connection()) {
-                ensureLimits(conn);
                 conn.setAutoCommit(false);
                 freezeLegacy(conn, data.uuid.toString());
                 write(conn, data);
@@ -238,7 +253,6 @@ public class DatabasePlayers extends SQLite {
         CompletableFuture<Snapshot> result = new CompletableFuture<>();
         SQLiteExecutor.EXECUTOR.submit(() -> {
             try (Connection conn = connection()) {
-                ensureLimits(conn);
                 conn.setAutoCommit(false);
                 try {
                     String id = uuid.toString();
@@ -294,17 +308,12 @@ public class DatabasePlayers extends SQLite {
      * Increment from persisted values, not a potentially outdated session snapshot.
      * The single SQLite executor orders successful writes and reconnect reads.
      */
-    public CompletableFuture<Snapshot> recordSuccessful(UUID uuid, String world, long time, long period, boolean perWorldCooldown) {
-        return recordSuccessful(uuid, world, time, period, perWorldCooldown, true, true);
-    }
-
     public CompletableFuture<Snapshot> recordSuccessful(UUID uuid, String world, long time, long period,
                                                        boolean perWorldCooldown, boolean recordCooldown, boolean recordLimit) {
         if (!recordCooldown && !recordLimit) return CompletableFuture.completedFuture(null);
         CompletableFuture<Snapshot> result = new CompletableFuture<>();
         SQLiteExecutor.EXECUTOR.submit(() -> {
             try (Connection conn = connection()) {
-                ensureLimits(conn);
                 conn.setAutoCommit(false);
                 try {
                     try (PreparedStatement ps = conn.prepareStatement("INSERT OR IGNORE INTO "
