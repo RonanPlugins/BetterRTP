@@ -21,6 +21,7 @@ import me.SuperRonanCraft.BetterRTP.references.rtpinfo.LimitUsage;
 public class DatabasePlayers extends SQLite {
 
     private static final String LIMIT_TABLE = "__BetterRTP_RtpLimitEvents";
+    private static final String LIMIT_LEGACY_TABLE = "__BetterRTP_RtpLimitLegacy";
 
     public DatabasePlayers() {
         super(DATABASE_TYPE.PLAYERS);
@@ -75,6 +76,9 @@ public class DatabasePlayers extends SQLite {
         try (Statement statement = conn.createStatement()) {
             statement.executeUpdate("CREATE TABLE IF NOT EXISTS " + quoteIdentifier(LIMIT_TABLE)
                     + " (id INTEGER PRIMARY KEY, uuid TEXT NOT NULL, world TEXT NOT NULL, used_at BIGINT NOT NULL)");
+            // Only players whose quota has been reset need an explicit legacy baseline.
+            statement.executeUpdate("CREATE TABLE IF NOT EXISTS " + quoteIdentifier(LIMIT_LEGACY_TABLE)
+                    + " (uuid TEXT PRIMARY KEY, count BIGINT NOT NULL)");
             statement.executeUpdate("CREATE INDEX IF NOT EXISTS " + quoteIdentifier(LIMIT_TABLE + "_player_time")
                     + " ON " + quoteIdentifier(LIMIT_TABLE) + " (uuid, used_at)");
             statement.executeUpdate("CREATE INDEX IF NOT EXISTS " + quoteIdentifier(LIMIT_TABLE + "_player_world")
@@ -110,7 +114,19 @@ public class DatabasePlayers extends SQLite {
                 while (rs.next()) totals.put(rs.getString("world"), rs.getLong("total"));
             }
         }
-        totals.put(LimitUsage.GLOBAL, (long) count);
+        long eventTotal = 0;
+        for (long total : totals.values()) eventTotal += total;
+        // Before the first reset, the difference between lifetime statistics and
+        // recorded events is the legacy (pre-event-tracking) global quota.
+        long legacy = Math.max(0L, (long) count - eventTotal);
+        try (PreparedStatement ps = conn.prepareStatement("SELECT count FROM "
+                + quoteIdentifier(LIMIT_LEGACY_TABLE) + " WHERE uuid = ?")) {
+            ps.setString(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) legacy = rs.getLong("count");
+            }
+        }
+        totals.put(LimitUsage.GLOBAL, legacy + eventTotal);
         Map<String, List<Long>> times = new HashMap<>();
         if (period > 0) {
             try (PreparedStatement ps = conn.prepareStatement("SELECT world, used_at FROM "
@@ -146,12 +162,20 @@ public class DatabasePlayers extends SQLite {
     /** Existing API: load into this session only while it is still current. */
     public void setupData(PlayerData data) {
         if (data == null) return;
+        final long revision;
+        synchronized (data) {
+            revision = data.limitRevision;
+        }
         Snapshot stored = loadData(data.player.getUniqueId());
         if (stored != null)
             BetterRTP.getInstance().getPlayerDataManager().applyIfCurrent(data, current -> {
-                current.setRtpCount(stored.count);
-                current.setGlobalCooldown(stored.cooldown);
-                current.getLimitUsage().putAll(stored.usage);
+                synchronized (current) {
+                    if (revision != current.limitRevision) return;
+                    current.setRtpCount(stored.count);
+                    current.setGlobalCooldown(stored.cooldown);
+                    current.getLimitUsage().clear();
+                    current.getLimitUsage().putAll(stored.usage);
+                }
             });
     }
 
@@ -203,6 +227,60 @@ public class DatabasePlayers extends SQLite {
     public void clearWorldCooldown(UUID uuid, String world) {
         SQLiteExecutor.EXECUTOR.submit(() ->
                 sqlUpdate("DELETE FROM " + quoteIdentifier(world) + " WHERE uuid = ?", Collections.singletonList(uuid.toString())));
+    }
+
+    /**
+     * Reset usage history only. A null world resets all scopes, including any
+     * legacy lifetime allowance. Never change Players.count or cooldown dates.
+     */
+    public CompletableFuture<Snapshot> resetLimit(UUID uuid, String world, long period) {
+        CompletableFuture<Snapshot> result = new CompletableFuture<>();
+        SQLiteExecutor.EXECUTOR.submit(() -> {
+            try (Connection conn = connection()) {
+                ensureLimits(conn);
+                conn.setAutoCommit(false);
+                try {
+                    String id = uuid.toString();
+                    if (world == null) {
+                        // The legacy lifetime allowance is also cleared on a full reset.
+                        try (PreparedStatement ps = conn.prepareStatement("INSERT OR REPLACE INTO "
+                                + quoteIdentifier(LIMIT_LEGACY_TABLE) + " (uuid, count) VALUES (?, 0)")) {
+                            ps.setString(1, id);
+                            ps.executeUpdate();
+                        }
+                    } else {
+                        // Freeze the historical baseline before deleting any world events,
+                        // otherwise the deleted events would reappear as legacy uses.
+                        try (PreparedStatement ps = conn.prepareStatement("INSERT OR IGNORE INTO "
+                                + quoteIdentifier(LIMIT_LEGACY_TABLE) + " (uuid, count) SELECT ?, MAX(0,"
+                                + " COALESCE((SELECT count FROM " + quoteIdentifier("Players") + " WHERE uuid = ?), 0)"
+                                + " - (SELECT COUNT(*) FROM " + quoteIdentifier(LIMIT_TABLE) + " WHERE uuid = ?))")) {
+                            ps.setString(1, id);
+                            ps.setString(2, id);
+                            ps.setString(3, id);
+                            ps.executeUpdate();
+                        }
+                    }
+                    String sql = "DELETE FROM " + quoteIdentifier(LIMIT_TABLE) + " WHERE uuid = ?"
+                            + (world == null ? "" : " AND world = ?");
+                    try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                        ps.setString(1, id);
+                        if (world != null) ps.setString(2, world);
+                        ps.executeUpdate();
+                    }
+                    Snapshot updated = read(conn, uuid, System.currentTimeMillis(), period);
+                    conn.commit();
+                    result.complete(updated);
+                } catch (Exception ex) {
+                    conn.rollback();
+                    throw ex;
+                }
+            } catch (Exception ex) {
+                BetterRTP.getInstance().getLogger().log(Level.SEVERE, "Could not reset RTP usage limit", ex);
+                result.completeExceptionally(ex);
+            }
+        });
+        return result;
     }
 
     /**

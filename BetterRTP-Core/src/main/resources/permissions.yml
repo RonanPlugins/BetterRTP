@@ -8,6 +8,7 @@ permissions:
             betterrtp.player: true
             betterrtp.player.override: true
             betterrtp.reload: true
+            betterrtp.resetlimit: true
             betterrtp.updater: true
             betterrtp.group.*: true
     betterrtp.world:
@@ -50,6 +51,9 @@ permissions:
     betterrtp.bypass.hunger:
         description: Bypass hunger
     #Reload
+    betterrtp.resetlimit:
+        description: Reset a player's RTP usage limit (not cooldown or lifetime statistics)
+        default: op
     betterrtp.reload:
         description: Reload the config
         default: op

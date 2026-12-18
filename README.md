@@ -35,7 +35,7 @@ BetterRTP uses and is compiled with the following libraries:
 
 ## RTP usage limits
 
-See [RTP usage limits](docs/rtp-limits.md) for rolling windows, per-world quotas, permission overrides and legacy LockAfter migration.
+See [RTP usage limits](docs/rtp-limits.md) for rolling windows, per-world quotas, permission overrides, the administrative `/rtp resetlimit` command, and legacy LockAfter migration.
 
 ## One-off player RTP commands
 

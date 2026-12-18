@@ -7,6 +7,7 @@ public enum MessagesUsage implements MessageData {
 
     RTP_OTHER("Player"),
     RTP_OTHER_OPTIONS("PlayerOptions"),
+    RESET_LIMIT("ResetLimit"),
     WORLD("World"),
     BIOME("Biome"),
     LOCATION("Location"),

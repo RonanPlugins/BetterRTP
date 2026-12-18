@@ -15,6 +15,8 @@ public class PlayerData {
 
     public volatile boolean cooldownsLoaded;
     public volatile boolean loading; //Is this players data loading?
+    // Incremented under this session's lock before a quota mutation is queued.
+    public long limitRevision;
     public final Player player;
     //Menus
     @Getter final PlayerData_Menus menu = new PlayerData_Menus();

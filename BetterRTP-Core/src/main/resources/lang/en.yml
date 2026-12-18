@@ -15,6 +15,13 @@ Messages:
     NotSafe: '&cCould not find safe spot within %attempts% attempts! &7%player% was not rtp''d!'
     Biome: '&cSeems like the biome&7 %biome%&c does not exist! &7Try using the tab list!'
   Reload: '&eConfig reloaded successfully!'
+  ResetLimit:
+    Success: '&aReset all RTP usage limits for &f%player%&a.'
+    SuccessWorld: '&aReset RTP usage limits for &f%player% &ain &f%world%&a.'
+    Failed: '&cCould not reset RTP usage limits for &f%player%&c. Check the server log.'
+    GlobalOnly: '&cUsage limits are global. Omit the world to reset all usage.'
+    UnknownPlayer: '&cPlayer &f%player% &cis not online. Use their UUID to reset offline usage.'
+    UnknownWorld: '&cWorld &f%world% &cdoes not exist or is not loaded.'
   Update: '&7There is currently an update for &6BetterRTP &7version &e#%newVersion% &7you have version &e#%currentVersion%'
   NoPermission:
     Basic: '&cSorry! &7You don''t have permission to use this command! &8Permission: %permission%'
@@ -46,6 +53,7 @@ Help:
   Info: ' &7- &e/%command% info [world/particles/shapes/potion_effects] &7- View specific information about plugin parameters'
   Player: ' &7- &e/%command% player <player> [world] [options...] [flags...] &7- Randomly teleport another player'
   Reload: ' &7- &e/%command% reload &7- Reloads the plugin'
+  ResetLimit: ' &7- &e/%command% resetlimit <player|uuid> [world] &7- Reset RTP usage limits'
   Settings: ' &7- &e/%command% settings &7- Pull up a gui and edit some settings'
   Test: ' &7- &e/%command% test &7- Test out plugin effects after a teleport without moving'
   Version: ' &7- &e/%command% version &7- View currently running version'
@@ -54,6 +62,7 @@ Help:
 
 Usage:
   Player: '&cUsage&7: /%command% player <player> [world] [options...] [flags...]'
+  ResetLimit: '&cUsage&7: /%command% resetlimit <player|uuid> [world]'
   PlayerOptions: '&7/%command% player <player> <world> rad=500 minrad=100 center=0,0 shape=circle|square &8| &7Flags: NODELAY NOCOOLDOWN IGNORECOOLDOWN IGNOREMONEY IGNOREHUNGER'
   World: '&cUsage&7: /%command% world <world> [biome1, biome2...]'
   Biome: '&cUsage&7: /%command% biome <biome1, biome2...>'

@@ -13,6 +13,7 @@ public enum PermissionNode implements PermissionCheck {
     BYPASS_DELAY("bypass.delay"),
     BYPASS_LOCATION("bypass.location"), //Ability to bypass `UseLocationsInSameWorld` if enabled in location.yml
     RELOAD("reload"),
+    RESET_LIMIT("resetlimit"),
     SETTINGS("settings"),
     INFO("info"),
     UPDATER("updater"),

@@ -109,6 +109,36 @@ assignments work.
 - The existing `betterrtp.bypass.cooldown` permission bypasses both the
   ordinary cooldown and usage quota.
 
+## Reset a player's limit
+
+Operators and administrators with `betterrtp.resetlimit` (and the normal
+`betterrtp.use` command permission) can restore a player's quota without
+changing their configured allowance, permission grants, regular cooldown, or
+lifetime RTP statistic.
+
+```text
+/rtp resetlimit RonanCraft
+/rtp resetlimit RonanCraft world_nether
+/rtp resetlimit 12345678-1234-1234-1234-123456789abc
+```
+
+- Without a world, clears all usage history for that player, including any
+  migrated lifetime limit and all per-world usage. A lifetime lock is lifted.
+- With a world, clears only that destination's usage history. This form requires
+  `Limit.PerWorld: true`; other worlds are unaffected. If you later switch to a
+  global quota, removed world uses no longer count toward it. Legacy uses that
+  had no recorded world are only cleared by a full reset.
+- Online player names and loaded worlds tab-complete (worlds only in per-world
+  mode). For offline players, use their exact UUID; there is no profile lookup.
+- Both console and authorized players can run the command. World names must
+  identify loaded worlds (spaces can be entered as underscores if unambiguous).
+- Resets persist in the local SQLite database, take effect for the online
+  session after storage succeeds, and survive reconnects and restarts. Any
+  successful RTP recorded after the reset consumes a new use as usual.
+- The ordinary cooldown still applies after a reset. If the player has an active
+  five-minute cooldown, resetting the quota does not remove that wait.
+- The `%betterrtp_count%` lifetime statistic is not reset.
+
 ## Compatibility and storage
 
 - Existing nonzero `LockAfter` values migrate on startup to
@@ -122,7 +152,8 @@ assignments work.
   it cannot be reconstructed from the old lifetime total.
 - The SQLite database stores one timestamped event per qualifying successful
   RTP, including uses made while the configured amount is unlimited. Events
-  are retained so changing the window or scope does not discard history.
+  are retained unless an administrator resets usage, so changing the window or
+  scope does not discard history.
   Long-running servers should account for this growing table in database backups.
 - Cancelled delays, failed searches and unsuccessful teleports do not consume
   a quota or reset a previous cooldown. The `NOCOOLDOWN` flag checks but does
