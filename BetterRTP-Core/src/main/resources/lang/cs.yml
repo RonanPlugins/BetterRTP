@@ -40,7 +40,7 @@ Help:
   Edit: ' &7- &e/%command% edit <default/svět> [hodnoty...] &7- Úprava některých nastavení'
   Help: ' &7- &e/%command% help &7- Zobrazí pomoc'
   Info: ' &7- &e/%command% info [svět/částice/tvary/efekty_lektvarů] &7- Zobrazí konkrétní informace o nastavení pluginu'
-  Player: ' &7- &e/%command% player <hráč> [svět] [biom1, biom2...] &7- Náhodně teleportuje jiného hráče'
+  Player: ' &7- &e/%command% player <hráč> [svět] [options...] [flags...] &7- Náhodně teleportuje jiného hráče'
   Reload: ' &7- &e/%command% reload &7- Znovu načte plugin'
   Settings: ' &7- &e/%command% settings &7- Zobrazí GUI s nastavením'
   Test: ' &7- &e/%command% test &7- Vyzkoušet efekty po teleportu bez pohybu'
@@ -49,7 +49,7 @@ Help:
 #  Location: ' &7- &e/%command% location <location_name> &7- Rtp using a specific location'
 
 Usage:
-  Player: '&cPoužití&7: /%command% player <hráč> [svět] [biom1, biom2]'
+  Player: '&cPoužití&7: /%command% player <hráč> [svět] [options...] [flags...]'
   World: '&cPoužití&7: /%command% world <svět> [biom1, biom2...]'
   Biome: '&cPoužití&7: /%command% biome <biom1, biom2...>'
 #  Location: '&cUsage&7: /%command% location <location_name>'

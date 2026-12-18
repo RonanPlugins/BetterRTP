@@ -47,7 +47,7 @@ Help:
   Help: ' &7- &e/%command% help &7- Довідка по команді'
   Info: ' &7- &e/%command% info [world/particles/shapes/potion_effects] &7- Переглянути
     конкретну інформацію про параметри плагіна'
-  Player: ' &7- &e/%command% player <player> [world] [biome1, biome2...] &7- Телепортує
+  Player: ' &7- &e/%command% player <player> [world] [options...] [flags...] &7- Телепортує
     вибраного гравця в випадкове місце'
   Reload: ' &7- &e/%command% reload &7- Перезавантажує плагін'
   Settings: ' &7- &e/%command% settings &7- Відкрийте інтерфейс і відредагуйте деякі
@@ -65,7 +65,7 @@ Help:
   RtpOther: ' &7- &e/%command% <player> &7- Телепортує вибраного гравця в випадкове
     місце!'
 Usage:
-  Player: '&cUsage&7: /%command% player <player> [world] [biome1, biome2]'
+  Player: '&cUsage&7: /%command% player <player> [world] [options...] [flags...]'
   World: '&cUsage&7: /%command% world <world> [biome1, biome2...]'
   Biome: '&cUsage&7: /%command% biome <biome1, biome2...>'
   Location: '&cUsage&7: /%command% location <location_name>'

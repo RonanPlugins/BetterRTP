@@ -40,7 +40,7 @@ Help:
 #  Edit: ' &7- &e/%command% edit <default/world> [args...] &7- Edit some plugin settings'
   Help: ' &7- &e/%command% help &7- ヘルプを見る'
 #  Info: ' &7- &e/%command% info [world/particles/shapes/potion_effects] &7- View specific information about plugin parameters'
-  Player: ' &7- &e/%command% player <player> [world] &7- 他のプレイヤーをランダムテレポート'
+  Player: ' &7- &e/%command% player <player> [world] [options...] [flags...] &7- 他のプレイヤーをランダムテレポート'
   Reload: ' &7- &e/%command% reload &7- プラグインをリロード'
 #  Settings: ' &7- &e/%command% settings &7- Pull up a gui and edit some settings'
 #  Test: ' &7- &e/%command% test &7- Test out plugin effects after a teleport without moving'
@@ -49,7 +49,7 @@ Help:
 #  Location: ' &7- &e/%command% location <location_name> &7- Rtp using a specific location'
 
 Usage:
-  Player: '&c使い方&7: /%command% player <プレイヤー> [ワールド]'
+  Player: '&c使い方&7: /%command% player <プレイヤー> [ワールド] [options...] [flags...]'
   World: '&c使い方&7: /%command% world <ワールド>'
   Biome: '&cUsage&7: /%command% biome <biome1, biome2...>'
 #  Location: '&cUsage&7: /%command% location <location_name>'

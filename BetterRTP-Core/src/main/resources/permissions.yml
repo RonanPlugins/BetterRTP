@@ -6,6 +6,7 @@ permissions:
             betterrtp.world.*: true
             betterrtp.bypass.*: true
             betterrtp.player: true
+            betterrtp.player.override: true
             betterrtp.reload: true
             betterrtp.updater: true
             betterrtp.group.*: true
@@ -26,6 +27,9 @@ permissions:
         default: true
     betterrtp.player:
         description: RTP another player
+    betterrtp.player.override:
+        description: Override the horizontal RTP region for a single player command
+        default: op
     betterrtp.biome:
         description: RTP to specific biomes
     betterrtp.sign:

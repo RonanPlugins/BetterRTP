@@ -43,7 +43,7 @@ Help:
   Help: ' &7- &e/%command% help &7- Yardım listesini gösterir'
   Info: ' &7- &e/%command% info [world/particles/shapes/potion_effects] &7- Eklenti
     parametreleri hakkında özel bilgileri görüntüler'
-  Player: ' &7- &e/%command% player <oyuncu> [world] [biome1, biome2...] &7- Başka
+  Player: ' &7- &e/%command% player <oyuncu> [world] [options...] [flags...] &7- Başka
     bir oyuncuyu rasgele taşır'
   Reload: ' &7- &e/%command% reload &7- Eklentiyi yeniden yükler'
   Settings: ' &7- &e/%command% settings &7- Bir arayüz açar ve bazı ayarları düzenler'
@@ -56,7 +56,7 @@ Help:
     ışınlanma yapar'
 
 Usage:
-  Player: '&cKullanım&7: /%command% player <oyuncu> [dünya] [biyom1, biyom2]'
+  Player: '&cKullanım&7: /%command% player <oyuncu> [dünya] [options...] [flags...]'
   World: '&cKullanım&7: /%command% world <dünya> [biyom1, biyom2...]'
   Biome: '&cKullanım&7: /%command% biome <biyom1, biyom2...>'
   Location: '&cKullanım&7: /%command% location <konum_adı>'

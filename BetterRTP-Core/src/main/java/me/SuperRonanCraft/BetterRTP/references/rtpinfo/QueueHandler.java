@@ -6,6 +6,7 @@ import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_TeleportPostEven
 import me.SuperRonanCraft.BetterRTP.references.database.DatabaseHandler;
 import me.SuperRonanCraft.BetterRTP.references.database.DatabaseQueue;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.worlds.RTPWorld;
+import me.SuperRonanCraft.BetterRTP.references.rtpinfo.worlds.WorldPlayer;
 import me.SuperRonanCraft.BetterRTP.versions.AsyncHandler;
 import org.bukkit.Location;
 import org.bukkit.event.EventHandler;
@@ -47,7 +48,9 @@ public class QueueHandler implements Listener { //Randomly queues up some safe l
 
     public static QueueData getRandomAsync(RTPWorld rtpWorld) {
         List<QueueData> queueData = getApplicableAsync(rtpWorld);
-        if (queueData.size() <= QueueGenerator.queueMin)
+        // One-off command geometry may reuse queued locations but must not create a new refill target.
+        boolean temporary = rtpWorld instanceof WorldPlayer && ((WorldPlayer) rtpWorld).getRequestOptions() != null;
+        if (!temporary && queueData.size() <= QueueGenerator.queueMin)
             BetterRTP.getInstance().getQueue().generator.generate(rtpWorld);
         if (!queueData.isEmpty()) {
             QueueData randomQueue = queueData.get(ThreadLocalRandom.current().nextInt(queueData.size()));

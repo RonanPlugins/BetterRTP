@@ -44,7 +44,7 @@ Help:
   Editor: ' &7- &e/%command% editor &7- Avage veebiredaktor konfiguratsiooni lihtsamaks muutmiseks'
   Help: ' &7- &e/%command% help &7- Näitab abinimekirja'
   Info: ' &7- &e/%command% info [world/particles/shapes/potion_effects] &7- Vaadake konkreetset teavet pistikprogrammi parameetrite kohta'
-  Player: ' &7- &e/%command% player <player> [world] [biome1, biome2...] &7- Teleportige juhuslikult teine mängija'
+  Player: ' &7- &e/%command% player <player> [world] [options...] [flags...] &7- Teleportige juhuslikult teine mängija'
   Reload: ' &7- &e/%command% reload &7- Laadib pistikprogrammi uuesti'
   Settings: ' &7- &e/%command% settings &7- Tõmmake üles juhend ja muutke mõnda seadet'
   Test: ' &7- &e/%command% test &7- Katsetage programmi efekte pärast teleporti ilma liigutamata'
@@ -53,7 +53,7 @@ Help:
   Location: ' &7- &e/%command% location <location_name> &7- Rtp, kasutades konkreetset asukohta'
 
 Usage:
-  Player: '&cKasutus&7: /%command% player <player> [world] [biome1, biome2]'
+  Player: '&cKasutus&7: /%command% player <player> [world] [options...] [flags...]'
   World: '&cKasutus&7: /%command% world <world> [biome1, biome2...]'
   Biome: '&cKasutus&7: /%command% biome <biome1, biome2...>'
   Location: '&cKasutus&7: /%command% location <location_name>'

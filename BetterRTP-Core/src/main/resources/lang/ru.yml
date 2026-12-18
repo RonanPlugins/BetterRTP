@@ -40,7 +40,7 @@ Help:
   Edit: ' &7- &e/%command% edit <default/world> [аргументы...] &7- настройка некоторых данных плагина'
   Help: ' &7- &e/%command% help &7- отображает список команд'
   Info: ' &7- &e/%command% info [world/particles/shapes/potion_effects] &7- отображает информацию о конкретных параметрах'
-  Player: ' &7- &e/%command% player <player> [мир] [биом, биом...] &7- телепортирует игрока в рандомное место в указанных биомах в указанный мир'
+  Player: ' &7- &e/%command% player <player> [мир] [options...] [flags...] &7- телепортирует игрока в рандомное место в указанный мир'
   Reload: ' &7- &e/%command% reload &7- перезагрузка плагина'
   Settings: ' &7- &e/%command% settings &7- отобразить GUI и некоторые параметры'
   Test: ' &7- &e/%command% test &7- протестировать эффект плагина после телелепортации'
@@ -49,7 +49,7 @@ Help:
 #  Location: ' &7- &e/%command% location <location_name> &7- Rtp using a specific location'
 
 Usage:
-  Player: '&cUsage&7: /%command% player <игрок> [мир] [биом1, биом2]'
+  Player: '&cUsage&7: /%command% player <игрок> [мир] [options...] [flags...]'
   World: '&cUsage&7: /%command% world <мир> [биом1, биом2...]'
   Biome: '&cUsage&7: /%command% biome <биом1, биом2...>'
 #  Location: '&cUsage&7: /%command% location <location_name>'

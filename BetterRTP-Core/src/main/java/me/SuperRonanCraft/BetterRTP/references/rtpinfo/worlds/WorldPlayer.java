@@ -3,6 +3,7 @@ package me.SuperRonanCraft.BetterRTP.references.rtpinfo.worlds;
 import lombok.Getter;
 import me.SuperRonanCraft.BetterRTP.player.commands.RTP_SETUP_TYPE;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTPSetupInformation;
+import me.SuperRonanCraft.BetterRTP.player.rtp.RTPRequestOptions;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_PlayerInfo;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_SHAPE;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_TYPE;
@@ -30,6 +31,7 @@ public class WorldPlayer implements RTPWorld, RTPWorld_Defaulted {
     private RTP_SHAPE shape;
     private RTPRectangle rectangle = RTPRectangle.DEFAULT;
     @Getter private RTPBounds bounds;
+    @Getter private final RTPRequestOptions requestOptions;
     public RTP_SETUP_TYPE setup_type = RTP_SETUP_TYPE.DEFAULT;
     public String setup_name;
 
@@ -41,6 +43,7 @@ public class WorldPlayer implements RTPWorld, RTPWorld_Defaulted {
         this.world = setup_info.getWorld();
         this.rtp_type = setup_info.getRtp_type();
         this.playerInfo = setup_info.getPlayerInfo();
+        this.requestOptions = setup_info.getRequestOptions();
     }
 
     public void setup(String setup_name, RTPWorld world, List<String> biomes) {
@@ -75,6 +78,12 @@ public class WorldPlayer implements RTPWorld, RTPWorld_Defaulted {
         setBiomes(list);
         // Capture the effective horizontal bounds once for this request.
         bounds = RTPBounds.resolve(this);
+        if (requestOptions != null) {
+            bounds = requestOptions.resolve(this, bounds);
+            setShape(bounds.getShape());
+            setMinRadius(bounds.getMinRadius());
+            setUseWorldBorder(true);
+        }
         setCenterX(bounds.getCenterX());
         setCenterZ(bounds.getCenterZ());
         setMaxRadius(bounds.getMaxRadius());

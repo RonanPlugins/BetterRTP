@@ -40,7 +40,7 @@ Help:
   Edit: ' &7- &e/%command% edit <default/world> [args...] &7- לערוך הגדרות פלאגין'
   Help: ' &7- &e/%command% help &7- מראה את הדף הזה(עזרה)'
   Info: ' &7- &e/%command% info [world/particles/shapes/potion_effects] &7- מציג מידעופרמטרים ספציפיים על הפלגאין'
-  Player: ' &7- &e/%command% player <player> [world] [biome1, biome2...] &7- משגרשחקן אחר רנדומלית'
+  Player: ' &7- &e/%command% player <player> [world] [options...] [flags...] &7- משגרשחקן אחר רנדומלית'
   Reload: ' &7- &e/%command% reload &7- מפעיל את המערכת מחדש'
   Settings: ' &7- &e/%command% settings &7- פותח תפריט בשביל לערוך הגדרות'
   Test: ' &7- &e/%command% test &7- בודק את המערכת ללא שיגור של אף אחד'
@@ -49,7 +49,7 @@ Help:
   Location: ' &7- &e/%command% location <location_name> &7- שיגור לתווח\איזור מסויים'
 
 Usage:
-  Player: '&cשימושים&f: /%command% player <player> [world] [biome1, biome2]'
+  Player: '&cשימושים&f: /%command% player <player> [world] [options...] [flags...]'
   World: '&cשימושים&f: /%command% world <world> [biome1, biome2...]'
   Biome: '&cשימושים&f: /%command% biome <biome1, biome2...>'
   Location: '&cשימושים&f: /%command% location <location_name>'

@@ -48,7 +48,7 @@ Help:
   Help: ' &7- &e/%command% help &7- Segítség lista megjelenítése'
   Info: ' &7- &e/%command% info [world/particles/shapes/potion_effects] &7- Nézd meg
     a plugin specifikus paramétereit'
-  Player: ' &7- &e/%command% player <player> [world] [biome1, biome2...] &7- Véletlenszerűen
+  Player: ' &7- &e/%command% player <player> [world] [options...] [flags...] &7- Véletlenszerűen
     teleportál egy másik játékost'
   Reload: ' &7- &e/%command% reload &7- Plugin újratöltése'
   Settings: ' &7- &e/%command% settings &7- GUI megnyitása és néhány beállítás szerkesztése'
@@ -59,7 +59,7 @@ Help:
   Location: ' &7- &e/%command% location <location_name> &7- Rtp egy meghatározott helyről'
 
 Usage:
-  Player: '&cHasználat&7: /%command% player <player> [world] [biome1, biome2]'
+  Player: '&cHasználat&7: /%command% player <player> [world] [options...] [flags...]'
   World: '&cHasználat&7: /%command% world <world> [biome1, biome2...]'
   Biome: '&cHasználat&7: /%command% biome <biome1, biome2...>'
   Location: '&cHasználat&7: /%command% location <location_name>'
