@@ -20,8 +20,6 @@ Messages:
     SuccessWorld: '&aReset RTP usage limits for &f%player% &ain &f%world%&a.'
     Failed: '&cCould not reset RTP usage limits for &f%player%&c. Check the server log.'
     GlobalOnly: '&cUsage limits are global. Omit the world to reset all usage.'
-    UnknownPlayer: '&cPlayer &f%player% &cis not online. Use their UUID to reset offline usage.'
-    UnknownWorld: '&cWorld &f%world% &cdoes not exist or is not loaded.'
   Update: '&7There is currently an update for &6BetterRTP &7version &e#%newVersion% &7you have version &e#%currentVersion%'
   NoPermission:
     Basic: '&cSorry! &7You don''t have permission to use this command! &8Permission: %permission%'

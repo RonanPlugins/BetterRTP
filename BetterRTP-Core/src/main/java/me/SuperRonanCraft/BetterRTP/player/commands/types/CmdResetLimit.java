@@ -40,13 +40,13 @@ public class CmdResetLimit implements RTPCommand, RTPCommandHelpable {
         String worldName = null;
         if (args.length == 3) {
             if (!cooldowns.isLimitPerWorld()) {
-                reply(sendi, "GlobalOnly", args[1], args[2]);
+                reply(sendi, "ResetLimit.GlobalOnly", args[1], args[2]);
                 return;
             }
             World world = Bukkit.getWorld(args[2]);
             if (world == null) world = Bukkit.getWorld(args[2].replace("_", " "));
             if (world == null) {
-                reply(sendi, "UnknownWorld", args[1], args[2]);
+                reply(sendi, "NotExist", args[1], args[2]);
                 return;
             }
             worldName = world.getName();
@@ -61,7 +61,7 @@ public class CmdResetLimit implements RTPCommand, RTPCommandHelpable {
                 uuid = UUID.fromString(args[1]);
                 if (!uuid.toString().equalsIgnoreCase(args[1])) throw new IllegalArgumentException();
             } catch (IllegalArgumentException ex) {
-                reply(sendi, "UnknownPlayer", args[1], worldName);
+                reply(sendi, "NotOnline", args[1], worldName);
                 return;
             }
         }
@@ -69,11 +69,12 @@ public class CmdResetLimit implements RTPCommand, RTPCommandHelpable {
         final String scope = worldName;
         try {
             cooldowns.resetLimit(uuid, scope).whenComplete((stored, error) ->
-                    reply(sendi, error != null ? "Failed" : scope == null ? "Success" : "SuccessWorld",
+                    reply(sendi, error != null ? "ResetLimit.Failed"
+                                    : scope == null ? "ResetLimit.Success" : "ResetLimit.SuccessWorld",
                             targetName, scope));
         } catch (RuntimeException ex) {
             BetterRTP.getInstance().getLogger().log(java.util.logging.Level.SEVERE, "Could not reset RTP usage limit", ex);
-            reply(sendi, "Failed", targetName, scope);
+            reply(sendi, "ResetLimit.Failed", targetName, scope);
         }
     }
 
@@ -100,7 +101,7 @@ public class CmdResetLimit implements RTPCommand, RTPCommandHelpable {
     // (or the global scheduler for console/command block senders).
     private void reply(CommandSender sendi, String key, String target, String world) {
         Runnable message = () -> {
-            String text = Message_RTP.getLang().getString("Messages.ResetLimit." + key);
+            String text = Message_RTP.getLang().getString("Messages." + key);
             if (text.isEmpty()) return;
             text = text.replace("%player%", target).replace("%world%", world == null ? "" : world);
             sendi.sendMessage(Message.placeholder(sendi, Message_RTP.getPrefix() + text));
