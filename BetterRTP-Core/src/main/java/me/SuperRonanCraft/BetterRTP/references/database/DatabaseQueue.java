@@ -19,7 +19,6 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-import java.util.logging.Level;
 
 public class DatabaseQueue extends SQLite {
 
@@ -59,7 +58,7 @@ public class DatabaseQueue extends SQLite {
 
     public List<QueueData> getInRange(QueueRangeData range) {
         final List<QueueData> queueDataList = new ArrayList<>();
-        if (!range.bounds.isValid()) return queueDataList;
+        if (!isLoaded() || !range.bounds.isValid()) return queueDataList;
         try {
             SQLiteExecutor.EXECUTOR.submit(() -> {
                 Connection conn = null;
@@ -67,11 +66,11 @@ public class DatabaseQueue extends SQLite {
                 ResultSet rs = null;
                 try {
                     conn = getSQLConnection();
-                    ps = conn.prepareStatement("SELECT * FROM " + quoteIdentifier(tables.get(0)) + " WHERE "
-                            + COLUMNS.WORLD.name + " = ? AND "
-                            + COLUMNS.X.name + " BETWEEN ? AND ?"
-                            + " AND " + COLUMNS.Z.name + " BETWEEN ? AND ?"
-                            + " ORDER BY RANDOM()"
+                    ps = conn.prepareStatement("SELECT * FROM " + table("Queue") + " WHERE "
+                            + identifier(COLUMNS.WORLD.name) + " = ? AND "
+                            + identifier(COLUMNS.X.name) + " BETWEEN ? AND ?"
+                            + " AND " + identifier(COLUMNS.Z.name) + " BETWEEN ? AND ?"
+                            + " ORDER BY " + randomOrder()
                     );
                     ps.setString(1, range.getWorld().getName());
                     ps.setInt(2, range.getXLow());
@@ -89,26 +88,27 @@ public class DatabaseQueue extends SQLite {
                         queueDataList.add(new QueueData(new Location(range.getWorld(), x, 69, z), generated, id));
                     }
                 } catch (SQLException ex) {
-                    BetterRTP.getInstance().getLogger().log(Level.SEVERE, Errors.sqlConnectionExecute(), ex);
+                    logFailure(Errors.sqlConnectionExecute(), ex);
                 } finally {
                     close(ps, rs, conn);
                 }
             }).get();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            logFailure(Errors.sqlConnectionExecute(), ex);
         }
         return queueDataList;
     }
 
     //Set a queue to save
     public QueueData addQueue(Location loc) {
+        if (!isLoaded()) return null;
         try {
             return SQLiteExecutor.EXECUTOR.submit(() -> {
-                String sql = "INSERT INTO " + quoteIdentifier(tables.get(0)) + " ("
-                        + COLUMNS.X.name + ", "
-                        + COLUMNS.Z.name + ", "
-                        + COLUMNS.WORLD.name + ", "
-                        + COLUMNS.GENERATED.name + ") VALUES(?, ?, ?, ?)";
+                String sql = "INSERT INTO " + table("Queue") + " ("
+                        + identifier(COLUMNS.X.name) + ", "
+                        + identifier(COLUMNS.Z.name) + ", "
+                        + identifier(COLUMNS.WORLD.name) + ", "
+                        + identifier(COLUMNS.GENERATED.name) + ") VALUES(?, ?, ?, ?)";
                 List<Object> params = new ArrayList<Object>() {{
                     add(loc.getBlockX());
                     add(loc.getBlockZ());
@@ -119,7 +119,7 @@ public class DatabaseQueue extends SQLite {
                 return database_id >= 0 ? new QueueData(loc, System.currentTimeMillis(), database_id) : null;
             }).get();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            logFailure(Errors.sqlConnectionExecute(), ex);
             return null;
         }
     }
@@ -138,12 +138,11 @@ public class DatabaseQueue extends SQLite {
                 paramIndex++;
             }
             ps.executeUpdate();
-            ResultSet rs = ps.getGeneratedKeys();
-            if (rs.next()) {
-                id = rs.getInt(1);
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                if (rs.next()) id = rs.getInt(1);
             }
         } catch (SQLException ex) {
-            BetterRTP.getInstance().getLogger().log(Level.SEVERE, Errors.sqlConnectionExecute(), ex);
+            logFailure(Errors.sqlConnectionExecute(), ex);
         } finally {
             close(ps, null, conn);
         }
@@ -151,12 +150,13 @@ public class DatabaseQueue extends SQLite {
     }
 
     public boolean removeLocation(Location loc) {
+        if (!isLoaded()) return false;
         try {
             return SQLiteExecutor.EXECUTOR.submit(() -> {
-                String sql = "DELETE FROM " + quoteIdentifier(tables.get(0)) + " WHERE "
-                        + COLUMNS.X.name + " = ? AND "
-                        + COLUMNS.Z.name + " = ? AND "
-                        + COLUMNS.WORLD.name + " = ?";
+                String sql = "DELETE FROM " + table("Queue") + " WHERE "
+                        + identifier(COLUMNS.X.name) + " = ? AND "
+                        + identifier(COLUMNS.Z.name) + " = ? AND "
+                        + identifier(COLUMNS.WORLD.name) + " = ?";
                 List<Object> params = new ArrayList<Object>() {{
                     add(loc.getBlockX());
                     add(loc.getBlockZ());
@@ -165,7 +165,7 @@ public class DatabaseQueue extends SQLite {
                 return sqlUpdate(sql, params);
             }).get();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            logFailure(Errors.sqlConnectionExecute(), ex);
             return false;
         }
     }

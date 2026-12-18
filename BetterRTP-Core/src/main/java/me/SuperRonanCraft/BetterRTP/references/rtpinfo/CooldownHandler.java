@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.UUID;
+import java.sql.SQLException;
 
 import javax.annotation.Nullable;
 
@@ -17,6 +18,7 @@ import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.references.database.DatabaseCooldowns;
 import me.SuperRonanCraft.BetterRTP.references.database.DatabaseHandler;
 import me.SuperRonanCraft.BetterRTP.references.database.DatabasePlayers;
+import me.SuperRonanCraft.BetterRTP.references.database.SQLite;
 import me.SuperRonanCraft.BetterRTP.references.file.FileOther;
 import me.SuperRonanCraft.BetterRTP.references.player.HelperPlayer;
 import me.SuperRonanCraft.BetterRTP.references.player.playerdata.PlayerData;
@@ -63,7 +65,7 @@ public class CooldownHandler {
     public void add(Player player, World world) {
         if (!enabled) return;
         PlayerData playerData = getData(player);
-        if (playerData == null) return;
+        if (playerData == null || (BetterRTP.getInstance().getDatabaseHandler().isRemote() && !playerData.cooldownsLoaded)) return;
         if (cooldownByWorld) {
             Map<World, CooldownData> cooldowns = playerData.getCooldowns();
             CooldownData data = cooldowns.getOrDefault(world, new CooldownData(player.getUniqueId(), 0L));
@@ -79,7 +81,7 @@ public class CooldownHandler {
     private void add(Player player) {
         if (!enabled) return;
         PlayerData playerData = getData(player);
-        if (playerData == null) return;
+        if (playerData == null || (BetterRTP.getInstance().getDatabaseHandler().isRemote() && !playerData.cooldownsLoaded)) return;
         playerData.setRtpCount(playerData.getRtpCount() + 1);
         playerData.setGlobalCooldown(System.currentTimeMillis());
         savePlayer(playerData, null, null, false);
@@ -112,7 +114,7 @@ public class CooldownHandler {
     public void removeCooldown(Player player, World world) {
         if (!enabled) return;
         PlayerData playerData = getData(player);
-        if (playerData == null) return;
+        if (playerData == null || (BetterRTP.getInstance().getDatabaseHandler().isRemote() && !playerData.cooldownsLoaded)) return;
         CooldownData cooldownData = playerData.getCooldowns().getOrDefault(world, null);
         if (cooldownData != null) {
             if (lockedAfter > 0) {
@@ -139,16 +141,15 @@ public class CooldownHandler {
         // Submit player values now, preserving submission order and avoiding a later lookup.
         DatabaseHandler.getPlayers().setData(snapshot);
         if (world != null && cooldown != null && worlds != null) {
-            AsyncHandler.async(() -> {
-                if (remove) worlds.removePlayer(cooldown.getUuid(), world);
-                else worlds.setCooldown(world, cooldown);
-            });
+            if (remove) worlds.removePlayer(cooldown.getUuid(), world);
+            else worlds.setCooldown(world, cooldown);
         }
     }
 
     /** Capture the session before scheduling; completion cannot affect a reconnect. */
     public void loadPlayer(Player player) {
-        if (!isEnabled()) return;
+        if (!isEnabled() || !DatabaseHandler.getPlayers().isLoaded()
+                || (cooldownByWorld && !DatabaseHandler.getCooldowns().isLoaded())) return;
         PlayerData session = getData(player);
         if (session == null) return;
         synchronized (session) {
@@ -161,14 +162,9 @@ public class CooldownHandler {
         AsyncHandler.async(() -> {
             try {
                 if (getData(player) != session) return;
-                Map<World, CooldownData> cooldowns = new HashMap<>();
-                if (databaseWorlds != null) {
-                    for (World world : worlds) {
-                        CooldownData cooldown = databaseWorlds.getCooldown(uuid, world);
-                        if (cooldown != null) cooldowns.put(world, cooldown);
-                    }
-                }
-                DatabasePlayers.Snapshot stored = DatabaseHandler.getPlayers().loadData(uuid);
+                Map<World, CooldownData> cooldowns = databaseWorlds == null
+                        ? new HashMap<>() : databaseWorlds.loadCooldownsChecked(uuid, worlds);
+                DatabasePlayers.Snapshot stored = DatabaseHandler.getPlayers().loadDataChecked(uuid);
                 BetterRTP.getInstance().getPlayerDataManager().applyIfCurrent(session, current -> {
                     current.getCooldowns().putAll(cooldowns);
                     if (stored != null) {
@@ -177,6 +173,8 @@ public class CooldownHandler {
                     }
                     current.cooldownsLoaded = true;
                 });
+            } catch (SQLException ex) {
+                SQLite.logFailure("Could not load player cooldown data; RTP will retry on the next request.", ex);
             } finally {
                 session.loading = false;
             }
@@ -185,7 +183,9 @@ public class CooldownHandler {
 
     public boolean loadedPlayer(Player player) {
         PlayerData data = getData(player);
-        return data != null && !data.loading;
+        if (data == null) return false;
+        if (!data.cooldownsLoaded && !data.loading) loadPlayer(player);
+        return data.cooldownsLoaded && !data.loading;
     }
 
     @Nullable

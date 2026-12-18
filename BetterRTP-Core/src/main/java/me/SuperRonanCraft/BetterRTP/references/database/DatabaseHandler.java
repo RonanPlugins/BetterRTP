@@ -2,7 +2,6 @@ package me.SuperRonanCraft.BetterRTP.references.database;
 
 import lombok.Getter;
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
-import me.SuperRonanCraft.BetterRTP.versions.AsyncHandler;
 
 public class DatabaseHandler {
 
@@ -11,13 +10,27 @@ public class DatabaseHandler {
     @Getter private final DatabaseQueue databaseQueue = new DatabaseQueue();
     @Getter private final DatabaseChunkData databaseChunks = new DatabaseChunkData();
 
+    private DatabaseStorage storage;
+
+    /** Storage settings stay fixed for the lifetime of this enabled plugin. */
+    public void configure() {
+        storage = DatabaseStorage.load(BetterRTP.getInstance());
+        BetterRTP.debug("Database backend: " + storage.dialect.name());
+    }
+
+    DatabaseStorage getStorage() {
+        return storage;
+    }
+
+    public boolean isRemote() {
+        return storage.dialect == SqlDialect.MYSQL;
+    }
+
     public void load() {
-        AsyncHandler.async(() -> {
-            databasePlayers.load();
-            databaseCooldowns.load();
-            databaseQueue.load();
-            databaseChunks.load();
-        });
+        databasePlayers.load();
+        databaseCooldowns.load();
+        databaseQueue.load();
+        databaseChunks.load();
     }
 
     public static DatabasePlayers getPlayers() {

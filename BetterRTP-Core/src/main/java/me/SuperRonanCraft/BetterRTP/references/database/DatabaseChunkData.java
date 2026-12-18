@@ -1,6 +1,5 @@
 package me.SuperRonanCraft.BetterRTP.references.database;
 
-import me.SuperRonanCraft.BetterRTP.versions.AsyncHandler;
 import org.bukkit.Chunk;
 import org.bukkit.block.Biome;
 
@@ -41,20 +40,24 @@ public class DatabaseChunkData extends SQLite {
 
 
     public void addChunk(Chunk chunk, int maxy, Biome biome) {
-        AsyncHandler.async(() -> {
-            String pre = "INSERT OR REPLACE INTO ";
-            String sql = pre + quoteIdentifier(tables.get(0)) + " ("
-                    + COLUMNS.WORLD.name + ", "
-                    + COLUMNS.X.name + ", "
-                    + COLUMNS.Z.name + ", "
-                    + COLUMNS.BIOME.name + ", "
-                    + COLUMNS.MAX_Y.name + " "
+        String world = chunk.getWorld().getName();
+        int x = chunk.getX(), z = chunk.getZ();
+        String biomeName = biome.name();
+        SQLiteExecutor.EXECUTOR.execute(() -> {
+            if (!isLoaded()) return;
+            String pre = replaceInto();
+            String sql = pre + table("ChunkData") + " ("
+                    + identifier(COLUMNS.WORLD.name) + ", "
+                    + identifier(COLUMNS.X.name) + ", "
+                    + identifier(COLUMNS.Z.name) + ", "
+                    + identifier(COLUMNS.BIOME.name) + ", "
+                    + identifier(COLUMNS.MAX_Y.name) + " "
                     + ") VALUES(?, ?, ?, ?, ?)";
             List<Object> params = new ArrayList<Object>() {{
-                add(chunk.getWorld().getName());
-                add(chunk.getX());
-                add(chunk.getZ());
-                add(biome.name());
+                add(world);
+                add(x);
+                add(z);
+                add(biomeName);
                 add(maxy);
             }};
             sqlUpdate(sql, params);

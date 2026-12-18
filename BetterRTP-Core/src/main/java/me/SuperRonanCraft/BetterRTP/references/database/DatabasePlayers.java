@@ -7,7 +7,6 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.logging.Level;
 
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.references.player.playerdata.PlayerData;
@@ -71,24 +70,27 @@ public class DatabasePlayers extends SQLite {
 
     public Snapshot loadData(UUID uuid) {
         try {
-            return SQLiteExecutor.EXECUTOR.submit(() -> {
-                try (Connection conn = getSQLConnection();
-                     PreparedStatement ps = conn.prepareStatement("SELECT * FROM " + quoteIdentifier(tables.get(0)) + " WHERE " + COLUMNS.UUID.name + " = ?")) {
-                    ps.setString(1, uuid.toString());
-                    try (ResultSet rs = ps.executeQuery()) {
-                        if (rs.next())
-                            return new Snapshot(uuid, Math.toIntExact(rs.getLong(COLUMNS.COUNT.name)),
-                                    rs.getLong(COLUMNS.LAST_COOLDOWN_DATE.name));
-                    }
-                } catch (SQLException ex) {
-                    BetterRTP.getInstance().getLogger().log(Level.SEVERE, Errors.sqlConnectionExecute(), ex);
-                }
-                return null;
-            }).get();
-        } catch (Exception ex) {
-            ex.printStackTrace();
+            return loadDataChecked(uuid);
+        } catch (SQLException ex) {
+            logFailure(Errors.sqlConnectionExecute(), ex);
             return null;
         }
+    }
+
+    public Snapshot loadDataChecked(UUID uuid) throws SQLException {
+        return await(() -> {
+            if (!isLoaded()) throw new SQLException("Player database is not ready.");
+            try (Connection conn = getSQLConnection();
+                 PreparedStatement ps = conn.prepareStatement("SELECT * FROM " + table("Players") + " WHERE " + identifier(COLUMNS.UUID.name) + " = ?")) {
+                ps.setString(1, uuid.toString());
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next())
+                        return new Snapshot(uuid, Math.toIntExact(rs.getLong(COLUMNS.COUNT.name)),
+                                rs.getLong(COLUMNS.LAST_COOLDOWN_DATE.name));
+                }
+            }
+            return null;
+        });
     }
 
     /** Compatibility entry point: capture before deferring database work. */
@@ -98,9 +100,9 @@ public class DatabasePlayers extends SQLite {
 
     public void setData(Snapshot data) {
         SQLiteExecutor.EXECUTOR.submit(() -> {
-            String sql = "INSERT OR REPLACE INTO " + quoteIdentifier(tables.get(0)) + " ("
-                    + COLUMNS.UUID.name + ", " + COLUMNS.COUNT.name + ", "
-                    + COLUMNS.LAST_COOLDOWN_DATE.name + ") VALUES(?, ?, ?)";
+            String sql = replaceInto() + table("Players") + " ("
+                    + identifier(COLUMNS.UUID.name) + ", " + identifier(COLUMNS.COUNT.name) + ", "
+                    + identifier(COLUMNS.LAST_COOLDOWN_DATE.name) + ") VALUES(?, ?, ?)";
             List<Object> params = java.util.Arrays.asList(data.uuid.toString(), data.count, data.cooldown);
             sqlUpdate(sql, params);
         });

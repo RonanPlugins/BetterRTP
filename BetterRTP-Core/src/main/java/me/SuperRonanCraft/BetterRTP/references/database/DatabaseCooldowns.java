@@ -6,8 +6,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 import java.util.UUID;
-import java.util.logging.Level;
 
 import org.bukkit.Bukkit;
 import org.bukkit.World;
@@ -28,6 +29,12 @@ public class DatabaseCooldowns extends SQLite {
         // Ignore loaded world names if cooldowns are disabled
         if (!BetterRTP.getInstance().getCooldowns().isEnabled())
             return list;
+
+        // One remote table uses world + UUID as its key; SQLite retains existing per-world tables.
+        if (isRemote()) {
+            list.add("Cooldowns");
+            return list;
+        }
 
         // Get list of disabled worlds and ensure list isn't null
         List<String> disabledWorlds = BetterRTP.getInstance().getRTP().getDisabledWorlds();
@@ -58,70 +65,94 @@ public class DatabaseCooldowns extends SQLite {
         }
     }
 
+    private String playerFilter() {
+        return identifier(COLUMNS.UUID.name) + " = ?" + (isRemote() ? " AND " + identifier("world") + " = ?" : "");
+    }
+
+    private List<Object> playerKey(UUID uuid, String worldName) {
+        List<Object> params = new ArrayList<>();
+        params.add(uuid.toString());
+        if (isRemote()) params.add(worldName);
+        return params;
+    }
+
     public void removePlayer(UUID uuid, World world) {
-        String sql = "DELETE FROM " + quoteIdentifier(world.getName())
-                + " WHERE " + COLUMNS.UUID.name + " = ?";
-        List<Object> params = new ArrayList<Object>() {{
-            add(uuid.toString());
-        }};
-        sqlUpdate(sql, params);
+        String worldName = world.getName();
+        SQLiteExecutor.EXECUTOR.execute(() ->
+                sqlUpdate("DELETE FROM " + table(worldName) + " WHERE " + playerFilter(), playerKey(uuid, worldName)));
     }
 
     public CooldownData getCooldown(UUID uuid, World world) {
-        Connection conn = null;
-        PreparedStatement ps = null;
-        ResultSet rs = null;
         try {
-            conn = getSQLConnection();
-            ps = conn.prepareStatement("SELECT * FROM " + quoteIdentifier(world.getName())
-                    + " WHERE " + COLUMNS.UUID.name + " = ?");
-            ps.setString(1, uuid.toString());
-
-            rs = ps.executeQuery();
-            if (rs.next()) {
-                Long time = rs.getLong(COLUMNS.COOLDOWN_DATE.name);
-                //int uses = rs.getInt(COLUMNS.USES.name);
-                return new CooldownData(uuid, time);
-            }
+            return getCooldownChecked(uuid, world);
         } catch (SQLException ex) {
-            BetterRTP.getInstance().getLogger().log(Level.SEVERE, Errors.sqlConnectionExecute(), ex);
-        } finally {
-            close(ps, rs, conn);
+            logFailure(Errors.sqlConnectionExecute(), ex);
+            return null;
         }
-        return null;
     }
 
-    //Set a player Cooldown
+    public CooldownData getCooldownChecked(UUID uuid, World world) throws SQLException {
+        String worldName = world.getName();
+        return await(() -> {
+            if (!isLoaded()) throw new SQLException("Cooldown database is not ready.");
+            if (!isRemote() && !tables.contains(worldName)) return null;
+            try (Connection conn = getSQLConnection();
+                 PreparedStatement ps = conn.prepareStatement("SELECT * FROM " + table(worldName)
+                         + " WHERE " + playerFilter())) {
+                ps.setString(1, uuid.toString());
+                if (isRemote()) ps.setString(2, worldName);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) return new CooldownData(uuid, rs.getLong(COLUMNS.COOLDOWN_DATE.name));
+                }
+            }
+            return null;
+        });
+    }
+
+    /** Fetch all of a player's remote world cooldowns with one round trip. */
+    public Map<World, CooldownData> loadCooldownsChecked(UUID uuid, List<World> worlds) throws SQLException {
+        Map<World, CooldownData> result = new HashMap<>();
+        if (!isRemote()) {
+            for (World world : worlds) {
+                CooldownData cooldown = getCooldownChecked(uuid, world);
+                if (cooldown != null) result.put(world, cooldown);
+            }
+            return result;
+        }
+
+        Map<String, World> byName = new HashMap<>();
+        for (World world : worlds) byName.put(world.getName(), world);
+        return await(() -> {
+            if (!isLoaded()) throw new SQLException("Cooldown database is not ready.");
+            try (Connection conn = getSQLConnection();
+                 PreparedStatement ps = conn.prepareStatement("SELECT " + identifier("world") + ", "
+                         + identifier(COLUMNS.COOLDOWN_DATE.name) + " FROM " + table("Cooldowns")
+                         + " WHERE " + identifier(COLUMNS.UUID.name) + " = ?")) {
+                ps.setString(1, uuid.toString());
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        World world = byName.get(rs.getString("world"));
+                        if (world != null)
+                            result.put(world, new CooldownData(uuid, rs.getLong(COLUMNS.COOLDOWN_DATE.name)));
+                    }
+                }
+            }
+            return result;
+        });
+    }
+
     public void setCooldown(World world, CooldownData data) {
-        String pre = "INSERT OR REPLACE INTO ";
-        String sql = pre + quoteIdentifier(world.getName()) + " ("
-                + COLUMNS.UUID.name + ", "
-                + COLUMNS.COOLDOWN_DATE.name + " "
-                //+ COLUMNS.USES.name + " "
-                + ") VALUES(?, ?)";
-        List<Object> params = new ArrayList<Object>() {{
-                add(data.getUuid().toString());
-                add(data.getTime());
-                //add(data.getUses());
-        }};
-        sqlUpdate(sql, params);
+        String worldName = world.getName();
+        UUID uuid = data.getUuid();
+        long time = data.getTime();
+        SQLiteExecutor.EXECUTOR.execute(() -> {
+            String sql = replaceInto() + table(worldName) + " ("
+                    + identifier(COLUMNS.UUID.name) + (isRemote() ? ", " + identifier("world") : "")
+                    + ", " + identifier(COLUMNS.COOLDOWN_DATE.name) + ") VALUES("
+                    + (isRemote() ? "?, ?, ?" : "?, ?") + ")";
+            List<Object> params = playerKey(uuid, worldName);
+            params.add(time);
+            sqlUpdate(sql, params);
+        });
     }
-
-    //Update multiple players cooldowns
-    /*public void setCooldown(List<CooldownData> cooldownData) {
-        String pre = "INSERT OR REPLACE INTO ";
-        String sql = pre + table + " ("
-                + COLUMNS.UUID.name + ", "
-                + COLUMNS.COOLDOWN_DATE.name + ", "
-                + COLUMNS.USES.name + " "
-                + ") VALUES(?, ?, ?)";
-        for (CooldownData data : cooldownData) {
-            List<Object> param = new ArrayList<Object>() {{
-                add(data.getUuid().toString());
-                add(data.getTime());
-                add(data.getUses());
-            }};
-            sqlUpdate(sql, param);
-        }
-    }*/
 }

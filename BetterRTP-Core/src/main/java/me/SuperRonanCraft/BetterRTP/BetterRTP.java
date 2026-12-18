@@ -51,10 +51,19 @@ public class BetterRTP extends JavaPlugin {
     @Getter private final RTPLogger rtpLogger = new RTPLogger();
     @Getter private final FoliaHandler foliaHandler = new FoliaHandler();
     @Getter private EditorClient editorBridge;
+    private boolean started;
 
     @Override
     public void onEnable() {
         instance = this;
+        try {
+            databaseHandler.configure();
+        } catch (IllegalArgumentException e) {
+            getLogger().severe(e.getMessage());
+            Bukkit.getPluginManager().disablePlugin(this);
+            return;
+        }
+        started = true;
         registerDependencies();
         loadAll();
         editorBridge = new EditorClient(
@@ -76,6 +85,8 @@ public class BetterRTP extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (!started) return;
+        started = false;
         RTP.getOperations().clear();
         playerDataManager.clear();
         if (editorBridge != null) editorBridge.close();
@@ -120,10 +131,10 @@ public class BetterRTP extends JavaPlugin {
         files.loadAll();
         settings.load();
         cooldowns.load();
-        databaseHandler.load();
         rtpLogger.setup(this);
         invs.load();
         RTP.load();
+        databaseHandler.load();
         cmd.load();
         listener.load();
         eco.load();
