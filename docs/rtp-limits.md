@@ -39,38 +39,75 @@ different amounts to users, groups, servers, or worlds.
 
 ## Permission overrides
 
-Assign explicit numeric permissions using a permissions manager:
+Both forms work with any permission plugin that exposes a player's effective
+permissions through Bukkit. Neither format changes `Limit.Time` or
+`Limit.PerWorld`.
 
-- `betterrtp.limit.10` allows 10 uses during the configured window.
-- `betterrtp.limit.0` allows unlimited uses but **does not bypass the ordinary cooldown**.
+| Permission | Meaning |
+| --- | --- |
+| `betterrtp.limit.10` | Allow 10 uses during the configured window. |
+| `betterrtp.limit.0` | Unlimited uses; ordinary cooldowns still apply. |
+| `betterrtp.limit.world_nether.20` | Allow 20 uses when RTP targets `world_nether`. |
 
-For example, with LuckPerms and `Limit.PerWorld: true`, give the default
-group five uses while in the overworld, and unlimited uses while in the End:
+### Recommended: different limits by destination world
 
-```text
-/lp group default permission set betterrtp.limit.5 true world=world
-/lp group default permission set betterrtp.limit.0 true world=world_the_end
-```
-
-Replace the group and world names with those on your server. See
-[LuckPerms contexts](https://luckperms.net/wiki/Context) for how contextual
-permissions work. Contextual grants are evaluated in the player's active
-context (usually their current world), not the requested destination.
-
-If players can RTP directly into another world, you can explicitly target
-the destination with `betterrtp.limit.<world>.<amount>`. For example:
+Set `Limit.PerWorld: true` for independent counts. Grant explicit destination
+permissions **without attaching a world context**. For example, using LuckPerms:
 
 ```text
 /lp group default permission set betterrtp.limit.world.5 true
+/lp group default permission set betterrtp.limit.world_nether.10 true
 /lp group default permission set betterrtp.limit.world_the_end.0 true
 ```
 
-The highest granted amount wins within a scope; zero (unlimited) is most
-permissive. A granted destination-specific numeric permission takes precedence
-over generic numeric permissions, followed by the configured default amount.
-The duration and global/per-world accounting scope are never changed by these
-permissions. Negative, wildcard and malformed numeric nodes are not used as
-amounts.
+Replace `default` and the world names with those on your server. These
+permissions are granted to the player/group regardless of their current world.
+BetterRTP matches the world name in the node against the resolved RTP
+destination, including cross-world RTP commands. There is no LuckPerms-specific
+API dependency.
+
+| Player's current world | RTP destination | Amount |
+| --- | --- | --- |
+| `world` | `world` | 5 |
+| `world` | `world_nether` | 10 |
+| `world_nether` | `world` | 5 |
+| `world` | `world_the_end` | Unlimited |
+
+If `Limit.PerWorld: false`, these same permission amounts apply to the shared
+global count, not separate world totals. Keep `Limit.PerWorld: true` if each
+world should have its own allowance.
+
+### Alternative: permission-plugin world contexts
+
+A generic permission such as `betterrtp.limit.5` can also be assigned with a
+permission plugin's current-world context. This is useful for RTP within the
+player's current world, but **does not select the destination world**.
+
+```text
+/lp group default permission set betterrtp.limit.5 true world=world
+/lp group default permission set betterrtp.limit.10 true world=world_nether
+```
+
+If a player in `world` requests `/rtp world_nether`, the five-use permission is
+effective; the Nether's ten-use contextual permission does not become effective
+until the player enters that world. This is a consequence of the standard
+Bukkit effective-permission lookup. Use the recommended globally granted
+destination-specific nodes for correct limits on cross-world RTP.
+
+See [LuckPerms contexts](https://luckperms.net/wiki/Context) for how context
+assignments work.
+
+### Priority and defaults
+
+- A granted destination-specific numeric permission overrides any generic
+  numeric permission, including a generic unlimited permission.
+- Within the matching destination-specific or generic set, the highest
+  granted positive amount wins; zero (unlimited) is most permissive.
+- If neither kind is granted, the configured `Limit.Amount` is used.
+- Negative, wildcard, malformed and denied numeric nodes are not used as
+  amounts. Grant explicit amounts via your permission manager.
+- The existing `betterrtp.bypass.cooldown` permission bypasses both the
+  ordinary cooldown and usage quota.
 
 ## Compatibility and storage
 
