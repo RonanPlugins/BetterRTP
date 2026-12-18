@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.ronanplugins.com/betterrtp/4",
+  "$id": "https://schemas.ronanplugins.com/betterrtp/5",
   "title": "BetterRTP editor configuration",
   "type": "object",
   "properties": {
@@ -11,61 +11,124 @@
           "type": "object",
           "properties": {
             "Dominion": {
-              "type": "boolean"
+              "type": "boolean",
+              "x-editor": {
+                "url": "https://github.com/LunaDeerMC/Dominion"
+              }
             },
             "MinePlots": {
-              "type": "boolean"
+              "type": "boolean",
+              "x-editor": {
+                "url": "https://builtbybit.com/resources/mineplots.21646/"
+              }
             },
             "WorldGuard": {
-              "type": "boolean"
+              "type": "boolean",
+              "x-editor": {
+                "url": "https://dev.bukkit.org/projects/worldguard"
+              }
             },
             "GriefPrevention": {
-              "type": "boolean"
+              "type": "boolean",
+              "x-editor": {
+                "url": "https://www.spigotmc.org/resources/griefprevention.1884/"
+              }
             },
             "Towny": {
-              "type": "boolean"
+              "type": "boolean",
+              "x-editor": {
+                "url": "https://www.spigotmc.org/resources/towny.72694/"
+              }
             },
             "RedProtect": {
-              "type": "boolean"
+              "type": "boolean",
+              "x-editor": {
+                "url": "https://www.spigotmc.org/resources/redprotect.15841/"
+              }
             },
             "FactionsUUID": {
-              "type": "boolean"
+              "type": "boolean",
+              "x-editor": {
+                "url": "https://www.spigotmc.org/resources/factionsuuid.1035/"
+              }
             },
             "Lands": {
-              "type": "boolean"
+              "type": "boolean",
+              "x-editor": {
+                "url": "https://www.spigotmc.org/resources/lands.53313/"
+              }
             },
             "Residence": {
-              "type": "boolean"
+              "type": "boolean",
+              "x-editor": {
+                "url": "https://www.spigotmc.org/resources/residence.11480/"
+              }
             },
             "KingdomsX": {
-              "type": "boolean"
+              "type": "boolean",
+              "x-editor": {
+                "url": "https://www.spigotmc.org/resources/kingdomsx.77670/"
+              }
             },
             "hClaims": {
-              "type": "boolean"
+              "type": "boolean",
+              "x-editor": {
+                "url": "https://www.spigotmc.org/resources/hclaims.90540/"
+              }
             },
             "GriefDefender": {
-              "type": "boolean"
+              "type": "boolean",
+              "x-editor": {
+                "url": "https://www.spigotmc.org/resources/griefdefender.68900/"
+              }
             },
             "UltimateClaims": {
-              "type": "boolean"
+              "type": "boolean",
+              "x-editor": {
+                "url": "https://songoda.com/marketplace/product/ultimateclaims-the-ultimate-claiming-plugin.65"
+              }
             },
             "Pueblos": {
-              "type": "boolean"
+              "type": "boolean",
+              "x-editor": {
+                "url": "https://www.spigotmc.org/resources/pueblos.91255/"
+              }
             },
             "SaberFactions": {
-              "type": "boolean"
+              "type": "boolean",
+              "x-editor": {
+                "url": "https://www.spigotmc.org/resources/saberfactions.69771/"
+              }
             },
             "HuskClaims": {
-              "type": "boolean"
+              "type": "boolean",
+              "x-editor": {
+                "url": "https://www.spigotmc.org/resources/huskclaims-1-17-1-21-modern-golden-shovel-land-claiming-fully-cross-server-compatible.114467/"
+              }
             },
             "HuskTowns": {
-              "type": "boolean"
+              "type": "boolean",
+              "x-editor": {
+                "url": "https://www.spigotmc.org/resources/husktowns.92672/"
+              }
             },
             "FactionsBridge": {
-              "type": "boolean"
+              "type": "boolean",
+              "x-editor": {
+                "url": "https://www.spigotmc.org/resources/factionsbridge.89716/"
+              }
             },
             "CrashClaim": {
-              "type": "boolean"
+              "type": "boolean",
+              "x-editor": {
+                "url": "https://www.spigotmc.org/resources/crashclaim-claiming-plugin.94037/"
+              }
+            },
+            "XClaim": {
+              "type": "boolean",
+              "x-editor": {
+                "url": "https://www.spigotmc.org/resources/102843/"
+              }
             }
           }
         },
@@ -471,7 +534,7 @@
   "x-bettersync": {
     "format": 1,
     "plugin": "betterrtp",
-    "schemaVersion": "4",
+    "schemaVersion": "5",
     "displayName": "BetterRTP"
   },
   "required": [
