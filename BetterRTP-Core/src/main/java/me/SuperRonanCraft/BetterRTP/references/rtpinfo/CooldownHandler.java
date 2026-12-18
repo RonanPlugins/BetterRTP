@@ -3,7 +3,6 @@ package me.SuperRonanCraft.BetterRTP.references.rtpinfo;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
-import java.util.Collections;
 import java.util.concurrent.CompletableFuture;
 import java.util.UUID;
 
@@ -31,7 +30,6 @@ public class CooldownHandler {
     @Getter private int defaultCooldownTime; //Global Cooldown timer
     private volatile long limitAmount, limitPeriod;
     private volatile boolean limitPerWorld;
-    private volatile Map<String, Long> worldLimits = Collections.emptyMap();
 
     public void load() {
         FileOther.FILETYPE config = FileOther.FILETYPE.CONFIG;
@@ -45,17 +43,6 @@ public class CooldownHandler {
             long seconds = Math.max(0L, config.getLong("Settings.Cooldown.Limit.Time"));
             limitPeriod = Math.min(seconds, Long.MAX_VALUE / 1000L) * 1000L;
             limitPerWorld = config.getBoolean("Settings.Cooldown.Limit.PerWorld");
-            Map<String, Long> overrides = new HashMap<>();
-            org.bukkit.configuration.ConfigurationSection section = config.getConfigurationSection("Settings.Cooldown.Limit.Worlds");
-            if (section != null) {
-                for (Map.Entry<String, Object> entry : section.getValues(false).entrySet()) {
-                    if (entry.getValue() instanceof Number) {
-                        long amount = ((Number) entry.getValue()).longValue();
-                        if (amount >= 0) overrides.put(entry.getKey(), amount);
-                    }
-                }
-            }
-            worldLimits = Collections.unmodifiableMap(overrides);
             cooldownByWorld = config.getBoolean("Settings.Cooldown.PerWorld");
         }
         queueDownload();
@@ -166,8 +153,7 @@ public class CooldownHandler {
         PlayerData data = getData(player);
         if (data == null) return 0;
         String worldName = world.getName();
-        long configured = limitPerWorld ? worldLimits.getOrDefault(worldName, limitAmount) : limitAmount;
-        long amount = LimitPermissions.resolve(player, worldName, configured);
+        long amount = LimitPermissions.resolve(player, worldName, limitAmount);
         synchronized (data) {
             LimitUsage usage = data.getLimitUsage().getOrDefault(limitPerWorld ? worldName : LimitUsage.GLOBAL, LimitUsage.EMPTY);
             long lifetime = limitPerWorld ? usage.total : data.getRtpCount();

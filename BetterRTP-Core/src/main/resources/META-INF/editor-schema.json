@@ -180,14 +180,6 @@
                   "type": "boolean",
                   "default": false,
                   "description": "Count limits separately by destination world."
-                },
-                "Worlds": {
-                  "type": "object",
-                  "additionalProperties": {
-                    "type": "integer",
-                    "minimum": 0
-                  },
-                  "description": "Optional amount overrides by destination world when PerWorld is true."
                 }
               }
             },

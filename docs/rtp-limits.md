@@ -14,7 +14,6 @@ Settings:
       Amount: 3
       Time: 86400
       PerWorld: false
-      Worlds: {}
 ```
 
 This permits at most three RTPs in any rolling 24-hour period, with a five-minute
@@ -30,27 +29,13 @@ it). `Limit.Time: 0` means a lifetime limit, equivalent to the old
 
 ## Separate world limits
 
-```yaml
-Settings:
-  Cooldown:
-    Enabled: true
-    Time: 300
-    PerWorld: false
-    Limit:
-      Amount: 3
-      Time: 86400
-      PerWorld: true
-      Worlds:
-        world: 5
-        world_the_end: 0
-```
+Set `Limit.PerWorld: true` to count uses separately in each destination world.
+With `Amount: 3`, players get three RTPs into each world in the configured
+rolling window. The regular cooldown is independent: set
+`Cooldown.PerWorld: true` if you also want separate ordinary cooldowns.
 
-Players can RTP five times per rolling day into `world`, unlimited times into
-`world_the_end`, and three times into any other world. The regular cooldown
-is still server-wide in this example. Set `Cooldown.PerWorld: true` if you
-also want separate ordinary cooldowns. `Limit.PerWorld` and
-`Cooldown.PerWorld` are independent. World overrides are ignored when
-`Limit.PerWorld: false`.
+Keep the configuration simple and use your permissions plugin to grant
+different amounts to users, groups, servers, or worlds.
 
 ## Permission overrides
 
@@ -58,18 +43,34 @@ Assign explicit numeric permissions using a permissions manager:
 
 - `betterrtp.limit.10` allows 10 uses during the configured window.
 - `betterrtp.limit.0` allows unlimited uses but **does not bypass the ordinary cooldown**.
-- `betterrtp.limit.world_nether.20` overrides the amount for the destination
-  world `world_nether`. This works even if the player starts the RTP in a
-  different world.
+
+For example, with LuckPerms and `Limit.PerWorld: true`, give the default
+group five uses while in the overworld, and unlimited uses while in the End:
+
+```text
+/lp group default permission set betterrtp.limit.5 true world=world
+/lp group default permission set betterrtp.limit.0 true world=world_the_end
+```
+
+Replace the group and world names with those on your server. See
+[LuckPerms contexts](https://luckperms.net/wiki/Context) for how contextual
+permissions work. Contextual grants are evaluated in the player's active
+context (usually their current world), not the requested destination.
+
+If players can RTP directly into another world, you can explicitly target
+the destination with `betterrtp.limit.<world>.<amount>`. For example:
+
+```text
+/lp group default permission set betterrtp.limit.world.5 true
+/lp group default permission set betterrtp.limit.world_the_end.0 true
+```
 
 The highest granted amount wins within a scope; zero (unlimited) is most
 permissive. A granted destination-specific numeric permission takes precedence
-over generic numeric permissions, followed by the configured world amount or
-default amount. The duration and global/per-world accounting scope are never
-changed by these permissions. Negative, wildcard and malformed numeric nodes
-are not used as amounts. A permission manager's contextual grants are evaluated
-in the player's active context; use the destination-specific node to reliably
-target an RTP destination.
+over generic numeric permissions, followed by the configured default amount.
+The duration and global/per-world accounting scope are never changed by these
+permissions. Negative, wildcard and malformed numeric nodes are not used as
+amounts.
 
 ## Compatibility and storage
 
