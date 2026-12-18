@@ -16,6 +16,7 @@ import org.bukkit.entity.Player;
 
 import lombok.Getter;
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
+import me.SuperRonanCraft.BetterRTP.references.PermissionNode;
 import me.SuperRonanCraft.BetterRTP.references.database.DatabaseCooldowns;
 import me.SuperRonanCraft.BetterRTP.references.database.DatabaseHandler;
 import me.SuperRonanCraft.BetterRTP.references.database.DatabasePlayers;
@@ -30,10 +31,14 @@ public class CooldownHandler {
     @Getter volatile boolean enabled, loaded, cooldownByWorld;
     @Getter private int defaultCooldownTime; //Global Cooldown timer
     private volatile long limitAmount, limitPeriod;
-    private volatile boolean limitPerWorld;
+    private volatile boolean limitEnabled, limitPerWorld;
     // Short critical sections order submissions and completions with quota resets.
     // No SQLite I/O runs while holding the handler lock.
     private final Map<UUID, Integer> pendingWrites = new ConcurrentHashMap<>();
+
+    public boolean isLimitEnabled() {
+        return limitEnabled;
+    }
 
     public boolean isLimitPerWorld() {
         return limitPerWorld;
@@ -45,11 +50,12 @@ public class CooldownHandler {
 
         loaded = false;
         // Admins may reset existing history even while cooldowns are disabled.
-        limitAmount = Math.max(0L, config.getLong("Settings.Cooldown.Limit.Amount"));
-        long seconds = Math.max(0L, config.getLong("Settings.Cooldown.Limit.Time"));
+        limitEnabled = config.getBoolean("Settings.Limit.Enabled");
+        limitAmount = Math.max(0L, config.getLong("Settings.Limit.Amount"));
+        long seconds = Math.max(0L, config.getLong("Settings.Limit.Time"));
         limitPeriod = Math.min(seconds, Long.MAX_VALUE / 1000L) * 1000L;
-        limitPerWorld = config.getBoolean("Settings.Cooldown.Limit.PerWorld");
-        cooldownByWorld = config.getBoolean("Settings.Cooldown.PerWorld");
+        limitPerWorld = config.getBoolean("Settings.Limit.PerWorld");
+        cooldownByWorld = enabled && config.getBoolean("Settings.Cooldown.PerWorld");
         if (enabled) {
             defaultCooldownTime = config.getInt("Settings.Cooldown.Time");
             BetterRTP.debug("Cooldown = " + defaultCooldownTime);
@@ -76,16 +82,23 @@ public class CooldownHandler {
 
     /** API used by Addons: record a completed RTP. */
     public void add(Player player, World world) {
-        if (!enabled || player == null || world == null || getData(player) == null) return;
-        recordSuccessful(player.getUniqueId(), world);
+        if (player == null || world == null || getData(player) == null) return;
+        recordSuccessful(player.getUniqueId(), world,
+                enabled && !PermissionNode.BYPASS_COOLDOWN.check(player),
+                limitEnabled && !PermissionNode.BYPASS_LIMIT.check(player));
     }
 
     /**
      * Called when a dispatched teleport actually succeeds, even if its player session retired.
      * The database increment is based on persisted data, not a stale disconnect snapshot.
      */
-    public synchronized CompletableFuture<DatabasePlayers.Snapshot> recordSuccessful(UUID uuid, World world) {
-        if (!enabled || world == null) return CompletableFuture.completedFuture(null);
+    public CompletableFuture<DatabasePlayers.Snapshot> recordSuccessful(UUID uuid, World world) {
+        return recordSuccessful(uuid, world, enabled, limitEnabled);
+    }
+
+    public synchronized CompletableFuture<DatabasePlayers.Snapshot> recordSuccessful(
+            UUID uuid, World world, boolean recordCooldown, boolean recordLimit) {
+        if ((!recordCooldown && !recordLimit) || world == null) return CompletableFuture.completedFuture(null);
         final long now = System.currentTimeMillis();
         final long period = limitPeriod;
         final boolean byWorld = cooldownByWorld;
@@ -100,15 +113,17 @@ public class CooldownHandler {
                         applied.set(true);
                         if (current.getRtpCount() != Integer.MAX_VALUE)
                             current.setRtpCount(current.getRtpCount() + 1);
-                        current.setGlobalCooldown(now);
-                        if (byWorld)
-                            current.getCooldowns().put(world, new CooldownData(uuid, now));
+                        if (recordCooldown) {
+                            current.setGlobalCooldown(now);
+                            if (byWorld)
+                                current.getCooldowns().put(world, new CooldownData(uuid, now));
+                        }
                     }
                 }
             });
         }
         try {
-            return DatabaseHandler.getPlayers().recordSuccessful(uuid, worldName, now, period, byWorld)
+            return DatabaseHandler.getPlayers().recordSuccessful(uuid, worldName, now, period, byWorld, recordCooldown, recordLimit)
                     .whenComplete((stored, error) -> {
                         synchronized (this) {
                             try {
@@ -123,11 +138,13 @@ public class CooldownHandler {
                                                 if ((latest != session || !applied.get())
                                                         && stored.count >= current.getRtpCount()) {
                                                     current.setRtpCount(stored.count);
-                                                    current.setGlobalCooldown(stored.cooldown);
-                                                    if (byWorld)
-                                                        current.getCooldowns().put(world, new CooldownData(uuid, now));
+                                                    if (recordCooldown) {
+                                                        current.setGlobalCooldown(stored.cooldown);
+                                                        if (byWorld)
+                                                            current.getCooldowns().put(world, new CooldownData(uuid, now));
+                                                    }
                                                 }
-                                            } else if (current.cooldownsLoaded) {
+                                            } else if (recordLimit && current.cooldownsLoaded) {
                                                 // Preserve the failed write in this live session if possible.
                                                 Map<String, LimitUsage> usage = current.getLimitUsage();
                                                 usage.compute(LimitUsage.GLOBAL, (key, value) -> (value == null ? LimitUsage.EMPTY : value).record(now, period));
@@ -203,7 +220,7 @@ public class CooldownHandler {
     @Nullable
     public CooldownData get(Player p, World world) {
         PlayerData data = getData(p);
-        if (data == null) return null;
+        if (!enabled || data == null) return null;
         if (cooldownByWorld) {
             Map<World, CooldownData> cooldownData = data.getCooldowns();
             return cooldownData.getOrDefault(world, null);
@@ -230,7 +247,7 @@ public class CooldownHandler {
 
     /** Remaining quota wait, or -1 for a lifetime lock. Does not modify cooldown state. */
     public long limitWait(Player player, World world) {
-        if (!enabled || world == null) return 0;
+        if (!limitEnabled || world == null || player == null || PermissionNode.BYPASS_LIMIT.check(player)) return 0;
         PlayerData data = getData(player);
         if (data == null) return 0;
         String worldName = world.getName();
@@ -258,7 +275,7 @@ public class CooldownHandler {
 
     /** Capture the session before scheduling; completion cannot affect a reconnect. */
     public void loadPlayer(Player player) {
-        if (!isEnabled()) return;
+        if (!enabled && !limitEnabled) return;
         PlayerData session = getData(player);
         if (session == null) return;
         if (!DatabaseHandler.getPlayers().isLoaded()
@@ -312,7 +329,7 @@ public class CooldownHandler {
                 });
             } finally {
                 session.loading = false;
-                if (!session.cooldownsLoaded && getData(player) == session && enabled)
+                if (!session.cooldownsLoaded && getData(player) == session && (enabled || limitEnabled))
                     AsyncHandler.asyncLater(() -> {
                         if (getData(player) == session) loadPlayer(player);
                     }, 40L);

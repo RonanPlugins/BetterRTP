@@ -57,6 +57,7 @@ permissions:
     betterrtp.bypass.*:
             children:
                 betterrtp.bypass.cooldown: true
+                betterrtp.bypass.limit: true
                 betterrtp.bypass.delay: true
                 betterrtp.bypass.economy: true
     betterrtp.use:
@@ -81,6 +82,8 @@ permissions:
         description: Ability to create an RTP sign
     betterrtp.bypass.cooldown:
         description: Bypass cooldowns
+    betterrtp.bypass.limit:
+        description: Bypass RTP usage limits
     betterrtp.bypass.delay:
         description: Bypass delays
     betterrtp.bypass.economy:

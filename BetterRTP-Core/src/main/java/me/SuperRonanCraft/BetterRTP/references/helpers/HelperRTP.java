@@ -109,9 +109,13 @@ public class HelperRTP {
         RTP_ERROR_REQUEST_REASON cantReason = HelperRTP_Check.canRTP(player, sendi, pWorld, setup_info.getPlayerInfo());
         if (cantReason != null) {
             String msg = cantReason.getMsg().get(player, null);
-            if (cantReason == RTP_ERROR_REQUEST_REASON.COOLDOWN) {
-                msg = msg.replace(Placeholders.COOLDOWN.name, HelperDate.total(HelperRTP_Check.getCooldown(player, pWorld)));
-                msg = msg.replace(Placeholders.TIME.name, HelperDate.total(HelperRTP_Check.getCooldown(player, pWorld)));
+            if (cantReason == RTP_ERROR_REQUEST_REASON.COOLDOWN || cantReason == RTP_ERROR_REQUEST_REASON.LIMIT) {
+                long wait = cantReason == RTP_ERROR_REQUEST_REASON.LIMIT
+                        ? HelperRTP_Check.getLimitWait(player, pWorld)
+                        : HelperRTP_Check.getOrdinaryCooldown(player, pWorld);
+                String time = HelperDate.total(wait);
+                msg = msg.replace(Placeholders.COOLDOWN.name, time);
+                msg = msg.replace(Placeholders.TIME.name, time);
             }
             Message_RTP.sms(player, msg, pWorld);
             if (sendi != player)

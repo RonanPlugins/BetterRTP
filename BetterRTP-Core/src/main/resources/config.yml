@@ -58,12 +58,13 @@ Settings:
     SetAsRespawn: false # Save this first rtp as players new spawn point
   Cooldown:
     Enabled: true # Enabled or disabled cooldown timer
-    Limit:
-      Amount: 0 # Maximum successful RTPs per window (0 = unlimited)
-      Time: 86400 # Rolling window in SECONDS; 0 = lifetime limit (old LockAfter behavior)
-      PerWorld: false # Count RTPs separately by destination world instead of globally
     Time: 600 # in SECONDS
     PerWorld: false #Cooldowns handled for each world? If disabled, player cannot rtp in another world until original cooldown has passed
+  Limit:
+    Enabled: false # Independent of Cooldown.Enabled
+    Amount: 3 # Maximum successful RTPs per window (0 = unlimited)
+    Time: 86400 # Rolling window in SECONDS; 0 = lifetime limit (old LockAfter behavior)
+    PerWorld: false # Count RTPs separately by destination world instead of globally
   ## Time between command and actually rtp'ing, time is in SECONDS. Set to "0" to disable delay timer #
   Delay:
     Enabled: true

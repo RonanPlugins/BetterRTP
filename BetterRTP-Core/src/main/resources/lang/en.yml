@@ -28,6 +28,7 @@ Messages:
     World: '&cSorry! &7You are not allowed rtp in the %world% world! &8Permission: %permission%'
   DisabledWorld: '&cDisabled World %world%! &7Could not RTP!'
   Cooldown: '&cSorry! &7You can''t rtp for another &c%time%&7!'
+  Limit: '&cYou have reached your RTP limit! &7Try again in &c%time%&7.'
   Locked: '&cSorry! &7You''ve used up all your RTP''s!'
   InvalidPlayerOptions: '&cInvalid RTP options! &7%reason%'
   Invalid: '&cInvalid argument. Try ''/%command% help'''
@@ -63,7 +64,7 @@ Help:
 Usage:
   Player: '&cUsage&7: /%command% player <player> [world] [options...] [flags...]'
   ResetLimit: '&cUsage&7: /%command% resetlimit <player|uuid> [world]'
-  PlayerOptions: '&7/%command% player <player> <world> rad=500 minrad=100 center=0,0 shape=circle|square &8| &7Flags: NODELAY NOCOOLDOWN IGNORECOOLDOWN IGNOREMONEY IGNOREHUNGER'
+  PlayerOptions: '&7/%command% player <player> <world> rad=500 minrad=100 center=0,0 shape=circle|square &8| &7Flags: NODELAY NOCOOLDOWN IGNORECOOLDOWN NOLIMIT IGNORELIMIT IGNOREMONEY IGNOREHUNGER'
   World: '&cUsage&7: /%command% world <world> [biome1, biome2...]'
   Biome: '&cUsage&7: /%command% biome <biome1, biome2...>'
   Location: '&cUsage&7: /%command% location <location_name>'

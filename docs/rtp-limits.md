@@ -1,8 +1,8 @@
 # RTP usage limits
 
-BetterRTP can limit the number of successful cooldown-applying RTPs during a
-rolling time window, independently of the ordinary cooldown. Configure
-`Settings.Cooldown` in `plugins/BetterRTP/config.yml`:
+BetterRTP can limit the number of successful quota-applying RTPs during a
+rolling time window. `Settings.Limit` is separate from `Settings.Cooldown` in
+`plugins/BetterRTP/config.yml`. Each feature has its own enable switch:
 
 ```yaml
 Settings:
@@ -10,22 +10,39 @@ Settings:
     Enabled: true
     Time: 300
     PerWorld: false
-    Limit:
-      Amount: 3
-      Time: 86400
-      PerWorld: false
+  Limit:
+    Enabled: true
+    Amount: 3
+    Time: 86400
+    PerWorld: false
 ```
 
 This permits at most three RTPs in any rolling 24-hour period, with a five-minute
 cooldown between RTPs. Each use expires separately, exactly 24 hours after the
 successful teleport, not at midnight or 24 hours after the first use. If the
 player teleports at 9 AM, noon and 6 PM, the first slot becomes available at 9 AM
-the next day. Both restrictions must allow the request; the cooldown message
-shows the longer remaining wait if both are active.
+the next day. Both enabled restrictions must allow the request. A player receives
+the message for the restriction with the longer remaining wait (or a lifetime
+lock message when applicable).
 
-`Limit.Amount: 0` means unlimited by default (a numeric permission can override
-it). `Limit.Time: 0` means a lifetime limit, equivalent to the old
+`Limit.Enabled` defaults to `false`: permission-based overrides do not enable it.
+The default amount when you enable it is three RTPs per 24 hours. Set
+`Limit.Amount: 0` for an unlimited default (numeric permissions can override it). `Limit.Time: 0` means a lifetime limit, equivalent to the old
 `LockAfter` feature. Time is in seconds. Limits are global by default.
+
+## Independent restrictions
+
+| `Cooldown.Enabled` | `Limit.Enabled` | Behavior |
+| --- | --- | --- |
+| true | true | Both restrictions apply |
+| true | false | Ordinary cooldown only |
+| false | true | Usage quota only; no wait between otherwise permitted RTPs |
+| false | false | Neither restriction applies |
+
+For example, set `Cooldown.Enabled: false` and keep `Limit.Enabled: true` with
+`Amount: 3`, `Time: 0` to give each player three lifetime RTPs with no ordinary
+cooldown. Use [separate bypass permissions](#priority-and-defaults) to exempt
+players from one restriction without bypassing the other.
 
 ## Separate world limits
 
@@ -106,8 +123,11 @@ assignments work.
 - If neither kind is granted, the configured `Limit.Amount` is used.
 - Negative, wildcard, malformed and denied numeric nodes are not used as
   amounts. Grant explicit amounts via your permission manager.
-- The existing `betterrtp.bypass.cooldown` permission bypasses both the
-  ordinary cooldown and usage quota.
+- `betterrtp.bypass.cooldown` bypasses ordinary cooldowns only. It does not
+  bypass the new quota.
+- `betterrtp.bypass.limit` bypasses the usage quota, including consumption of a use,
+  but does not bypass ordinary cooldowns. `betterrtp.bypass.*` grants both.
+- Numeric permission overrides apply only while `Limit.Enabled: true`.
 
 ## Reset a player's limit
 
@@ -134,35 +154,49 @@ lifetime RTP statistic.
   identify loaded worlds (spaces can be entered as underscores if unambiguous).
 - Resets persist in the local SQLite database, take effect for the online
   session after storage succeeds, and survive reconnects and restarts. Any
-  successful RTP recorded after the reset consumes a new use as usual.
+  successful quota-applying RTP recorded after the reset consumes a new use as usual.
+  You can reset history even when limits are disabled.
 - The ordinary cooldown still applies after a reset. If the player has an active
   five-minute cooldown, resetting the quota does not remove that wait.
 - The `%betterrtp_count%` lifetime statistic is not reset.
 
 ## Compatibility and storage
 
-- Existing nonzero `LockAfter` values migrate on startup to
-  `Limit.Amount`, `Limit.Time: 0`, `Limit.PerWorld: false`, preserving the
-  existing lifetime total. An explicitly configured new Limit takes precedence.
-- Existing `%betterrtp_count%` remains the global lifetime RTP count.
-  Existing cooldown placeholders account for the quota when evaluating
-  availability for a world.
+- Existing nonzero `Settings.Cooldown.LockAfter` values migrate on startup to
+  `Settings.Limit.Amount`, `Time: 0`, `PerWorld: false`. The previous
+  cooldown enable state is retained in `Limit.Enabled`, and the legacy lifetime
+  total is preserved. Earlier PR #282 builds using `Settings.Cooldown.Limit`
+  migrate to the new sibling section too; an explicitly configured new
+  `Settings.Limit` takes precedence. A zero/absent legacy lock leaves limits off.
+- Existing `%betterrtp_count%` remains the global lifetime RTP statistic,
+  incremented once when either cooldown or limit accounting applies. It is
+  kept separate from the usage quota so cooldown-only RTPs do not consume quota.
+- Existing cooldown and can-RTP cooldown placeholders continue to reflect the
+  combined availability wait for compatibility; `%betterrtp_limitwait%` and
+  `%betterrtp_canrtplimit%` (optionally suffix `_worldname`) report only the quota.
+  A lifetime lock reports the existing infinite indication.
 - Old versions did not record the world or time of each use. Rolling and
   per-world usage history begins with the first successful RTP after updating;
   it cannot be reconstructed from the old lifetime total.
 - The SQLite database stores one timestamped event per qualifying successful
-  RTP, including uses made while the configured amount is unlimited. Events
+  RTP while limits are enabled, including uses made with an unlimited numeric
+  allowance. Limit-disabled or limit-bypassed RTPs do not consume quota. Events
   are retained unless an administrator resets usage, so changing the window or
-  scope does not discard history.
-  Long-running servers should account for this growing table in database backups.
+  scope does not discard history. A fixed legacy baseline prevents new
+  cooldown-only statistics from becoming lifetime quota uses.
 - Cancelled delays, failed searches and unsuccessful teleports do not consume
-  a quota or reset a previous cooldown. The `NOCOOLDOWN` flag checks but does
-  not record; `IGNORECOOLDOWN` skips the check but records unless combined
-  with `NOCOOLDOWN`. Disabling cooldowns or the existing bypass permission
-  disables both restrictions. Remove/reset cooldown API calls do not reset
-  usage history.
-- This change applies to the Core RTP flow and the explicit cooldown-recording
-  API; an external plugin that teleports players without using Core's admission
-  checks is responsible for its own enforcement.
+  a quota or reset a previous cooldown. Remove/reset cooldown API calls do not
+  reset usage history.
+- The existing `NOCOOLDOWN` and `IGNORECOOLDOWN` flags now affect **only** the
+  ordinary cooldown. `NOLIMIT` checks availability but does not consume a use;
+  `IGNORELIMIT` ignores the quota check but consumes a use unless combined
+  with `NOLIMIT`. Combine all four to bypass both checks and both writes for a
+  single request. `/rtp player_sudo` continues to ignore both checks while
+  accounting for qualifying successes.
+- The legacy `RTP_PlayerInfo` constructors that accepted cooldown flags apply
+  those flags to both restrictions for compatibility with old LockAfter callers.
+  The seven-argument constructor or the independent limit setters support
+  explicitly separate behavior. External plugins that teleport players without
+  using Core's admission checks are responsible for their own enforcement.
 - The new usage records are local to this server's SQLite database. MySQL and
   network synchronization are separate work.

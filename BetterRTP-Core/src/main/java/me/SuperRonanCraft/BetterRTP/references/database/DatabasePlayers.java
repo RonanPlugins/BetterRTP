@@ -208,6 +208,7 @@ public class DatabasePlayers extends SQLite {
             try (Connection conn = connection()) {
                 ensureLimits(conn);
                 conn.setAutoCommit(false);
+                freezeLegacy(conn, data.uuid.toString());
                 write(conn, data);
                 conn.commit();
             } catch (SQLException ex) {
@@ -249,17 +250,7 @@ public class DatabasePlayers extends SQLite {
                             ps.executeUpdate();
                         }
                     } else {
-                        // Freeze the historical baseline before deleting any world events,
-                        // otherwise the deleted events would reappear as legacy uses.
-                        try (PreparedStatement ps = conn.prepareStatement("INSERT OR IGNORE INTO "
-                                + quoteIdentifier(LIMIT_LEGACY_TABLE) + " (uuid, count) SELECT ?, MAX(0,"
-                                + " COALESCE((SELECT count FROM " + quoteIdentifier("Players") + " WHERE uuid = ?), 0)"
-                                + " - (SELECT COUNT(*) FROM " + quoteIdentifier(LIMIT_TABLE) + " WHERE uuid = ?))")) {
-                            ps.setString(1, id);
-                            ps.setString(2, id);
-                            ps.setString(3, id);
-                            ps.executeUpdate();
-                        }
+                        freezeLegacy(conn, id);
                     }
                     String sql = "DELETE FROM " + quoteIdentifier(LIMIT_TABLE) + " WHERE uuid = ?"
                             + (world == null ? "" : " AND world = ?");
@@ -283,11 +274,33 @@ public class DatabasePlayers extends SQLite {
         return result;
     }
 
+    private void freezeLegacy(Connection conn, String id) throws SQLException {
+        // Once the lifetime statistic and quota can diverge, the original legacy
+        // contribution must be fixed before any increment or world reset.
+        try (PreparedStatement ps = conn.prepareStatement("INSERT OR IGNORE INTO "
+                + quoteIdentifier(LIMIT_LEGACY_TABLE) + " (uuid, count) SELECT ?, MAX(0,"
+                + " COALESCE((SELECT count FROM " + quoteIdentifier("Players") + " WHERE uuid = ?), 0)"
+                + " - (SELECT COUNT(*) FROM " + quoteIdentifier(LIMIT_TABLE) + " WHERE uuid = ?))"
+                + " WHERE NOT EXISTS (SELECT 1 FROM " + quoteIdentifier(LIMIT_LEGACY_TABLE) + " WHERE uuid = ?)")) {
+            ps.setString(1, id);
+            ps.setString(2, id);
+            ps.setString(3, id);
+            ps.setString(4, id);
+            ps.executeUpdate();
+        }
+    }
+
     /**
      * Increment from persisted values, not a potentially outdated session snapshot.
      * The single SQLite executor orders successful writes and reconnect reads.
      */
     public CompletableFuture<Snapshot> recordSuccessful(UUID uuid, String world, long time, long period, boolean perWorldCooldown) {
+        return recordSuccessful(uuid, world, time, period, perWorldCooldown, true, true);
+    }
+
+    public CompletableFuture<Snapshot> recordSuccessful(UUID uuid, String world, long time, long period,
+                                                       boolean perWorldCooldown, boolean recordCooldown, boolean recordLimit) {
+        if (!recordCooldown && !recordLimit) return CompletableFuture.completedFuture(null);
         CompletableFuture<Snapshot> result = new CompletableFuture<>();
         SQLiteExecutor.EXECUTOR.submit(() -> {
             try (Connection conn = connection()) {
@@ -299,21 +312,25 @@ public class DatabasePlayers extends SQLite {
                         ps.setString(1, uuid.toString());
                         ps.executeUpdate();
                     }
+                    freezeLegacy(conn, uuid.toString());
                     try (PreparedStatement ps = conn.prepareStatement("UPDATE " + quoteIdentifier("Players")
                             + " SET count = CASE WHEN count < 2147483647 THEN count + 1 ELSE count END,"
-                            + " last_rtp_date = ? WHERE uuid = ?")) {
-                        ps.setLong(1, time);
-                        ps.setString(2, uuid.toString());
+                            + " last_rtp_date = CASE WHEN ? = 1 THEN ? ELSE last_rtp_date END WHERE uuid = ?")) {
+                        ps.setInt(1, recordCooldown ? 1 : 0);
+                        ps.setLong(2, time);
+                        ps.setString(3, uuid.toString());
                         ps.executeUpdate();
                     }
-                    try (PreparedStatement ps = conn.prepareStatement("INSERT INTO " + quoteIdentifier(LIMIT_TABLE)
-                            + " (uuid, world, used_at) VALUES (?, ?, ?)")) {
-                        ps.setString(1, uuid.toString());
-                        ps.setString(2, world);
-                        ps.setLong(3, time);
-                        ps.executeUpdate();
+                    if (recordLimit) {
+                        try (PreparedStatement ps = conn.prepareStatement("INSERT INTO " + quoteIdentifier(LIMIT_TABLE)
+                                + " (uuid, world, used_at) VALUES (?, ?, ?)")) {
+                            ps.setString(1, uuid.toString());
+                            ps.setString(2, world);
+                            ps.setLong(3, time);
+                            ps.executeUpdate();
+                        }
                     }
-                    if (perWorldCooldown) {
+                    if (recordCooldown && perWorldCooldown) {
                         String table = quoteIdentifier(world);
                         try (Statement statement = conn.createStatement()) {
                             statement.executeUpdate("CREATE TABLE IF NOT EXISTS " + table + " (uuid varchar(32) PRIMARY KEY, date long)");

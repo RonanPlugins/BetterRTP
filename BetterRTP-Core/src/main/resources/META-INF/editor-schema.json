@@ -161,33 +161,38 @@
             "Enabled": {
               "type": "boolean"
             },
-            "Limit": {
-              "type": "object",
-              "properties": {
-                "Amount": {
-                  "type": "integer",
-                  "default": 0,
-                  "minimum": 0,
-                  "description": "Maximum successful RTPs per window; 0 = unlimited."
-                },
-                "Time": {
-                  "type": "integer",
-                  "default": 86400,
-                  "minimum": 0,
-                  "description": "Rolling usage window in seconds; 0 = lifetime limit."
-                },
-                "PerWorld": {
-                  "type": "boolean",
-                  "default": false,
-                  "description": "Count limits separately by destination world."
-                }
-              }
-            },
             "Time": {
               "type": "number"
             },
             "PerWorld": {
               "type": "boolean"
+            }
+          }
+        },
+        "Limit": {
+          "type": "object",
+          "properties": {
+            "Enabled": {
+              "type": "boolean",
+              "default": false,
+              "description": "Enable RTP usage quotas independently of cooldowns."
+            },
+            "Amount": {
+              "type": "integer",
+              "default": 3,
+              "minimum": 0,
+              "description": "Maximum successful RTPs per window; 0 = unlimited."
+            },
+            "Time": {
+              "type": "integer",
+              "default": 86400,
+              "minimum": 0,
+              "description": "Rolling usage window in seconds; 0 = lifetime limit."
+            },
+            "PerWorld": {
+              "type": "boolean",
+              "default": false,
+              "description": "Count limits separately by destination world."
             }
           }
         },
@@ -553,7 +558,7 @@
   "x-bettersync": {
     "format": 1,
     "plugin": "betterrtp",
-    "schemaVersion": "6",
+    "schemaVersion": "7",
     "displayName": "BetterRTP"
   },
   "required": [

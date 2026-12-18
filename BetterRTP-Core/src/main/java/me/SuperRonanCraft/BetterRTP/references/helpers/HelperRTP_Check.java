@@ -26,9 +26,11 @@ public class HelperRTP_Check {
         if (getPl().getRTP().getDisabledWorlds().contains(pWorld.getWorld().getName())) {
             return RTP_ERROR_REQUEST_REASON.WORLD_DISABLED;
         }
-        if (rtpInfo.isCheckCooldown() && isCoolingDown(player, pWorld)) { //Is Cooling down
-            return RTP_ERROR_REQUEST_REASON.COOLDOWN;
-        }
+        long cooldownWait = rtpInfo.isCheckCooldown() ? getOrdinaryCooldown(player, pWorld) : 0L;
+        long limitWait = rtpInfo.isCheckLimit() ? getLimitWait(player, pWorld) : 0L;
+        if (limitWait < 0L) return RTP_ERROR_REQUEST_REASON.LIMIT_LOCKED;
+        if (limitWait > 0L && limitWait >= cooldownWait) return RTP_ERROR_REQUEST_REASON.LIMIT;
+        if (cooldownWait > 0L) return RTP_ERROR_REQUEST_REASON.COOLDOWN;
         if (rtpInfo.isTakeMoney() && !getPl().getEco().hasBalance(pWorld))
             return RTP_ERROR_REQUEST_REASON.PRICE_ECONOMY;
         if (rtpInfo.isTakeHunger() && !getPl().getEco().hasHunger(pWorld))
@@ -41,8 +43,7 @@ public class HelperRTP_Check {
     }
 
     public static boolean isCoolingDown(Player player, WorldPlayer pWorld) {
-        if (!applyCooldown(player))
-            return false;
+        // Legacy API: availability reflects both time-based restrictions.
         return getCooldown(player, pWorld) != 0L;
     }
 
@@ -50,18 +51,31 @@ public class HelperRTP_Check {
         return getPl().getCooldowns().locked(player);
     }
 
+    /** Legacy combined availability wait, including old lifetime LockAfter behavior. */
     public static long getCooldown(Player player, WorldPlayer pWorld) {
+        long limit = getLimitWait(player, pWorld);
+        return limit < 0L ? -1L : Math.max(limit, getOrdinaryCooldown(player, pWorld));
+    }
+
+    public static long getOrdinaryCooldown(Player player, WorldPlayer pWorld) {
+        if (!applyCooldown(player)) return 0L;
         CooldownHandler cooldownHandler = getPl().getCooldowns();
-        if (!cooldownHandler.isEnabled()) return 0L;
-        if (!cooldownHandler.isLoaded() || !cooldownHandler.loadedPlayer(player)) { //Cooldowns have yet to download
-            return 1L;
-        }
-        long quotaWait = cooldownHandler.limitWait(player, pWorld.getWorld());
-        if (quotaWait < 0) return -1L;
+        if (!cooldownHandler.isLoaded() || !cooldownHandler.loadedPlayer(player)) return 1L;
         CooldownData cooldownData = cooldownHandler.get(player, pWorld.getWorld());
-        long cooldownWait = cooldownData == null || cooldownData.getTime() == 0
+        return cooldownData == null || cooldownData.getTime() == 0
                 ? 0L : Math.max(0L, cooldownHandler.timeLeft(player, cooldownData, pWorld));
-        return Math.max(quotaWait, cooldownWait);
+    }
+
+    public static long getLimitWait(Player player, WorldPlayer pWorld) {
+        if (!applyLimit(player)) return 0L;
+        CooldownHandler cooldownHandler = getPl().getCooldowns();
+        if (!cooldownHandler.isLoaded() || !cooldownHandler.loadedPlayer(player)) return 1L;
+        return cooldownHandler.limitWait(player, pWorld.getWorld());
+    }
+
+    public static boolean applyLimit(Player player) {
+        return getPl().getCooldowns().isLimitEnabled()
+                && !PermissionNode.BYPASS_LIMIT.check(player);
     }
 
     public static boolean applyCooldown(Player player) {

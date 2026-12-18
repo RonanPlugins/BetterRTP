@@ -86,6 +86,8 @@ public class CmdPlayer implements RTPCommand, RTPCommandHelpable {
         boolean applyDelay = true;
         boolean applyCooldown = true;
         boolean checkCooldown = true;
+        boolean applyLimit = true;
+        boolean checkLimit = true;
         boolean takeMoney = true;
         boolean takeHunger = true;
 
@@ -97,6 +99,8 @@ public class CmdPlayer implements RTPCommand, RTPCommandHelpable {
                             case NODELAY: applyDelay = false; break;
                             case NOCOOLDOWN: applyCooldown = false; break;
                             case IGNORECOOLDOWN: checkCooldown = false; break;
+                            case NOLIMIT: applyLimit = false; break;
+                            case IGNORELIMIT: checkLimit = false; break;
                             case IGNOREMONEY: takeMoney = false; break;
                             case IGNOREHUNGER: takeHunger = false; break;
                         }
@@ -104,7 +108,7 @@ public class CmdPlayer implements RTPCommand, RTPCommandHelpable {
                 }
             }
         }
-        return new RTP_PlayerInfo(applyDelay, applyCooldown, checkCooldown, takeMoney, takeHunger);
+        return new RTP_PlayerInfo(applyDelay, applyCooldown, checkCooldown, takeMoney, takeHunger, applyLimit, checkLimit);
     }
 
     public List<String> tabComplete(CommandSender sendi, String[] args) {

@@ -54,12 +54,13 @@ public class RTPTeleport {
         if (!request.isActive()) return;
         Location eventLocation = event.getLocation();
         Location loc = validated != null && !wPlayer.getBounds().contains(eventLocation) ? validated : eventLocation;
-        boolean record = wPlayer.getPlayerInfo().isApplyCooldown() && HelperRTP_Check.applyCooldown(p);
+        boolean recordCooldown = wPlayer.getPlayerInfo().isApplyCooldown() && HelperRTP_Check.applyCooldown(p);
+        boolean recordLimit = wPlayer.getPlayerInfo().isApplyLimit() && HelperRTP_Check.applyLimit(p);
         java.util.UUID uuid = p.getUniqueId();
         AsyncHandler.teleportAsync(p, loc).whenComplete((success, error) -> {
-            if (record && error == null && Boolean.TRUE.equals(success)) {
+            if ((recordCooldown || recordLimit) && error == null && Boolean.TRUE.equals(success)) {
                 try {
-                    getPl().getCooldowns().recordSuccessful(uuid, wPlayer.getWorld());
+                    getPl().getCooldowns().recordSuccessful(uuid, wPlayer.getWorld(), recordCooldown, recordLimit);
                 } catch (RuntimeException ex) {
                     request.logError(ex);
                 }
