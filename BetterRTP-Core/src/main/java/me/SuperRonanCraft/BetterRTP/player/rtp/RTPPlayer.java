@@ -12,6 +12,12 @@ import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_FailedEvent;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_FindLocationEvent;
 import me.SuperRonanCraft.BetterRTP.references.helpers.HelperRTP_Check;
+import me.SuperRonanCraft.BetterRTP.references.helpers.HelperDate;
+import me.SuperRonanCraft.BetterRTP.references.messages.Message_RTP;
+import me.SuperRonanCraft.BetterRTP.references.messages.MessagesCore;
+import me.SuperRonanCraft.BetterRTP.references.messages.placeholder.Placeholders;
+import me.SuperRonanCraft.BetterRTP.references.database.SharedCooldownStore;
+import me.SuperRonanCraft.BetterRTP.references.rtpinfo.CooldownHandler;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.QueueData;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.QueueHandler;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.RTPBounds;
@@ -24,6 +30,9 @@ public class RTPPlayer {
     @Getter private final Player player;
     @Getter private final RTPOperationTracker.Operation operation;
     private final RTP settings;
+    private final SharedCooldownStore sharedStore;
+    private final SharedCooldownStore.Request sharedRequest;
+    private SharedCooldownStore.Lease sharedLease;
     @Getter WorldPlayer worldPlayer;
     @Getter RTP_TYPE type;
     @Getter int attempts;
@@ -35,6 +44,14 @@ public class RTPPlayer {
         this.settings = settings;
         this.worldPlayer = worldPlayer;
         this.type = type;
+        this.sharedStore = getPl().getDatabaseHandler().getSharedCooldowns();
+        CooldownHandler cooldowns = getPl().getCooldowns();
+        boolean applicable = sharedStore != null && HelperRTP_Check.applyCooldown(player);
+        boolean check = applicable && worldPlayer.getPlayerInfo().isCheckCooldown();
+        boolean apply = applicable && worldPlayer.getPlayerInfo().isApplyCooldown();
+        sharedRequest = check || apply ? new SharedCooldownStore.Request(player.getUniqueId(),
+                worldPlayer.getWorld().getName(), cooldowns.isCooldownByWorld(), check, apply,
+                worldPlayer.getCooldown(), cooldowns.getLockedAfter()) : null;
     }
 
     boolean isActive() {
@@ -69,6 +86,79 @@ public class RTPPlayer {
 
     void onPlayer(Runnable action) {
         runSafely(() -> AsyncHandler.syncAtEntity(player, () -> runSafely(action), operation::finish));
+    }
+
+    void checkSharedCooldown(CommandSender sendi, Runnable continuation) {
+        if (sharedRequest == null) {
+            continuation.run();
+            return;
+        }
+        sharedStore.check(sharedRequest).whenComplete((decision, error) -> onPlayer(() -> {
+            if (allowShared(sendi, decision, error)) continuation.run();
+        }));
+    }
+
+    private boolean allowShared(CommandSender sendi, SharedCooldownStore.Decision decision, Throwable error) {
+        if (error != null) {
+            SharedCooldownStore.logAsync("Shared cooldown check failed.", error);
+            MessagesCore.SHARED_COOLDOWN_UNAVAILABLE.send(player);
+            if (sendi != player) MessagesCore.SHARED_COOLDOWN_UNAVAILABLE.send(sendi);
+            operation.finish();
+            return false;
+        }
+        getPl().getCooldowns().cacheShared(player, worldPlayer.getWorld(), decision.state);
+        if (decision.allowed()) return true;
+        if (decision.status == SharedCooldownStore.Status.BUSY) {
+            MessagesCore.ALREADY.send(player);
+            if (sendi != player) MessagesCore.ALREADY.send(sendi);
+        } else {
+            String time = HelperDate.total(decision.remainingMillis);
+            String msg = MessagesCore.COOLDOWN.get(player, null)
+                    .replace(Placeholders.COOLDOWN.name, time).replace(Placeholders.TIME.name, time);
+            Message_RTP.sms(player, msg, worldPlayer);
+            if (sendi != player) Message_RTP.sms(sendi, msg, worldPlayer);
+        }
+        operation.finish();
+        return false;
+    }
+
+    private void prepareTeleport(CommandSender sendi, Location location) {
+        if (sharedRequest == null) {
+            chargeAndTeleport(sendi, location);
+            return;
+        }
+        sharedStore.reserve(sharedRequest).whenComplete((decision, error) -> {
+            // Register cleanup before scheduling the entity callback: a player may retire at any time.
+            if (decision != null && decision.lease != null)
+                operation.onFinish(decision.lease::cancelBeforeTeleport);
+            onPlayer(() -> {
+                if (!allowShared(sendi, decision, error)) return;
+                sharedLease = decision.lease;
+                chargeAndTeleport(sendi, location);
+            });
+        });
+    }
+
+    private void chargeAndTeleport(CommandSender sendi, Location location) {
+        if (getPl().getEco().charge(player, worldPlayer)) {
+            if (sharedStore == null && worldPlayer.getPlayerInfo().isApplyCooldown() && HelperRTP_Check.applyCooldown(player))
+                getPl().getCooldowns().add(player, worldPlayer.getWorld());
+            location.setYaw(player.getLocation().getYaw());
+            location.setPitch(player.getLocation().getPitch());
+            settings.teleport.sendPlayer(sendi, this, location);
+        } else {
+            if (sharedStore == null && worldPlayer.getPlayerInfo().applyCooldown)
+                getPl().getCooldowns().removeCooldown(player, worldPlayer.getWorld());
+            operation.finish();
+        }
+    }
+
+    boolean beginSharedTeleport() {
+        return sharedRequest == null || (sharedLease != null && sharedLease.beginTeleport());
+    }
+
+    CompletableFuture<SharedCooldownStore.State> completeSharedTeleport(boolean success) {
+        return sharedLease == null ? CompletableFuture.completedFuture(null) : sharedLease.complete(success);
     }
 
     void randomlyTeleport(CommandSender sendi) {
@@ -125,20 +215,7 @@ public class RTPPlayer {
         //Valid location?
         if (tpLoc != null && checkDepends(tpLoc)) {
             tpLoc.add(0.5, 0, 0.5); //Center location
-            onPlayer(() -> {
-                if (getPl().getEco().charge(player, worldPlayer)) {
-                    //Successfully found a safe location, set cooldown and teleport player.
-                    if (worldPlayer.getPlayerInfo().isApplyCooldown() && HelperRTP_Check.applyCooldown(player))
-                        getPl().getCooldowns().add(player, worldPlayer.getWorld());
-                    tpLoc.setYaw(player.getLocation().getYaw());
-                    tpLoc.setPitch(player.getLocation().getPitch());
-                    settings.teleport.sendPlayer(sendi, this, tpLoc);
-                } else {
-                    if (worldPlayer.getPlayerInfo().applyCooldown)
-                        getPl().getCooldowns().removeCooldown(player, worldPlayer.getWorld());
-                    operation.finish();
-                }
-            });
+            onPlayer(() -> prepareTeleport(sendi, tpLoc));
         } else {
             randomlyTeleport(sendi);
             QueueHandler.remove(loc);
@@ -148,7 +225,7 @@ public class RTPPlayer {
     // Compressed code for MaxAttempts being met
     private void metMax(CommandSender sendi, Player p) {
         settings.teleport.failedTeleport(p, sendi);
-        getPl().getCooldowns().removeCooldown(p, worldPlayer.getWorld());
+        if (sharedStore == null) getPl().getCooldowns().removeCooldown(p, worldPlayer.getWorld());
         operation.finish();
         //RTP Failed Event
         Bukkit.getServer().getPluginManager().callEvent(new RTP_FailedEvent(this));

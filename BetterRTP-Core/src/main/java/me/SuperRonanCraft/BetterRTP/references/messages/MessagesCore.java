@@ -24,6 +24,7 @@ public enum MessagesCore {
     NOPERMISSION_WORLD("NoPermission.World"),
     DISABLED_WORLD("DisabledWorld"),
     COOLDOWN("Cooldown"),
+    SHARED_COOLDOWN_UNAVAILABLE("SharedCooldownUnavailable"),
     INVALID("Invalid"),
     INVALID_PLAYER_OPTIONS("InvalidPlayerOptions"),
     NOTONLINE("NotOnline"),

@@ -15,6 +15,12 @@ import me.SuperRonanCraft.BetterRTP.references.rtpinfo.worlds.WorldPlayer;
 public class HelperRTP_Check {
 
     public static RTP_ERROR_REQUEST_REASON canRTP(Player player, CommandSender sendi, WorldPlayer pWorld, RTP_PlayerInfo rtpInfo) {
+        return canRTP(player, sendi, pWorld, rtpInfo, false);
+    }
+
+    // Actual shared-mode requests defer only the cooldown check to the asynchronous operation.
+    static RTP_ERROR_REQUEST_REASON canRTP(Player player, CommandSender sendi, WorldPlayer pWorld,
+                                          RTP_PlayerInfo rtpInfo, boolean deferSharedCooldown) {
         if (isRTPing(player)) { //Is RTP'ing
             return RTP_ERROR_REQUEST_REASON.IS_RTPING;
         }
@@ -26,7 +32,7 @@ public class HelperRTP_Check {
         if (getPl().getRTP().getDisabledWorlds().contains(pWorld.getWorld().getName())) {
             return RTP_ERROR_REQUEST_REASON.WORLD_DISABLED;
         }
-        if (rtpInfo.isCheckCooldown() && isCoolingDown(player, pWorld)) { //Is Cooling down
+        if (!deferSharedCooldown && rtpInfo.isCheckCooldown() && isCoolingDown(player, pWorld)) { //Is Cooling down
             return RTP_ERROR_REQUEST_REASON.COOLDOWN;
         }
         if (rtpInfo.isTakeMoney() && !getPl().getEco().hasBalance(pWorld))

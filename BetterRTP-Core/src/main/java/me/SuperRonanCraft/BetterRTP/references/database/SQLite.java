@@ -2,24 +2,22 @@ package me.SuperRonanCraft.BetterRTP.references.database;
 
 import lombok.NonNull;
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
-import me.SuperRonanCraft.BetterRTP.versions.AsyncHandler;
 
-import java.io.File;
-import java.io.IOException;
 import java.sql.*;
-import java.util.Iterator;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.logging.Level;
 
+/** Common JDBC store. The historical class name is retained for compatibility with callers. */
 public abstract class SQLite {
-
-    private static final String db_file_name = "database";
-    List<String> tables;
-    private boolean loaded;
+    private final DATABASE_TYPE type;
+    volatile List<String> tables = Collections.emptyList();
+    private volatile boolean loaded;
 
     public String addMissingColumns = "ALTER TABLE %table% ADD COLUMN %column% %type%";
-
-    private final DATABASE_TYPE type;
 
     public SQLite(DATABASE_TYPE type) {
         this.type = type;
@@ -27,99 +25,108 @@ public abstract class SQLite {
 
     public abstract List<String> getTables();
 
-    // SQLite identifiers cannot be bound as parameters. Escape embedded quotes
-    // while preserving the actual table name (including spaces).
+    private DatabaseStorage storage() {
+        return BetterRTP.getInstance().getDatabaseHandler().getStorage();
+    }
+
+    // Retain the original SQLite identifier helper; backend-specific SQL uses identifier/table.
     protected static String quoteIdentifier(String identifier) {
-        return "\"" + identifier.replace("\"", "\"\"") + "\"";
+        return SqlDialect.SQLITE.quote(identifier);
     }
 
-    // SQL creation stuff
-    public Connection getSQLConnection() {
-        return getLocal();
+    protected String identifier(String name) {
+        return storage().dialect.quote(name);
     }
 
-    private Connection getLocal() {
-        File dataFolder = new File(BetterRTP.getInstance().getDataFolder().getPath() + File.separator + "data", db_file_name + ".db");
-        if (!dataFolder.exists()){
-            try {
-                dataFolder.getParentFile().mkdir();
-                dataFolder.createNewFile();
-            } catch (IOException e) {
-                BetterRTP.getInstance().getLogger().log(Level.SEVERE, "File write error: " + dataFolder.getPath());
-                e.printStackTrace();
-            }
-        }
-        try {
-            Class.forName("org.sqlite.JDBC");
-            return DriverManager.getConnection("jdbc:sqlite:" + dataFolder);
-        } catch (SQLException ex) {
-            BetterRTP.getInstance().getLogger().log(Level.SEVERE, "SQLite exception on initialize", ex);
-        } catch (ClassNotFoundException ex) {
-            BetterRTP.getInstance().getLogger().log(Level.SEVERE, "You need the SQLite JBDC library. Google it Ronan...");
-        }
-        return null;
+    protected String table(String logical) {
+        DatabaseStorage storage = storage();
+        return storage.dialect.quote(storage.tableName(type, logical));
     }
 
-    public void load() {
+    protected boolean isShared() {
+        return storage().isShared();
+    }
+
+    protected boolean isRemote() {
+        return storage().dialect == SqlDialect.MYSQL;
+    }
+
+    protected String replaceInto() {
+        return storage().dialect.replaceInto();
+    }
+
+    protected String randomOrder() {
+        return storage().dialect.randomOrder();
+    }
+
+    public Connection getSQLConnection() throws SQLException {
+        return storage().connect();
+    }
+
+    /** Snapshot world/config state on the caller's scheduler, then serialize schema work
+     * with queued database operations. Only successful initialization marks the store ready. */
+    public synchronized void load() {
         loaded = false;
-        tables = getTables();
-
-        // Don't do anything is no columns to generate
-        if (tables.isEmpty()) {
-            loaded = true;
-            return;
-        }
-
-        AsyncHandler.async(() -> {
-            Connection connection = getSQLConnection();
+        List<String> requested = getTables();
+        tables = requested;
+        SQLiteExecutor.EXECUTOR.execute(() -> {
             try {
-                Statement s = connection.createStatement();
-                for (String table : tables) {
-                    s.executeUpdate(getCreateTable(table));
-                    //s.executeUpdate(createTable_bank);
-                    for (Enum<?> c : getColumns(type)) { //Add missing columns dynamically
-                        try {
-                            String _name = getColumnName(type, c);
-                            String _type = getColumnType(type, c);
-                            //System.out.println("Adding " + _name);
-                            s.executeUpdate(addMissingColumns.replace("%column%", quoteIdentifier(_name)).replace("%type%", _type).replace("%table%", quoteIdentifier(table)));
-                        } catch (SQLException e) {
-                            //e.printStackTrace();
+                if (!requested.isEmpty()) {
+                    try (Connection conn = getSQLConnection(); Statement statement = conn.createStatement()) {
+                        for (String logical : requested) {
+                            statement.executeUpdate(getCreateTable(logical));
+                            Set<String> existing = new HashSet<>();
+                            try (ResultSet rs = statement.executeQuery("SELECT * FROM " + table(logical) + " WHERE 1 = 0")) {
+                                ResultSetMetaData metadata = rs.getMetaData();
+                                for (int i = 1; i <= metadata.getColumnCount(); i++)
+                                    existing.add(metadata.getColumnName(i).toLowerCase(Locale.ROOT));
+                            }
+                            if (isRemote() && type == DATABASE_TYPE.COOLDOWN && !existing.contains("world"))
+                                throw new SQLException("Remote cooldown table is missing its world column.");
+                            if (isShared() && type == DATABASE_TYPE.PLAYERS
+                                    && (!existing.contains("claim_token") || !existing.contains("claim_until")))
+                                throw new SQLException("Shared player table is missing reservation columns.");
+                            for (Enum<?> column : getColumns(type)) {
+                                String name = getColumnName(type, column);
+                                if (!existing.contains(name.toLowerCase(Locale.ROOT))) {
+                                    statement.executeUpdate(addMissingColumns.replace("%column%", identifier(name))
+                                            .replace("%type%", getColumnType(type, column)).replace("%table%", table(logical)));
+                                }
+                            }
                         }
                     }
-                    BetterRTP.debug("Database " + type.name() + ":" + table + " configured and loaded!");
                 }
-                s.close();
-            } catch (SQLException e) {
-                e.printStackTrace();
-            } finally {
-                if (connection != null) {
-                    try {
-                        connection.close();
-                    } catch (SQLException e) {
-                        e.printStackTrace();
+                synchronized (this) {
+                    if (tables == requested) {
+                        loaded = true;
+                        BetterRTP.debug("Database " + type.name() + " configured and loaded!");
                     }
                 }
+            } catch (SQLException | RuntimeException | LinkageError e) {
+                logFailure("Could not initialize " + type.name() + " database; check database.yml and restart after correcting the settings.", e);
             }
-            initialize();
-            loaded = true;
         });
     }
 
-    private String getCreateTable(String table) {
-        String str = "CREATE TABLE IF NOT EXISTS " + quoteIdentifier(table) + " (";
-        Enum<?>[] columns = getColumns(type);
-        for (Enum<?> c : columns) {
-            String _name = getColumnName(type, c);
-            String _type = getColumnType(type, c);
-            str = str.concat(quoteIdentifier(_name) + " " + _type);
-            if (c.equals(columns[columns.length - 1]))
-                str = str.concat(")");
-            else
-                str = str.concat(", ");
+    private String getCreateTable(String logical) {
+        StringBuilder sql = new StringBuilder("CREATE TABLE IF NOT EXISTS ").append(table(logical)).append(" (");
+        if (isRemote() && type == DATABASE_TYPE.COOLDOWN) {
+            return sql.append(identifier("world")).append(" VARCHAR(255) NOT NULL, ")
+                    .append(identifier("uuid")).append(" VARCHAR(36) NOT NULL, ")
+                    .append(identifier("date")).append(" BIGINT, PRIMARY KEY (")
+                    .append(identifier("world")).append(", ").append(identifier("uuid")).append("), INDEX (")
+                    .append(identifier("uuid")).append("))")
+                    .append(storage().dialect.tableSuffix()).toString();
         }
-        //System.out.println("MySQL column string: `" + str + "`");
-        return str;
+        Enum<?>[] columns = getColumns(type);
+        for (Enum<?> column : columns) {
+            sql.append(identifier(getColumnName(type, column))).append(" ").append(getColumnType(type, column));
+            if (column != columns[columns.length - 1]) sql.append(", ");
+        }
+        if (isShared() && type == DATABASE_TYPE.PLAYERS)
+            sql.append(", ").append(identifier("claim_token")).append(" VARCHAR(36), ")
+                    .append(identifier("claim_until")).append(" BIGINT NOT NULL DEFAULT 0");
+        return sql.append(")").append(storage().dialect.tableSuffix()).toString();
     }
 
     private Enum<?>[] getColumns(DATABASE_TYPE type) {
@@ -143,98 +150,82 @@ public abstract class SQLite {
     }
 
     private String getColumnType(DATABASE_TYPE type, Enum<?> column) {
+        String sqliteType;
         switch (type) {
-            case CHUNK_DATA: return ((DatabaseChunkData.COLUMNS) column).type;
-            case PLAYERS: return ((DatabasePlayers.COLUMNS) column).type;
-            case QUEUE: return ((DatabaseQueue.COLUMNS) column).type;
+            case CHUNK_DATA: sqliteType = ((DatabaseChunkData.COLUMNS) column).type; break;
+            case PLAYERS: sqliteType = ((DatabasePlayers.COLUMNS) column).type; break;
+            case QUEUE: sqliteType = ((DatabaseQueue.COLUMNS) column).type; break;
             case COOLDOWN:
-            default: return ((DatabaseCooldowns.COLUMNS) column).type;
+            default: sqliteType = ((DatabaseCooldowns.COLUMNS) column).type;
+        }
+        return storage().dialect.columnType(sqliteType);
+    }
+
+    protected <T> T await(java.util.concurrent.Callable<T> task) throws SQLException {
+        try {
+            return SQLiteExecutor.EXECUTOR.submit(task).get();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new SQLException("Interrupted while waiting for database work.", e);
+        } catch (java.util.concurrent.ExecutionException e) {
+            if (e.getCause() instanceof SQLException) throw (SQLException) e.getCause();
+            throw new SQLException("Database operation failed.", e.getCause());
         }
     }
 
-    //Processing
     protected boolean sqlUpdate(String statement, @NonNull List<Object> params) {
-        Connection conn = null;
-        PreparedStatement ps = null;
-        boolean success = true;
-        try {
-            conn = getSQLConnection();
-            ps = conn.prepareStatement(statement);
-            Iterator<Object> it = params.iterator();
-            int paramIndex = 1;
-            while (it.hasNext()) {
-                ps.setObject(paramIndex, it.next());
-                paramIndex++;
-            }
+        try (Connection conn = getSQLConnection(); PreparedStatement ps = conn.prepareStatement(statement)) {
+            for (int i = 0; i < params.size(); i++) ps.setObject(i + 1, params.get(i));
             ps.executeUpdate();
+            return true;
         } catch (SQLException ex) {
-            BetterRTP.getInstance().getLogger().log(Level.SEVERE, Errors.sqlConnectionExecute(), ex);
-            success = false;
-        } finally {
-            close(ps, null, conn);
+            logFailure(Errors.sqlConnectionExecute(), ex);
+            return false;
         }
-        return success;
     }
 
-    boolean sqlUpdate(List<String> statement1, List<List<Object>> params1) {
-        Connection conn = null;
-        PreparedStatement ps = null;
-        boolean success = true;
-        try {
-            conn = getSQLConnection();
-            for (int i = 0; i < statement1.size(); i++) {
-                String statement = statement1.get(i);
-                List<Object> params = params1.get(i);
-                if (ps == null)
-                    ps = conn.prepareStatement(statement);
-                else
-                    ps.addBatch(statement);
-                if (params != null) {
-                    Iterator<Object> it = params.iterator();
-                    int paramIndex = 1;
-                    while (it.hasNext()) {
-                        ps.setObject(paramIndex, it.next());
-                        paramIndex++;
-                    }
+    boolean sqlUpdate(List<String> statements, List<List<Object>> parameters) {
+        try (Connection conn = getSQLConnection()) {
+            for (int i = 0; i < statements.size(); i++) {
+                try (PreparedStatement ps = conn.prepareStatement(statements.get(i))) {
+                    List<Object> params = parameters.get(i);
+                    if (params != null)
+                        for (int j = 0; j < params.size(); j++) ps.setObject(j + 1, params.get(j));
+                    ps.executeUpdate();
                 }
             }
-            assert ps != null;
-            ps.executeUpdate();
-            ps.close();
+            return true;
         } catch (SQLException ex) {
-            BetterRTP.getInstance().getLogger().log(Level.SEVERE, Errors.sqlConnectionExecute(), ex);
-            success = false;
-            ex.printStackTrace();
-        } finally {
-            close(ps, null, conn);
+            logFailure(Errors.sqlConnectionExecute(), ex);
+            return false;
         }
-        return success;
     }
 
-    public void initialize() { //Let in console know if its all setup or not
-        Connection conn = null;
-        PreparedStatement ps = null;
-        ResultSet rs = null;
-        try {
-            conn = getSQLConnection();
-            ps = conn.prepareStatement("SELECT * FROM " + quoteIdentifier(tables.get(0)) + " WHERE " + quoteIdentifier(getColumnName(type, getColumns(type)[0])) + " = 0");
-
-            rs = ps.executeQuery();
-        } catch (SQLException ex) {
-            BetterRTP.getInstance().getLogger().log(Level.SEVERE, "Unable to retrieve connection", ex);
-        } finally {
-            close(ps, rs, conn);
-        }
+    public void initialize() {
+        // Schema initialization is now verified in load().
     }
 
     protected void close(PreparedStatement ps, ResultSet rs, Connection conn) {
         try {
-            if (ps != null) ps.close();
-            if (conn != null) conn.close();
             if (rs != null) rs.close();
-        } catch (SQLException ex) {
-            Error.close(BetterRTP.getInstance(), ex);
+        } catch (SQLException ex) { logFailure(Errors.sqlConnectionClose(), ex); }
+        try {
+            if (ps != null) ps.close();
+        } catch (SQLException ex) { logFailure(Errors.sqlConnectionClose(), ex); }
+        try {
+            if (conn != null) conn.close();
+        } catch (SQLException ex) { logFailure(Errors.sqlConnectionClose(), ex); }
+    }
+
+    /** Database driver exceptions can embed the username or connection URL.
+     * Log only the error category/state/code, not credentials or the raw exception. */
+    public static void logFailure(String message, Throwable error) {
+        String detail = error.getClass().getSimpleName();
+        if (error instanceof SQLException) {
+            SQLException sql = (SQLException) error;
+            detail += " (SQLState=" + sql.getSQLState() + ", code=" + sql.getErrorCode() + ")";
         }
+        BetterRTP.getInstance().getLogger().log(Level.SEVERE, message + " [" + detail + "]");
     }
 
     public boolean isLoaded() {
@@ -242,9 +233,6 @@ public abstract class SQLite {
     }
 
     public enum DATABASE_TYPE {
-        PLAYERS,
-        COOLDOWN,
-        QUEUE,
-        CHUNK_DATA,
+        PLAYERS, COOLDOWN, QUEUE, CHUNK_DATA
     }
 }

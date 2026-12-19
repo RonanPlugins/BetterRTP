@@ -88,14 +88,14 @@ public class RTP {
         if (operation == null) return;
         //Setup player rtp methods
         RTPPlayer rtpPlayer = new RTPPlayer(p, this, pWorld, type, operation);
-        rtpPlayer.runSafely(() -> {
+        rtpPlayer.runSafely(() -> rtpPlayer.checkSharedCooldown(sendi, () -> {
             if (pWorld.getPlayerInfo().applyDelay && HelperRTP_Check.applyDelay(p)) {
                 new RTPDelay(sendi, rtpPlayer, delayTime, cancelOnMove, cancelOnDamage);
             } else {
                 rtpPlayer.afterPreEvent(teleport.beforeTeleportInstant(sendi, p),
                         () -> rtpPlayer.randomlyTeleport(sendi));
             }
-        });
+        }));
     }
 
     private BetterRTP getPl() {

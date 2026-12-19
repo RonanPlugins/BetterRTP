@@ -1,0 +1,23 @@
+# BetterRTP storage settings. Restart the server after changing this file.
+# This file is intentionally separate from config.yml and the online editor.
+# SQLite keeps the existing plugins/BetterRTP/data/database.db file.
+# Supported types: SQLite, MySQL, MariaDB.
+Type: SQLite
+
+MySQL:
+  Host: localhost
+  Port: 3306
+  Database: betterrtp
+  Username: betterrtp
+  Password: ''
+  # Use a distinct prefix per server; 1-48 lowercase letters, numbers or underscores.
+  TablePrefix: betterrtp_
+  # verify-full validates the TLS certificate and hostname. Set disable only
+  # for a trusted local/private connection with no TLS.
+  SSLMode: verify-full
+
+  # Optional network-wide cooldowns; servers in the same group share cooldowns and RTP counts.
+  # Every server must have a distinct TablePrefix above (e.g. survival_, skyblock_).
+  SharedCooldowns:
+    Enabled: false
+    Group: global

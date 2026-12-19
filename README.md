@@ -2,6 +2,10 @@
   <b><a>Welcome to BetterRTP's repository!</a></b>
 </p>
 
+## Database storage
+
+SQLite is the default. For optional MySQL or MariaDB storage, see the [database configuration guide](docs/database-storage.md).
+
 ## Web configuration editor
 
 [Open the BetterRTP editor](https://www.minecentral.net/plugins/betterrtp/editor) to start with defaults or upload config.yml. Edit world settings, teleport ranges, cooldowns, and supported lists.

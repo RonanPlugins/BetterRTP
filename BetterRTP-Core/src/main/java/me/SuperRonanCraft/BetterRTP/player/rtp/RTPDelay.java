@@ -75,7 +75,8 @@ class RTPDelay implements Listener {
         rtp.runSafely(() -> {
             try {
                 getPl().getRTP().getTeleport().cancelledTeleport(rtp.getPlayer());
-                getPl().getCooldowns().removeCooldown(rtp.getPlayer(), rtp.worldPlayer.getWorld());
+                if (!getPl().getCooldowns().isShared())
+                    getPl().getCooldowns().removeCooldown(rtp.getPlayer(), rtp.worldPlayer.getWorld());
             } finally {
                 rtp.getOperation().finish();
             }
