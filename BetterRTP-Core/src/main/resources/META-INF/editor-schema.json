@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.ronanplugins.com/betterrtp/6",
+  "$id": "https://schemas.ronanplugins.com/betterrtp/7",
   "title": "BetterRTP editor configuration",
   "type": "object",
   "properties": {
