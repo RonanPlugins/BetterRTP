@@ -15,7 +15,7 @@ on:
   # Default-branch caches can be restored by future PRs. Only warm when inputs to
   # provisioning change, not on every BetterRTP source change or release.
   push:
-    branches: [master]
+    branches: [ci/286-warm-cache-benchmark]
     paths:
       - '.github/workflows/compatibility.yml'
       - 'tests/compatibility/build.gradle.kts'
@@ -218,7 +218,8 @@ jobs:
           key: ${{ steps.keys.outputs.proxy_key }}
       - id: targets
         env:
-          LIVE_TESTS: ${{ github.event_name == 'workflow_dispatch' && inputs.accept_eula && !inputs.warm_cache_only }}
+          # One-off live benchmark authorized by the repository owner; never merge this test branch.
+          LIVE_TESTS: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/ci/286-warm-cache-benchmark') || (github.event_name == 'workflow_dispatch' && inputs.accept_eula && !inputs.warm_cache_only) }}
         run: |
           python3 - <<'PY'
           import json, os
