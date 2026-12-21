@@ -19,6 +19,28 @@ Sync validates config.yml, saves a backup in `editor-backups`, then replaces the
 
 Shared behavior, deployment, and verification are documented in the [webapp repository](https://github.com/RonanPlugins/BetterRTP-Webapp/blob/main/docs/web-editor.md#addons-deployment).
 
+## Teleport countdown and action bars
+
+Both features are disabled by default. In Addons' `config.yml`:
+
+```yaml
+Countdown:
+  Enabled: true
+  Title: '&6Teleporting...'
+  Subtitle: '&f%time% seconds remaining'
+  ActionBar: '&eTeleporting in %time%s'
+  Chat: ''
+ActionBar:
+  Enabled: true
+  Teleport: '&aTeleported! &7X: %x% Y: %y% Z: %z%'
+```
+
+- Countdown follows Core's `Settings.Delay` in Minecraft ticks (20 ticks per second), not a separate delay. It displays each remaining second from the accepted delay until one, and stops before the location search begins. Instant teleports, disabled delays, delay bypasses and `NODELAY` do not start a countdown. Movement/damage cancellation, disconnects, failures and Core reloads stop it with the underlying request.
+- Leave any channel's message empty to disable it. Chat is off by default to avoid spam. The existing Core delay message is still independent; with Core titles enabled, turn off `Titles.Delay.SendMessage` in Core's `effects.yml` if enabling countdown chat and you do not want a duplicate initial message. Blank Core's initial delay title/subtitle if you prefer only the Addons countdown.
+- `%time%` is remaining delay seconds, `%player%` is the player, and `%x% / %y% / %z% / %world%` are the player's location during the countdown and the actual destination on success. Normal colors and supported PlaceholderAPI placeholders are accepted.
+- `ActionBar.Teleport` runs for successful teleports even when the countdown is disabled or skipped. Action bars use the available Paper or Spigot API at runtime. On legacy or incompatible server APIs they are silently skipped (with an informational startup log); titles and explicitly enabled chat still work. ProtocolLib is not required. Timed titles fall back to the legacy title overload if necessary.
+- Requires a matching updated BetterRTP Core for the countdown event. The existing server compatibility range is unchanged. The Addons editor schema is version 4; the website must support it before using editor sync.
+
 ## Where's the Lang files?/Want to Contribute translating?  
 All language files are located [here](src/main/resources/lang)
 feel free to fork one of the language files and help translate!

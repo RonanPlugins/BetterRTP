@@ -71,7 +71,17 @@ public class RTPPlayer {
     }
 
     void randomlyTeleport(CommandSender sendi) {
-        onPlayer(() -> search(sendi));
+        randomlyTeleport(sendi, null);
+    }
+
+    void randomlyTeleport(CommandSender sendi, Runnable beforeSearch) {
+        onPlayer(() -> {
+            if (beforeSearch != null) {
+                beforeSearch.run();
+                if (!isActive()) return;
+            }
+            search(sendi);
+        });
     }
 
     private void search(CommandSender sendi) {

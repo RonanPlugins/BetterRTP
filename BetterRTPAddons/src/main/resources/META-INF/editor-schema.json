@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.ronanplugins.com/betterrtp-addons/3",
+  "$id": "https://schemas.ronanplugins.com/betterrtp-addons/4",
   "title": "BetterRTP Addons editor configuration",
   "type": "object",
   "properties": {
@@ -130,6 +130,40 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 128
+        }
+      }
+    },
+    "Countdown": {
+      "type": "object",
+      "description": "Optional messages every second during a real teleport delay. Leave any channel blank to disable it.",
+      "properties": {
+        "Enabled": {
+          "type": "boolean"
+        },
+        "Title": {
+          "type": "string"
+        },
+        "Subtitle": {
+          "type": "string"
+        },
+        "ActionBar": {
+          "type": "string",
+          "description": "Skipped where the server API does not support action bars."
+        },
+        "Chat": {
+          "type": "string"
+        }
+      }
+    },
+    "ActionBar": {
+      "type": "object",
+      "description": "Optional message after a successful RTP, independent of the countdown.",
+      "properties": {
+        "Enabled": {
+          "type": "boolean"
+        },
+        "Teleport": {
+          "type": "string"
         }
       }
     },
@@ -283,7 +317,7 @@
   "x-bettersync": {
     "format": 1,
     "plugin": "betterrtp-addons",
-    "schemaVersion": "3",
+    "schemaVersion": "4",
     "displayName": "BetterRTP Addons"
   },
   "required": [

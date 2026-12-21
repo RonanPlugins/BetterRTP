@@ -4,6 +4,7 @@ import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.player.commands.RTPCommand;
 import me.SuperRonanCraft.BetterRTP.references.helpers.HelperRTP_Command;
 import me.SuperRonanCraft.BetterRTPAddons.addons.commands.AddonCommands;
+import me.SuperRonanCraft.BetterRTPAddons.addons.countdown.AddonCountdown;
 import me.SuperRonanCraft.BetterRTPAddons.addons.extraEffects.AddonExtraEffects;
 import me.SuperRonanCraft.BetterRTPAddons.addons.flashback.AddonFlashback;
 import me.SuperRonanCraft.BetterRTPAddons.addons.floorRipple.AddonFloorRipple;
@@ -57,6 +58,7 @@ public class AddonsHandler {
         MAGICSTICK(new AddonMagicStick()),      //Handy teleport want
         EXTRAEFFECTS(new AddonExtraEffects()),  //New cosmetica!
         FLOOR_RIPPLE(new AddonFloorRipple()),  //Client-side floor animation
+        COUNTDOWN(new AddonCountdown()),       //Optional warmup and success effects
         COMMANDS(new AddonCommands()),          //Commands on rtp events
         PARTY_RTP(new AddonParty()),            //Adds parties!
         RTP_MENU(new AddonRTPMenu()),           //Adds /rtp menu
