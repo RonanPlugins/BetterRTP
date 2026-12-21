@@ -8,6 +8,13 @@ import org.bukkit.command.CommandSender;
 
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.player.commands.types.CmdTeleport;
+import me.SuperRonanCraft.BetterRTP.player.commands.types.CmdBiome;
+import me.SuperRonanCraft.BetterRTP.player.commands.types.CmdLocation;
+import me.SuperRonanCraft.BetterRTP.player.commands.types.CmdWorld;
+import me.SuperRonanCraft.BetterRTP.player.commands.types.CmdPlayer;
+import me.SuperRonanCraft.BetterRTP.player.commands.types.CmdPlayerSudo;
+import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_ERROR_REQUEST_REASON;
+import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_RejectedEvent;
 import me.SuperRonanCraft.BetterRTP.references.PermissionNode;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_CommandEvent;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_CommandEvent_After;
@@ -49,9 +56,13 @@ public class Commands {
                                         (editorSync ? (args[0].equalsIgnoreCase("addons") ? "addons editorsync [redacted]" : "editorsync [redacted]") : String.join(" ", args)));
                                 cmd.execute(sendi, label, args);
                                 Bukkit.getServer().getPluginManager().callEvent(new RTP_CommandEvent_After(sendi, cmd));
-                            }
-                        } else
+                            } else if (isTeleportCommand(cmd))
+                                RTP_RejectedEvent.command(sendi, RTP_ERROR_REQUEST_REASON.COMMAND_CANCELLED, event.getCancellationReason());
+                        } else {
                             MessagesCore.NOPERMISSION.send(sendi, cmd);
+                            if (isTeleportCommand(cmd))
+                                RTP_RejectedEvent.command(sendi, RTP_ERROR_REQUEST_REASON.COMMAND_PERMISSION, null);
+                        }
                         return;
                     }
                 }
@@ -61,9 +72,20 @@ public class Commands {
                 Bukkit.getServer().getPluginManager().callEvent(event);
                 if (!event.isCancelled())
                     event.getCmd().execute(sendi, label, args);
+                else
+                    RTP_RejectedEvent.command(sendi, RTP_ERROR_REQUEST_REASON.COMMAND_CANCELLED, event.getCancellationReason());
             }
-        } else
+        } else {
             MessagesCore.NOPERMISSION.send(sendi, PermissionNode.USE);
+            if (args == null || args.length == 0 || commands.stream().anyMatch(cmd ->
+                    isTeleportCommand(cmd) && args[0].equalsIgnoreCase(cmd.getName())))
+                RTP_RejectedEvent.command(sendi, RTP_ERROR_REQUEST_REASON.COMMAND_PERMISSION, null);
+        }
+    }
+
+    private static boolean isTeleportCommand(RTPCommand cmd) {
+        return cmd instanceof CmdTeleport || cmd instanceof CmdWorld || cmd instanceof CmdBiome
+                || cmd instanceof CmdLocation || cmd instanceof CmdPlayer || cmd instanceof CmdPlayerSudo;
     }
 
     public List<String> onTabComplete(CommandSender sendi, String[] args) {
@@ -87,3 +109,4 @@ public class Commands {
         return list;
     }
 }
+

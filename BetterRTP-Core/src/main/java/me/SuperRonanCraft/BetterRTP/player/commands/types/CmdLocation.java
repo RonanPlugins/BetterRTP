@@ -2,6 +2,8 @@ package me.SuperRonanCraft.BetterRTP.player.commands.types;
 
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.player.commands.RTPCommand;
+import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_ERROR_REQUEST_REASON;
+import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_RejectedEvent;
 import me.SuperRonanCraft.BetterRTP.player.commands.RTPCommandHelpable;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_TYPE;
 import me.SuperRonanCraft.BetterRTP.references.PermissionCheck;
@@ -41,8 +43,11 @@ public class CmdLocation implements RTPCommand, RTPCommandHelpable {
                         return;
                     }
                 usage(sendi, label);
-            } else
+                RTP_RejectedEvent.command(sendi, RTP_ERROR_REQUEST_REASON.INVALID_LOCATION, args[1]);
+            } else {
                 sendi.sendMessage("Console is not able to execute this command! Try '/rtp help'");
+                RTP_RejectedEvent.command(sendi, RTP_ERROR_REQUEST_REASON.INVALID_PLAYER, null);
+            }
         } else if (args.length == 3 && PermissionNode.RTP_OTHER.check(sendi)) {
             Player p = Bukkit.getPlayer(args[2]);
             if (p != null && p.isOnline()) {
@@ -53,12 +58,19 @@ public class CmdLocation implements RTPCommand, RTPCommandHelpable {
                     }
                 }
                 usage(sendi, label);
-            } else if (p != null)
+                RTP_RejectedEvent.command(sendi, RTP_ERROR_REQUEST_REASON.INVALID_LOCATION, args[1]);
+            } else if (p != null) {
                 MessagesCore.NOTONLINE.send(sendi, args[1]);
-            else
+                RTP_RejectedEvent.command(sendi, RTP_ERROR_REQUEST_REASON.PLAYER_OFFLINE, args[2]);
+            } else {
                 usage(sendi, label);
-        } else
+                RTP_RejectedEvent.command(sendi, RTP_ERROR_REQUEST_REASON.INVALID_PLAYER, args[2]);
+            }
+        } else {
             usage(sendi, label);
+            RTP_RejectedEvent.command(sendi, args.length == 3
+                    ? RTP_ERROR_REQUEST_REASON.COMMAND_PERMISSION : RTP_ERROR_REQUEST_REASON.INVALID_ARGUMENTS, null);
+        }
     }
 
     public List<String> tabComplete(CommandSender sendi, String[] args) {
@@ -112,3 +124,4 @@ public class CmdLocation implements RTPCommand, RTPCommandHelpable {
         return BetterRTP.getInstance().getSettings().isLocationEnabled();
     }
 }
+

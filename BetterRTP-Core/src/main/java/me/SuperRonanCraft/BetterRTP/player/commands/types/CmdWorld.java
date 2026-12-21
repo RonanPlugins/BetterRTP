@@ -10,6 +10,8 @@ import org.jetbrains.annotations.NotNull;
 
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.player.commands.RTPCommand;
+import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_ERROR_REQUEST_REASON;
+import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_RejectedEvent;
 import me.SuperRonanCraft.BetterRTP.player.commands.RTPCommandHelpable;
 import me.SuperRonanCraft.BetterRTP.references.PermissionCheck;
 import me.SuperRonanCraft.BetterRTP.references.PermissionNode;
@@ -32,10 +34,14 @@ public class CmdWorld implements RTPCommand, RTPCommandHelpable {
                 world = Bukkit.getWorld(args[1].replace("_", " "));
             if (world != null)
                 CmdTeleport.teleport(sendi, label, world, HelperRTP_Info.getBiomes(args, 2, sendi));
-            else
+            else {
                 MessagesCore.NOTEXIST.send(sendi, args[1]);
-        } else
+                RTP_RejectedEvent.command(sendi, RTP_ERROR_REQUEST_REASON.INVALID_WORLD, args[1]);
+            }
+        } else {
             usage(sendi, label);
+            RTP_RejectedEvent.command(sendi, RTP_ERROR_REQUEST_REASON.INVALID_ARGUMENTS, null);
+        }
     }
 
     public List<String> tabComplete(CommandSender sendi, String[] args) {
@@ -67,3 +73,4 @@ public class CmdWorld implements RTPCommand, RTPCommandHelpable {
         return MessagesHelp.WORLD.get();
     }
 }
+

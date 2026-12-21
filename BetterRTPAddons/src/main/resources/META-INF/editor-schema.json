@@ -153,7 +153,7 @@
     },
     "ActionBar": {
       "type": "object",
-      "description": "Optional action-bar messages from existing RTP lifecycle events; independent of the countdown. Empty messages are disabled. Unsupported server APIs skip action bars.",
+      "description": "Optional action-bar messages from Core RTP lifecycle and result events; independent of the countdown. Empty messages are disabled. Unsupported server APIs skip action bars.",
       "properties": {
         "Enabled": {
           "type": "boolean"
@@ -184,11 +184,111 @@
         },
         "Cancelled": {
           "type": "string",
-          "description": "Delay cancelled by movement/damage or an existing setup/pre-teleport event veto."
+          "description": "Core cancellation (movement, damage, or setup/pre-teleport veto); reason-specific messages can override it."
         },
         "Failed": {
           "type": "string",
-          "description": "The search exhausted its attempts or has invalid bounds; %attempts% is the attempt count."
+          "description": "Terminal RTP failure, including search, charge, chunk and teleport errors; %attempts% is the search attempt count."
+        },
+        "Rejected": {
+          "type": "string",
+          "description": "Request refused before teleportation starts; reason-specific messages can override it."
+        },
+        "Reasons": {
+          "type": "object",
+          "description": "Optional Core reason-specific messages. Missing keys use generic messages; empty strings suppress the specific reason. %reason%, %detail% and rejection %time% are available.",
+          "properties": {
+            "IS_RTPING": {
+              "type": "string"
+            },
+            "NO_PERMISSION": {
+              "type": "string"
+            },
+            "WORLD_DISABLED": {
+              "type": "string"
+            },
+            "COOLDOWN": {
+              "type": "string"
+            },
+            "LIMIT": {
+              "type": "string"
+            },
+            "LIMIT_LOCKED": {
+              "type": "string"
+            },
+            "COOLDOWN_DATA_NOT_READY": {
+              "type": "string"
+            },
+            "LIMIT_DATA_NOT_READY": {
+              "type": "string"
+            },
+            "PRICE_ECONOMY": {
+              "type": "string"
+            },
+            "PRICE_HUNGER": {
+              "type": "string"
+            },
+            "ECONOMY_UNAVAILABLE": {
+              "type": "string"
+            },
+            "COMMAND_PERMISSION": {
+              "type": "string"
+            },
+            "INVALID_ARGUMENTS": {
+              "type": "string"
+            },
+            "INVALID_OPTIONS": {
+              "type": "string"
+            },
+            "INVALID_WORLD": {
+              "type": "string"
+            },
+            "INVALID_PLAYER": {
+              "type": "string"
+            },
+            "PLAYER_OFFLINE": {
+              "type": "string"
+            },
+            "INVALID_LOCATION": {
+              "type": "string"
+            },
+            "COMMAND_CANCELLED": {
+              "type": "string"
+            },
+            "MOVED": {
+              "type": "string"
+            },
+            "DAMAGED": {
+              "type": "string"
+            },
+            "SETUP_VETO": {
+              "type": "string"
+            },
+            "PRE_TELEPORT_VETO": {
+              "type": "string"
+            },
+            "NO_SAFE_LOCATION": {
+              "type": "string"
+            },
+            "INVALID_BOUNDS": {
+              "type": "string"
+            },
+            "PAYMENT_FAILED": {
+              "type": "string"
+            },
+            "CHUNK_LOAD_FAILED": {
+              "type": "string"
+            },
+            "TELEPORT_REJECTED": {
+              "type": "string"
+            },
+            "TELEPORT_ERROR": {
+              "type": "string"
+            },
+            "INTERNAL_ERROR": {
+              "type": "string"
+            }
+          }
         }
       }
     },
@@ -357,3 +457,4 @@
     "RTPMenu"
   ]
 }
+

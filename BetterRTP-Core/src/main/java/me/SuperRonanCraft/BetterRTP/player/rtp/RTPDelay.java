@@ -30,7 +30,7 @@ class RTPDelay implements Listener {
     }
 
     private void delay(CommandSender sendi, int delay) {
-        rtp.afterPreEvent(getPl().getRTP().getTeleport().beforeTeleportDelay(rtp.getPlayer(), delay), () -> {
+        rtp.afterPreEvent(getPl().getRTP().getTeleport().prepareTeleportDelay(rtp.getPlayer(), delay), () -> {
             task = AsyncHandler.syncLater(run(sendi, this), delay * 20L);
             if (cancelOnMove || cancelOnDamage)
                 Bukkit.getPluginManager().registerEvents(this, BetterRTP.getInstance());
@@ -99,7 +99,7 @@ class RTPDelay implements Listener {
                         e.getTo().getBlockY() != e.getFrom().getBlockY() ||
                         e.getTo().getBlockZ() != e.getFrom().getBlockZ()))
             ) {
-                cancel();
+                cancel(RTP_CancelledEvent.Reason.MOVED);
             }
     }
 
@@ -109,7 +109,7 @@ class RTPDelay implements Listener {
         if (cancelOnDamage)
             if (e.getEntity() instanceof Player){
                 if (e.getEntity().equals(rtp.getPlayer()))
-                    cancel();
+                    cancel(RTP_CancelledEvent.Reason.DAMAGED);
             }
     }
 
@@ -126,16 +126,15 @@ class RTPDelay implements Listener {
         }
     }
 
-    private void cancel() {
+    private void cancel(RTP_CancelledEvent.Reason reason) {
         if (!waiting) return;
         stopCountdown();
         rtp.runSafely(() -> {
             try {
                 getPl().getRTP().getTeleport().cancelledTeleport(rtp.getPlayer());
             } finally {
-                rtp.getOperation().finish();
+                rtp.cancel(reason, null);
             }
-            Bukkit.getServer().getPluginManager().callEvent(new RTP_CancelledEvent(rtp.getPlayer()));
         });
     }
 
@@ -158,3 +157,4 @@ class RTPDelay implements Listener {
         return BetterRTP.getInstance();
     }
 }
+

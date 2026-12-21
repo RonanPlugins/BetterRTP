@@ -1,45 +1,110 @@
 # BetterRTP teleport events and Addons action bars
 
-This guide describes the current Core API, including the delay tick event used by the optional Addons countdown. All event classes live in `me.SuperRonanCraft.BetterRTP.references.customEvents`. The Addons action-bar observer does not cancel events, change teleport rules, perform its own availability checks, or invent new events.
+All events live in `me.SuperRonanCraft.BetterRTP.references.customEvents`. Result events are observational: changing the outcome is only possible on the existing cancellable pre-events. Core still enforces the same RTP eligibility, bypasses, costs, safety and cooldown/limit recording rules. No party-specific events were added.
 
-Enable `ActionBar.Enabled` in Addons' `config.yml` and configure any of the following messages. An empty string skips that message. For titles/chat while waiting, separately enable `Countdown.Enabled`. See [Addons setup](../BetterRTPAddons/README.md#teleport-countdown-and-action-bars).
+Enable `ActionBar.Enabled` in Addons' `config.yml`. Titles/chat during delay are separately controlled by `Countdown.Enabled`. See [Addons setup](../BetterRTPAddons/README.md#teleport-countdown-and-action-bars).
 
-## Available teleport events
+## Lifecycle and result events
 
-| Event | ActionBar key | When it fires | Details |
-| --- | --- | --- | --- |
-| `RTP_SettingUpEvent` | `SettingUp` | Core begins setting up a request after normal availability checks. | Cancellable. A veto uses `Cancelled` instead; not a promise of successful teleportation. |
-| `RTP_TeleportPreEvent` | `PreTeleport` | Immediately before either an instant RTP or an accepted warmup. | Cancellable. A veto uses `Cancelled` instead. Does not distinguish instant from delayed requests. |
-| `RTP_DelayTickEvent` | `Delay` | Accepted warmup, every 20 ticks from configured seconds to one. | `%time%` is remaining seconds. Terminal zero clears the delay frame; it is not a success event. Bypassing or disabling delay skips these events. |
-| `RTP_FindLocationEvent` | `Searching` | Before each random location search attempt. | Cancellable, but vetoing a candidate retries the search rather than cancelling the entire RTP. `%world%` is the requested destination. No public attempt-count getter or guaranteed coordinates at this stage. |
-| `RTP_TeleportEvent` | `Loading` | A safe candidate has been selected, before asynchronous teleportation. | The event exposes a mutable candidate location; it is not confirmed success. |
-| `RTP_TeleportPostEvent` | `Teleport` | Successful teleport effects and post-teleport event. | Actual destination, including successful party followers, and explicitly simulated effects via `/rtp test`. |
-| `RTP_CancelledEvent` | `Cancelled` | Active delay is cancelled by movement or damage according to Core settings. | The event exposes the player but not a separate cancellation reason. Setup/pre-event vetoes also use the generic cancelled message. |
-| `RTP_FailedEvent` | `Failed` | Search exhausted the configured attempts, or bounds are invalid. | `%attempts%` and destination `%world%` available. This is not a general request-failure event. |
+| Event | ActionBar key | When it fires |
+| --- | --- | --- |
+| `RTP_RejectedEvent` (new) | `Rejected` / Reasons override | A Core request is refused before an operation starts, including actual teleport command validation errors. |
+| `RTP_SettingUpEvent` | `SettingUp` | After eligibility checks; cancellable. A veto emits `RTP_CancelledEvent` with `SETUP_VETO`. |
+| `RTP_TeleportPreEvent` | `PreTeleport` | Before an instant or delayed RTP; cancellable. A veto emits `RTP_CancelledEvent` with `PRE_TELEPORT_VETO`. |
+| `RTP_DelayTickEvent` | `Delay` | Accepted warmup, every 20 ticks, configured seconds through one; zero ends the warmup, not a success. |
+| `RTP_FindLocationEvent` | `Searching` | Before each search attempt. `getAttempts()` is the number of previous attempts. Cancelling rejects only that candidate. |
+| `RTP_TeleportEvent` | `Loading` | Safe candidate selected; mutable location, not confirmed success. |
+| `RTP_TeleportPostEvent` | `Teleport` | Successful teleport effects (also explicitly simulated by `/rtp test`). |
+| `RTP_CancelledEvent` | `Cancelled` / Reasons override | Delay movement/damage, setup/pre veto, or a quitting player whose active operation is cancelled. |
+| `RTP_FailedEvent` | `Failed` / Reasons override | Terminal failure of a started operation: bounds/search, costs, chunks, teleport, unexpected errors. |
 
-Messages replace the Minecraft action bar rather than queueing in chat. Setup/pre/search can occur within the same tick and only the latest frame may be visible. Searching refreshes on each actual search attempt, not on a new timer. Blank messages skip that stage; a previously displayed action bar may expire naturally. The last delay frame is cleared when the warmup ends or when movement/damage cancels it with no configured cancellation message.
+Setup/pre/candidate/command vetoes support `getCancellationReason()`, `setCancellationReason(String)`, and `setCancelled(boolean, String)`. A reason alone is informational, not a veto. Uncancelling clears it. Setup/pre veto detail is forwarded to the terminal cancellation event; teleport-command veto detail to the rejection event. A candidate veto's detail belongs to that attempt only.
 
-Addons observes cancellable events at MONITOR priority. Player effects are sent on the player's owning thread using Core scheduling, including requests targeting another player on Folia. The action-bar API is selected by runtime capability and unsupported APIs are skipped.
+Existing constructors and getters remain available. Existing manually constructed cancellation/failure events use `UNKNOWN` unless a typed reason is supplied. Listeners to `RTP_FailedEvent` should now inspect `getReason()` rather than assuming every failure exhausted the search. Core emits at most one terminal cancellation/failure notification for an operation; stale callbacks cannot terminate or report a newer request. Async failures release the operation immediately and notify on the player's owning thread when possible. A retired/offline entity or shutdown can make dispatch unavailable. No extra timers are used.
 
-## Rejections without a corresponding result event
+## Reason codes
 
-The following scenarios **cannot currently be mapped accurately** to an Addons action-bar message using the public BetterRTP events. Core's existing messages and behavior remain unchanged. No settings are exposed for unsupported cases.
+### RTP_RejectedEvent
 
-| Scenario | Why no action bar is mapped |
+`getReason()` returns the existing, extended `RTP_ERROR_REQUEST_REASON` enum. `getSender()` identifies the initiating command sender; `getPlayer()` identifies the player receiving the rejection (null for console-only validation failures), `getWorld()` is the resolved destination when known. `getWaitMillis()` gives the Core wait in milliseconds; `getWaitSeconds()` rounds up positive waits. A lifetime lock is -1 and other non-wait reasons have no useful countdown. `getDetail()` may contain a validation/veto explanation (never a raw stack trace).
+
+| Reason | Scenario |
 | --- | --- |
-| Ordinary cooldown active | Checked in `HelperRTP_Check.canRTP` before `RTP_SettingUpEvent`. |
-| Rolling usage limit reached, lifetime limit locked, or cooldown/quota record not ready | Same early availability check, before setup. No separate limit/cooldown-start, tick, expiry, or reset event. |
-| Player already RTPing | Same early availability check; no rejected-request event. |
-| Destination world disabled or lacking world permission | Same early availability check. Base command permission rejection is even earlier. |
-| Insufficient funds/hunger, unavailable Vault provider, or failed withdrawal/charge | Early economy/hunger checks or later payment before teleport; no failure-result event. |
-| Invalid world/player/location, invalid arguments or options, command permission/usage | Command validation may return before an RTP operation exists. |
-| Unsafe terrain/protected candidate, biome mismatch, chunk retry | Repeated search attempts are observable; individual rejection reasons are not exposed. |
-| Async chunk/teleport exception or teleport returns false | Core cleanup/error handling or failure effects can run without `RTP_FailedEvent`, which currently only reports failed searches. |
-| Player disconnect, plugin disable/reload or other abandoned operation | Operation cleanup stops delay updates; no generic cancellation event or guaranteed online recipient. |
-| Party follower rejected by cooldown/limit | The Addons party admission check reports a reason in chat but does not emit a Core rejection event. |
+| COOLDOWN / LIMIT / LIMIT_LOCKED | Ordinary wait, rolling quota, legacy lifetime lock. |
+| COOLDOWN_DATA_NOT_READY / LIMIT_DATA_NOT_READY | Required player data has not loaded; not a genuine cooldown countdown. |
+| IS_RTPING | Active RTP, including a race to reserve an operation. |
+| NO_PERMISSION / WORLD_DISABLED | Destination permission / disabled world. |
+| PRICE_ECONOMY / PRICE_HUNGER / ECONOMY_UNAVAILABLE | Insufficient balance, hunger, or missing/failing Vault provider. |
+| COMMAND_PERMISSION | Root, teleport subcommand, location-other, or override permission denied. |
+| INVALID_ARGUMENTS / INVALID_OPTIONS | Missing required arguments or invalid one-off options. |
+| INVALID_WORLD / INVALID_PLAYER / PLAYER_OFFLINE / INVALID_LOCATION | Missing world, missing/unavailable player, offline player, or location unavailable to the requester. |
+| COMMAND_CANCELLED | Plugin veto of an actual Core teleport command. |
 
-`RTP_CommandEvent` and `RTP_CommandEvent_After` observe command execution, not the eventual outcome. They also cover settings, help, reload, menus, and administrative commands, and are not emitted for every portal/API/first-join teleport. They therefore aren't used to guess a cooldown, failed RTP, or success. For a persistent cooldown HUD, a separate placeholder-aware UI plugin can use BetterRTP's existing PlaceholderAPI placeholders, such as `%betterrtp_cooldown%` (combined wait) and `%betterrtp_limitwait%` (quota-only wait). That is distinct from an event-based rejection message.
+Command validation errors are delivered to the initiating sender (not the intended target). Generic unknown subcommands, non-teleport commands such as help/reload/editor, and recoverable biome warnings do not represent a failed RTP and are not classified as a rejection. The pure `HelperRTP_Check.canRTP` query remains event-free; the actual Core request path emits the event. Direct low-level API callers that deliberately bypass eligibility checks retain that behavior.
 
-## Placeholders
+### RTP_CancelledEvent
 
-All messages support `%player%`, colors and available PlaceholderAPI placeholders. Delay supports `%time%`. Setup/pre/delay/cancel messages can use the player's current `%x% / %y% / %z% / %world%`; loading uses the candidate and teleport uses the post-event destination. Search and failure do not have destination coordinates; use `%world%` there, and `%attempts%` only for failure.
+`getReason()` returns `RTP_CancelledEvent.Reason`: `MOVED`, `DAMAGED`, `SETUP_VETO`, `PRE_TELEPORT_VETO`, `DISCONNECTED` or legacy `UNKNOWN`. `getDetail()` contains an optional plugin-supplied explanation. Disconnect is observable by API listeners, but no action bar is sent to the departing player. Bulk reload/disable cleanup invalidates and disposes operations without emitting per-player events, since player schedulers may be retired or plugin listeners being unloaded.
+
+### RTP_FailedEvent
+
+`getReason()` returns `RTP_FailedEvent.Reason`. The original `getP()`, `getWorld()`, `getAttempts()` remain; `getPlayer()` is an alias. `getCause()` is the optional underlying exception for developer diagnostics, not user-facing text.
+
+| Reason | Scenario |
+| --- | --- |
+| NO_SAFE_LOCATION | Search reached MaxAttempts (including candidate vetoes, terrain/biome mismatches and protection rejections). |
+| INVALID_BOUNDS | Effective destination bounds invalid. |
+| PRICE_HUNGER | Hunger insufficient at final charge. |
+| PAYMENT_FAILED | Economy withdrawal refused. |
+| ECONOMY_UNAVAILABLE | Vault provider missing or throws during charge. |
+| CHUNK_LOAD_FAILED | Exceptional chunk-loading future. |
+| TELEPORT_REJECTED | Server teleport future completed false. |
+| TELEPORT_ERROR | Teleport invocation or future failed exceptionally. |
+| INTERNAL_ERROR | Other unexpected error in an active RTP. |
+| UNKNOWN | Old constructor or external event without a reason. |
+
+Candidate retries are not terminal failures. The safety search currently returns no safe location for either terrain or biome mismatch, and protection hooks return booleans; a per-block/per-plugin rejection reason would need changes to those APIs and is intentionally not invented here. An exception in effects **after a successful physical teleport** is logged, not reported as a failed teleport.
+
+## Plugin example
+
+```java
+@EventHandler
+public void onPre(RTP_TeleportPreEvent event) {
+    if (shouldPreventTeleport(event.getP())) {
+        event.setCancelled(true, "Teleport blocked by an active match");
+    }
+}
+
+@EventHandler
+public void onReject(RTP_RejectedEvent event) {
+    if (event.getReason() == RTP_ERROR_REQUEST_REASON.COOLDOWN) {
+        long seconds = event.getWaitSeconds();
+        // Use seconds in your own UI; do not rerun RTP eligibility checks.
+    }
+}
+```
+
+## Action-bar reason overrides
+
+```yaml
+ActionBar:
+  Enabled: true
+  Delay: '&eTeleporting in %time%s'
+  Rejected: '&cTeleport request rejected!'
+  Cancelled: '&cTeleport cancelled!'
+  Failed: '&cTeleport failed!'
+  Reasons:
+    COOLDOWN: '&cWait %time%s before teleporting again!'
+    LIMIT: '&cRTP limit reached! Try again in %time%s.'
+    MOVED: '&cTeleport cancelled because you moved!'
+    DAMAGED: '&cTeleport cancelled because you took damage!'
+    PRE_TELEPORT_VETO: '&cTeleport cancelled: %detail%'
+    CHUNK_LOAD_FAILED: '&cCould not load destination!'
+    NO_SAFE_LOCATION: '&cNo safe location found after %attempts% attempts!'
+```
+
+Use the exact enum names under `Reasons`. Missing keys fall back to the generic result message; an explicitly empty string disables that reason's message. Shared reason names (such as `PRICE_HUNGER` or `ECONOMY_UNAVAILABLE`) customize both initial rejection and final charge failure. `%reason%` is the enum code; `%detail%` is optional cancellation/validation detail; `%time%` is remaining whole seconds for cooldown or limit rejection. Data-not-ready and lifetime-locked messages should not use a countdown. `%attempts%` is available on failure.
+
+All messages support colors, `%player%` and available PlaceholderAPI placeholders. Setup/pre/delay/cancel use the player's current coordinates, loading uses the candidate and teleport uses the destination. Search/failure use destination `%world%` without safe coordinates. Rejection uses the destination world if known, otherwise the player's current world. Action bars replace one another, so fast transitions may appear only as the latest frame. A persistent external cooldown HUD can use `%betterrtp_cooldown%` and `%betterrtp_limitwait%` separately from rejection events.
+
+Actions use the player's owning thread, including Folia, and skip unsupported action-bar APIs. The updated Addons observer requires matching Core event APIs; it does not require ProtocolLib.

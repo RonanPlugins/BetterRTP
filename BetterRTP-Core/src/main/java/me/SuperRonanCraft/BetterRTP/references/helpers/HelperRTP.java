@@ -19,6 +19,8 @@ import me.SuperRonanCraft.BetterRTP.player.rtp.RTP;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTPSetupInformation;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTPRequestOptions;
 import me.SuperRonanCraft.BetterRTP.references.messages.MessagesCore;
+import me.SuperRonanCraft.BetterRTP.references.customEvents.RTPEvent;
+import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_RejectedEvent;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_ERROR_REQUEST_REASON;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_PlayerInfo;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_TYPE;
@@ -98,20 +100,30 @@ public class HelperRTP {
     public static void tp(@NotNull Player player,
                           CommandSender sendi,
                           @NotNull RTPSetupInformation setup_info) {
-        //RTP request cancelled reason
+        // API callers may provide an unavailable destination (e.g. an unloaded override).
+        if (setup_info.getWorld() == null) {
+            MessagesCore.NOTEXIST.send(sendi, "unknown");
+            RTPEvent.notifyPlayer(player, new RTP_RejectedEvent(sendi, player, null,
+                    RTP_ERROR_REQUEST_REASON.INVALID_WORLD, 0, null));
+            return;
+        }
         WorldPlayer pWorld;
         try {
             pWorld = getPlayerWorld(setup_info);
         } catch (RTPRequestOptions.InvalidOptionsException invalid) {
             MessagesCore.INVALID_PLAYER_OPTIONS.sendReason(sendi, invalid.getMessage());
+            RTPEvent.notifyPlayer(player, new RTP_RejectedEvent(sendi, player, setup_info.getWorld(),
+                    RTP_ERROR_REQUEST_REASON.INVALID_OPTIONS, 0, invalid.getMessage()));
             return;
         }
         RTP_ERROR_REQUEST_REASON cantReason = HelperRTP_Check.canRTP(player, sendi, pWorld, setup_info.getPlayerInfo());
         if (cantReason != null) {
-            String msg = getFailureMessage(player, pWorld, cantReason);
+            long wait = getRejectionWait(player, pWorld, cantReason);
+            String msg = getFailureMessage(player, pWorld, cantReason, wait);
             Message_RTP.sms(player, msg, pWorld);
             if (sendi != player)
                 Message_RTP.sms(sendi, msg, pWorld);
+            RTPEvent.notifyPlayer(player, new RTP_RejectedEvent(sendi, player, pWorld.getWorld(), cantReason, wait, null));
             return;
         }
 
@@ -121,11 +133,24 @@ public class HelperRTP {
 
     /** Format the existing rejection message for an RTP request, including either remaining wait. */
     public static String getFailureMessage(Player player, WorldPlayer world, RTP_ERROR_REQUEST_REASON reason) {
+        return getFailureMessage(player, world, reason, getRejectionWait(player, world, reason));
+    }
+
+    private static long getRejectionWait(Player player, WorldPlayer world, RTP_ERROR_REQUEST_REASON reason) {
+        switch (reason) {
+            case LIMIT: return HelperRTP_Check.getLimitWait(player, world);
+            case COOLDOWN: return HelperRTP_Check.getOrdinaryCooldown(player, world);
+            case LIMIT_LOCKED: return -1;
+            case COOLDOWN_DATA_NOT_READY:
+            case LIMIT_DATA_NOT_READY: return 1;
+            default: return 0;
+        }
+    }
+
+    private static String getFailureMessage(Player player, WorldPlayer world, RTP_ERROR_REQUEST_REASON reason, long wait) {
         String msg = reason.getMsg().get(player, null);
-        if (reason == RTP_ERROR_REQUEST_REASON.COOLDOWN || reason == RTP_ERROR_REQUEST_REASON.LIMIT) {
-            long wait = reason == RTP_ERROR_REQUEST_REASON.LIMIT
-                    ? HelperRTP_Check.getLimitWait(player, world)
-                    : HelperRTP_Check.getOrdinaryCooldown(player, world);
+        if (reason == RTP_ERROR_REQUEST_REASON.COOLDOWN || reason == RTP_ERROR_REQUEST_REASON.LIMIT
+                || reason == RTP_ERROR_REQUEST_REASON.COOLDOWN_DATA_NOT_READY || reason == RTP_ERROR_REQUEST_REASON.LIMIT_DATA_NOT_READY) {
             String time = HelperDate.total(wait);
             msg = msg.replace(Placeholders.COOLDOWN.name, time).replace(Placeholders.TIME.name, time);
         }
@@ -248,3 +273,4 @@ public class HelperRTP {
         return group;
     }
 }
+

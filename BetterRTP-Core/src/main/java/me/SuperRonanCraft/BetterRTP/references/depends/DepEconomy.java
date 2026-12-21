@@ -1,6 +1,7 @@
 package me.SuperRonanCraft.BetterRTP.references.depends;
 
 import me.SuperRonanCraft.BetterRTP.references.PermissionNode;
+import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_ERROR_REQUEST_REASON;
 import me.SuperRonanCraft.BetterRTP.references.file.FileOther;
 import me.SuperRonanCraft.BetterRTP.references.messages.MessagesCore;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.worlds.WorldPlayer;
@@ -17,7 +18,13 @@ public class DepEconomy {
     private volatile boolean economyEnabled;
     private volatile int hunger;
 
+    public enum ChargeResult { SUCCESS, HUNGER, WITHDRAWAL_FAILED, ECONOMY_UNAVAILABLE }
+
     public boolean charge(CommandSender sendi, WorldPlayer pWorld) {
+        return chargeWithReason(sendi, pWorld) == ChargeResult.SUCCESS;
+    }
+
+    public ChargeResult chargeWithReason(CommandSender sendi, WorldPlayer pWorld) {
         Player player = pWorld.getPlayer();
         int foodCost = hunger;
         boolean takeHunger = foodCost != 0
@@ -26,35 +33,41 @@ public class DepEconomy {
                 && (player.getGameMode() == GameMode.SURVIVAL || player.getGameMode() == GameMode.ADVENTURE);
         if (takeHunger && player.getFoodLevel() < foodCost) {
             MessagesCore.FAILED_HUNGER.send(sendi);
-            return false;
+            return ChargeResult.HUNGER;
         }
 
         int price = pWorld.getPrice();
         if (pWorld.getPlayerInfo().isTakeMoney() && requiresPayment(player, price)) {
-            boolean paid = DependencyGuard.call(HOOK, FAILURE, false,
+            ChargeResult paid = DependencyGuard.call(HOOK, FAILURE, ChargeResult.ECONOMY_UNAVAILABLE,
                     () -> {
                         requireVault();
-                        return VaultEconomy.withdraw(player, price);
+                        return VaultEconomy.withdraw(player, price) ? ChargeResult.SUCCESS : ChargeResult.WITHDRAWAL_FAILED;
                     });
-            if (!paid) {
+            if (paid != ChargeResult.SUCCESS) {
                 MessagesCore.FAILED_PRICE.send(sendi, price);
-                return false;
+                return paid;
             }
         }
 
         // Only take hunger after any required economy withdrawal has succeeded.
         if (takeHunger)
             player.setFoodLevel(player.getFoodLevel() - foodCost);
-        return true;
+        return ChargeResult.SUCCESS;
     }
 
     public boolean hasBalance(WorldPlayer pWorld) {
+        return checkBalance(pWorld) == null;
+    }
+
+    /** Null means no balance-related rejection. Provider failures remain fail-closed. */
+    public RTP_ERROR_REQUEST_REASON checkBalance(WorldPlayer pWorld) {
         Player player = pWorld.getPlayer();
         int price = pWorld.getPrice();
-        return !requiresPayment(player, price) || DependencyGuard.call(HOOK, FAILURE, false,
+        if (!requiresPayment(player, price)) return null;
+        return DependencyGuard.call(HOOK, FAILURE, RTP_ERROR_REQUEST_REASON.ECONOMY_UNAVAILABLE,
                 () -> {
                     requireVault();
-                    return VaultEconomy.hasBalance(player, price);
+                    return VaultEconomy.hasBalance(player, price) ? null : RTP_ERROR_REQUEST_REASON.PRICE_ECONOMY;
                 });
     }
 
@@ -112,3 +125,4 @@ public class DepEconomy {
         }
     }
 }
+

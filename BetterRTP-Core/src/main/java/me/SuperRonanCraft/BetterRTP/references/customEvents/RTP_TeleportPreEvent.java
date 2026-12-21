@@ -13,6 +13,18 @@ public class RTP_TeleportPreEvent extends RTPEvent implements Cancellable { //Ca
         this.p = p;
     }
 
+    private String cancellationReason;
+
+    /** Optional detail for a veto; does not itself cancel the event. */
+    public String getCancellationReason() { return cancellationReason; }
+
+    public void setCancellationReason(String reason) { this.cancellationReason = reason; }
+
+    public void setCancelled(boolean cancelled, String reason) {
+        setCancelled(cancelled);
+        setCancellationReason(cancelled ? reason : null);
+    }
+
     @Override
     public boolean isCancelled() {
         return cancelled;
@@ -21,5 +33,7 @@ public class RTP_TeleportPreEvent extends RTPEvent implements Cancellable { //Ca
     @Override
     public void setCancelled(boolean b) {
         cancelled = b;
+        if (!b) cancellationReason = null;
     }
 }
+

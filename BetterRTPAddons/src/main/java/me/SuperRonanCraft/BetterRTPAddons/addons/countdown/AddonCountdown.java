@@ -30,14 +30,25 @@ public final class AddonCountdown implements Addon {
     public void load() {
         YamlConfiguration config = getFile(Files.FILETYPE.CONFIG).getConfig();
         if (config.getBoolean("ActionBar.Enabled")) {
-            ActionBarSender sender = new ActionBarSender();
-            ActionBarEvents events = new ActionBarEvents(config, sender);
-            if (events.hasMessages()) {
-                if (sender.isAvailable()) {
-                    actionBarEvents = events;
-                    Bukkit.getPluginManager().registerEvents(events, Main.getInstance());
-                } else
-                    Main.getInstance().getLogger().info("Action bars are unavailable on this server; skipping them. Countdown titles/chat are unaffected.");
+            try {
+                Class.forName("me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_RejectedEvent",
+                        false, getClass().getClassLoader());
+                ActionBarSender sender = new ActionBarSender();
+                ActionBarEvents events = new ActionBarEvents(config, sender);
+                if (events.hasMessages()) {
+                    if (sender.isAvailable()) {
+                        actionBarEvents = events;
+                        Bukkit.getPluginManager().registerEvents(events, Main.getInstance());
+                    } else
+                        Main.getInstance().getLogger().info("Action bars are unavailable on this server; skipping them. Countdown titles/chat are unaffected.");
+                }
+            } catch (ClassNotFoundException | LinkageError unavailable) {
+                if (actionBarEvents != null) {
+                    actionBarEvents.unload();
+                    HandlerList.unregisterAll(actionBarEvents);
+                    actionBarEvents = null;
+                }
+                Main.getInstance().getLogger().warning("Event action bars require the matching BetterRTP Core; skipping them.");
             }
         }
 
@@ -48,7 +59,7 @@ public final class AddonCountdown implements Addon {
         ActionBarEvents delayBar = actionBarEvents != null && actionBarEvents.hasDelay() ? actionBarEvents : null;
         if (!title.isEmpty() || !subtitle.isEmpty() || !chat.isEmpty() || delayBar != null) {
             // Only resolve the new event when at least one delay channel is active.
-            // Other action-bar events remain usable with older Core versions.
+            // Missing delay support must not prevent other Addons from loading.
             try {
                 Class.forName("me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_DelayTickEvent",
                         false, getClass().getClassLoader());
@@ -145,3 +156,4 @@ public final class AddonCountdown implements Addon {
         }
     }
 }
+

@@ -38,16 +38,24 @@ ActionBar:
   Loading: '&eSafe location found! Teleporting...'
   Teleport: '&aTeleported! &7X: %x% Y: %y% Z: %z%'
   Cancelled: '&cTeleport cancelled!'
-  Failed: '&cNo safe location found!'
+  Failed: '&cTeleport failed!'
+  Rejected: '&cTeleport request rejected!'
+  Reasons:
+    COOLDOWN: '&cWait %time%s before teleporting again!'
+    LIMIT: '&cRTP limit reached! Try again in %time%s.'
+    MOVED: '&cTeleport cancelled because you moved!'
+    DAMAGED: '&cTeleport cancelled because you took damage!'
+    NO_SAFE_LOCATION: '&cNo safe location found after %attempts% attempts!'
 ```
 
 - Countdown follows Core's `Settings.Delay` in Minecraft ticks (20 ticks per second), not a separate delay. It displays each remaining second from the accepted delay until one, and stops before the location search begins. Instant teleports, disabled delays, delay bypasses and `NODELAY` do not start a countdown. Movement/damage cancellation, disconnects, failures and Core reloads stop it with the underlying request.
 - `ActionBar.Delay` uses the same delay event and works even if `Countdown.Enabled` is false. All action-bar messages are controlled by `ActionBar.Enabled`; the title, subtitle and chat countdown are independently controlled by `Countdown.Enabled`. Leave any message empty to disable it. The Core delay message is independent; with Core titles enabled, turn off `Titles.Delay.SendMessage` in Core's `effects.yml` if enabling countdown chat and you do not want a duplicate initial message.
-- `%time%` is remaining delay seconds; `%player%` is available for all messages. `%x% / %y% / %z% / %world%` describe the player's current location for setup, pre-teleport, delay and cancellation; the candidate for loading; and the actual destination for teleport success. Searching and failed events expose the destination world, not coordinates. `%attempts%` is available for failed searches. Normal colors and supported PlaceholderAPI placeholders are accepted.
+- `%time%` is remaining delay or cooldown/limit seconds; `%reason%` is the result reason code and `%detail%` an optional validation or plugin veto detail; `%player%` is available for all messages. `%x% / %y% / %z% / %world%` describe the player's current location for setup, pre-teleport, delay and cancellation; the candidate for loading; and the actual destination for teleport success. Searching and failed events expose the destination world, not coordinates. `%attempts%` is available for terminal failures. Normal colors and supported PlaceholderAPI placeholders are accepted.
 - Action bars use the available Paper or Spigot API at runtime. On legacy or incompatible server APIs they are skipped; titles and explicitly enabled chat still work. ProtocolLib is not required. Timed titles fall back to the legacy title overload if necessary.
-- Requires a matching updated BetterRTP Core for the countdown event. The existing server compatibility range is unchanged. The Addons editor schema is version 4; the website must support it before using editor sync.
+- `Rejected`, `Cancelled`, and `Failed` are generic fallback messages. Each Core reason can override one under `ActionBar.Reasons`; omit a key for the fallback, or set it to an empty string to suppress that result. Reasons include cooldown, limit, permissions, disabled world, insufficient funds/hunger, invalid RTP arguments, movement/damage, unsuccessful searches, provider/charge problems and chunk/teleport errors. Command validation messages go to the command sender; actual request results go to the target player. Disconnects are not shown to the departing player.
+- Requires a matching updated BetterRTP Core for the delay and reason-aware result APIs. The existing server compatibility range is unchanged. The Addons editor schema is version 4; the website must support it before using editor sync.
 
-See the [BetterRTP events reference](../docs/rtp-events.md) for exactly when each message is dispatched and which cases (including cooldowns, limits, permission/economy failures) do not currently have an event.
+See the [BetterRTP events reference](../docs/rtp-events.md) for exactly when each message is dispatched and which reason codes the Core supplies and how plugins can supply cancellation details.
 
 ## Where's the Lang files?/Want to Contribute translating?  
 All language files are located [here](src/main/resources/lang)
@@ -74,3 +82,4 @@ The wiki is available [here](../../../wiki)!
 </p>
 
 Build both BetterRTP and Addons together by running `mvn clean package` from the parent BetterRTP directory. Both finished JARs are written to the parent directory’s `dist/` folder.
+
