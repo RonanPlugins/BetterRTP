@@ -1,9 +1,7 @@
 package me.SuperRonanCraft.BetterRTPAddons.addons.countdown;
 
 import me.SuperRonanCraft.BetterRTP.player.commands.RTPCommand;
-import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_CancelledEvent;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_DelayTickEvent;
-import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_TeleportPostEvent;
 import me.SuperRonanCraft.BetterRTP.references.messages.Message;
 import me.SuperRonanCraft.BetterRTPAddons.Addon;
 import me.SuperRonanCraft.BetterRTPAddons.Main;
@@ -18,10 +16,9 @@ import org.bukkit.event.Listener;
 
 import java.lang.reflect.Method;
 
-public final class AddonCountdown implements Addon, Listener {
+public final class AddonCountdown implements Addon {
     private Listener delayListener;
-    private volatile ActionBarSender actionBars;
-    private volatile String success = "";
+    private ActionBarEvents actionBarEvents;
 
     @Override
     public boolean isEnabled() {
@@ -32,43 +29,48 @@ public final class AddonCountdown implements Addon, Listener {
     @Override
     public void load() {
         YamlConfiguration config = getFile(Files.FILETYPE.CONFIG).getConfig();
-        actionBars = new ActionBarSender();
-        success = config.getBoolean("ActionBar.Enabled") ? config.getString("ActionBar.Teleport", "") : "";
-        String title = config.getString("Countdown.Title", "");
-        String subtitle = config.getString("Countdown.Subtitle", "");
-        String bar = config.getString("Countdown.ActionBar", "");
-        String chat = config.getString("Countdown.Chat", "");
+        if (config.getBoolean("ActionBar.Enabled")) {
+            ActionBarSender sender = new ActionBarSender();
+            ActionBarEvents events = new ActionBarEvents(config, sender);
+            if (events.hasMessages()) {
+                if (sender.isAvailable()) {
+                    actionBarEvents = events;
+                    Bukkit.getPluginManager().registerEvents(events, Main.getInstance());
+                } else
+                    Main.getInstance().getLogger().info("Action bars are unavailable on this server; skipping them. Countdown titles/chat are unaffected.");
+            }
+        }
+
         boolean countdown = config.getBoolean("Countdown.Enabled");
-
-        if (!actionBars.isAvailable() && (!success.isEmpty() || (countdown && !bar.isEmpty())))
-            Main.getInstance().getLogger().info("Action bars are unavailable on this server; skipping them. Countdown titles/chat are unaffected.");
-        if (!success.isEmpty() && actionBars.isAvailable())
-            Bukkit.getPluginManager().registerEvents(this, Main.getInstance());
-
-        if (countdown && (!title.isEmpty() || !subtitle.isEmpty() || !chat.isEmpty()
-                || (!bar.isEmpty() && actionBars.isAvailable()))) {
-            // Only resolve the new event when the feature is enabled. An older Core
-            // remains usable for all other Addons features, including success messages.
+        String title = countdown ? config.getString("Countdown.Title", "") : "";
+        String subtitle = countdown ? config.getString("Countdown.Subtitle", "") : "";
+        String chat = countdown ? config.getString("Countdown.Chat", "") : "";
+        ActionBarEvents delayBar = actionBarEvents != null && actionBarEvents.hasDelay() ? actionBarEvents : null;
+        if (!title.isEmpty() || !subtitle.isEmpty() || !chat.isEmpty() || delayBar != null) {
+            // Only resolve the new event when at least one delay channel is active.
+            // Other action-bar events remain usable with older Core versions.
             try {
                 Class.forName("me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_DelayTickEvent",
                         false, getClass().getClassLoader());
-                delayListener = new DelayListener(title, subtitle, bar, chat, actionBars);
+                delayListener = new DelayListener(title, subtitle, chat, delayBar);
                 Bukkit.getPluginManager().registerEvents(delayListener, Main.getInstance());
             } catch (ClassNotFoundException | LinkageError unavailable) {
                 if (delayListener != null) HandlerList.unregisterAll(delayListener);
                 delayListener = null;
-                Main.getInstance().getLogger().warning("Countdown requires a newer BetterRTP Core; skipping it.");
+                Main.getInstance().getLogger().warning("Countdown and delay action bars require a newer BetterRTP Core; skipping them.");
             }
         }
     }
 
     @Override
     public void unload() {
-        HandlerList.unregisterAll(this);
+        if (actionBarEvents != null) {
+            actionBarEvents.unload();
+            HandlerList.unregisterAll(actionBarEvents);
+        }
+        actionBarEvents = null;
         if (delayListener != null) HandlerList.unregisterAll(delayListener);
         delayListener = null;
-        success = "";
-        actionBars = null;
     }
 
     @Override
@@ -76,62 +78,45 @@ public final class AddonCountdown implements Addon, Listener {
         return null;
     }
 
-    @EventHandler
-    public void onTeleport(RTP_TeleportPostEvent event) {
-        ActionBarSender sender = actionBars;
-        String message = success;
-        if (sender != null && !message.isEmpty())
-            sender.send(event.getPlayer(), render(event.getPlayer(), message, event.getLocation(), 0));
-    }
-
-    private static String render(Player player, String message, Location location, int seconds) {
-        String expanded = message.replace("%time%", String.valueOf(seconds)).replace("%player%", player.getName());
-        return Message.placeholder(player, expanded, location);
+    static String render(Player player, String message, Location location) {
+        return Message.placeholder(player, message.replace("%player%", player.getName()), location);
     }
 
     private static final class DelayListener implements Listener {
-        private final String title, subtitle, bar, chat;
-        private final ActionBarSender actionBars;
+        private final String title, subtitle, chat;
+        private final ActionBarEvents actionBar;
         private volatile Method timedTitle = findTimedTitle();
 
-        private DelayListener(String title, String subtitle, String bar, String chat, ActionBarSender actionBars) {
+        private DelayListener(String title, String subtitle, String chat, ActionBarEvents actionBar) {
             this.title = title;
             this.subtitle = subtitle;
-            this.bar = bar;
             this.chat = chat;
-            this.actionBars = actionBars;
+            this.actionBar = actionBar;
         }
 
         @EventHandler
         public void onTick(RTP_DelayTickEvent event) {
             Player player = event.getPlayer();
             int remaining = event.getRemainingSeconds();
+            if (actionBar != null) actionBar.onDelay(player, remaining);
             if (remaining == 0) {
                 // No "0 seconds" frame. Let the Core loading/success titles take over.
                 if (!title.isEmpty() || !subtitle.isEmpty()) {
                     try { player.resetTitle(); } catch (LinkageError | RuntimeException unavailable) { /* expires normally */ }
                 }
-                clearBar(player);
                 return;
             }
+            if (title.isEmpty() && subtitle.isEmpty() && chat.isEmpty()) return;
 
             Location location = player.getLocation();
             if (!title.isEmpty() || !subtitle.isEmpty())
-                showTitle(player, render(player, title, location, remaining), render(player, subtitle, location, remaining));
-            if (!bar.isEmpty() && actionBars.isAvailable())
-                actionBars.send(player, render(player, bar, location, remaining));
+                showTitle(player, delayText(player, title, location, remaining), delayText(player, subtitle, location, remaining));
             if (!chat.isEmpty())
-                player.sendMessage(render(player, chat, location, remaining));
+                player.sendMessage(delayText(player, chat, location, remaining));
         }
 
-        @EventHandler
-        public void onCancelled(RTP_CancelledEvent event) {
-            // Core has already shown its cancellation title; do not erase it.
-            clearBar(event.getPlayer());
-        }
-
-        private void clearBar(Player player) {
-            if (!bar.isEmpty()) actionBars.send(player, "");
+        private static String delayText(Player player, String message, Location location, int remaining) {
+            return render(player, message.replace("%time%", String.valueOf(remaining)), location);
         }
 
         private void showTitle(Player player, String heading, String subheading) {
@@ -145,7 +130,6 @@ public final class AddonCountdown implements Addon, Listener {
                 }
             }
             try {
-                // The two-argument overload is available on legacy Spigot servers.
                 player.sendTitle(heading, subheading);
             } catch (RuntimeException | LinkageError unavailable) {
                 // Titles are cosmetic; continue with the other enabled channels.

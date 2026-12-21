@@ -28,18 +28,26 @@ Countdown:
   Enabled: true
   Title: '&6Teleporting...'
   Subtitle: '&f%time% seconds remaining'
-  ActionBar: '&eTeleporting in %time%s'
   Chat: ''
 ActionBar:
   Enabled: true
+  SettingUp: '&7Preparing your RTP...'
+  PreTeleport: '&eStarting teleport...'
+  Delay: '&eTeleporting in %time%s'
+  Searching: '&eSearching for a safe location...'
+  Loading: '&eSafe location found! Teleporting...'
   Teleport: '&aTeleported! &7X: %x% Y: %y% Z: %z%'
+  Cancelled: '&cTeleport cancelled!'
+  Failed: '&cNo safe location found!'
 ```
 
 - Countdown follows Core's `Settings.Delay` in Minecraft ticks (20 ticks per second), not a separate delay. It displays each remaining second from the accepted delay until one, and stops before the location search begins. Instant teleports, disabled delays, delay bypasses and `NODELAY` do not start a countdown. Movement/damage cancellation, disconnects, failures and Core reloads stop it with the underlying request.
-- Leave any channel's message empty to disable it. Chat is off by default to avoid spam. The existing Core delay message is still independent; with Core titles enabled, turn off `Titles.Delay.SendMessage` in Core's `effects.yml` if enabling countdown chat and you do not want a duplicate initial message. Blank Core's initial delay title/subtitle if you prefer only the Addons countdown.
-- `%time%` is remaining delay seconds, `%player%` is the player, and `%x% / %y% / %z% / %world%` are the player's location during the countdown and the actual destination on success. Normal colors and supported PlaceholderAPI placeholders are accepted.
-- `ActionBar.Teleport` runs for successful teleports even when the countdown is disabled or skipped. Action bars use the available Paper or Spigot API at runtime. On legacy or incompatible server APIs they are silently skipped (with an informational startup log); titles and explicitly enabled chat still work. ProtocolLib is not required. Timed titles fall back to the legacy title overload if necessary.
+- `ActionBar.Delay` uses the same delay event and works even if `Countdown.Enabled` is false. All action-bar messages are controlled by `ActionBar.Enabled`; the title, subtitle and chat countdown are independently controlled by `Countdown.Enabled`. Leave any message empty to disable it. The Core delay message is independent; with Core titles enabled, turn off `Titles.Delay.SendMessage` in Core's `effects.yml` if enabling countdown chat and you do not want a duplicate initial message.
+- `%time%` is remaining delay seconds; `%player%` is available for all messages. `%x% / %y% / %z% / %world%` describe the player's current location for setup, pre-teleport, delay and cancellation; the candidate for loading; and the actual destination for teleport success. Searching and failed events expose the destination world, not coordinates. `%attempts%` is available for failed searches. Normal colors and supported PlaceholderAPI placeholders are accepted.
+- Action bars use the available Paper or Spigot API at runtime. On legacy or incompatible server APIs they are skipped; titles and explicitly enabled chat still work. ProtocolLib is not required. Timed titles fall back to the legacy title overload if necessary.
 - Requires a matching updated BetterRTP Core for the countdown event. The existing server compatibility range is unchanged. The Addons editor schema is version 4; the website must support it before using editor sync.
+
+See the [BetterRTP events reference](../docs/rtp-events.md) for exactly when each message is dispatched and which cases (including cooldowns, limits, permission/economy failures) do not currently have an event.
 
 ## Where's the Lang files?/Want to Contribute translating?  
 All language files are located [here](src/main/resources/lang)

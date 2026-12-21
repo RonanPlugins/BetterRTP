@@ -135,7 +135,7 @@
     },
     "Countdown": {
       "type": "object",
-      "description": "Optional messages every second during a real teleport delay. Leave any channel blank to disable it.",
+      "description": "Optional title, subtitle, and chat messages every second during a real teleport delay. Leave any channel blank to disable it.",
       "properties": {
         "Enabled": {
           "type": "boolean"
@@ -146,10 +146,6 @@
         "Subtitle": {
           "type": "string"
         },
-        "ActionBar": {
-          "type": "string",
-          "description": "Skipped where the server API does not support action bars."
-        },
         "Chat": {
           "type": "string"
         }
@@ -157,13 +153,42 @@
     },
     "ActionBar": {
       "type": "object",
-      "description": "Optional message after a successful RTP, independent of the countdown.",
+      "description": "Optional action-bar messages from existing RTP lifecycle events; independent of the countdown. Empty messages are disabled. Unsupported server APIs skip action bars.",
       "properties": {
         "Enabled": {
           "type": "boolean"
         },
+        "SettingUp": {
+          "type": "string",
+          "description": "RTP request setup, before the operation starts."
+        },
+        "PreTeleport": {
+          "type": "string",
+          "description": "Before an instant or delayed RTP, after setup."
+        },
+        "Delay": {
+          "type": "string",
+          "description": "Each second of the accepted delay; %time% is seconds remaining."
+        },
+        "Searching": {
+          "type": "string",
+          "description": "When a location search attempt begins; %world% is the destination world."
+        },
+        "Loading": {
+          "type": "string",
+          "description": "A safe candidate was found; teleportation has not completed yet."
+        },
         "Teleport": {
-          "type": "string"
+          "type": "string",
+          "description": "Successful teleport; %x%, %y%, %z% and %world% describe the destination."
+        },
+        "Cancelled": {
+          "type": "string",
+          "description": "Delay cancelled by movement/damage or an existing setup/pre-teleport event veto."
+        },
+        "Failed": {
+          "type": "string",
+          "description": "The search exhausted its attempts or has invalid bounds; %attempts% is the attempt count."
         }
       }
     },

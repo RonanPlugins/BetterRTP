@@ -49,13 +49,20 @@ Countdown:
   Enabled: false
   Title: '&6Teleporting...'
   Subtitle: '&f%time% seconds remaining'
-  ActionBar: '&eTeleporting in %time%s' # Skipped on servers without action-bar support
   Chat: '' # Optional message every second; leave empty to disable a channel
 
-##Addon ActionBar (independent of Countdown)
+##Addon ActionBar (independent of Countdown, uses BetterRTP events)
+## Leave a message empty to disable it. Unsupported server APIs skip action bars.
 ActionBar:
   Enabled: false
+  SettingUp: '&7Preparing your RTP...'
+  PreTeleport: '&eStarting teleport...'
+  Delay: '&eTeleporting in %time%s'
+  Searching: '&eSearching for a safe location...'
+  Loading: '&eSafe location found! Teleporting...'
   Teleport: '&aTeleported! &7X: %x% Y: %y% Z: %z%'
+  Cancelled: '&cTeleport cancelled!'
+  Failed: '&cNo safe location found!'
 
 ##Addon MagicStick
 MagicStick:
