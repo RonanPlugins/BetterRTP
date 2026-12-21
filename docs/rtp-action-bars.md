@@ -1,14 +1,16 @@
-# BetterRTP action bars
+# BetterRTP message display
 
-Action-bar effects are part of BetterRTP Core and enabled by default; BetterRTP Addons is not required. Edit the `ActionBar` section of `plugins/BetterRTP/effects.yml`, then reload BetterRTP.
+BetterRTP Core can show its existing translated teleport messages in chat, in the action bar, or both. No Addons or ProtocolLib is required. Edit the `MessageDisplay` section of `plugins/BetterRTP/effects.yml`, then reload BetterRTP.
 
 ```yaml
-ActionBar:
+MessageDisplay:
   Enabled: true
-  Success: '&aTeleported!'
-  Error: '&cUnable to teleport!'
-  Cooldown: '&cWait %time%s before teleporting again!'
-  Delay:
+  Success: BOTH
+  Error: BOTH
+  Cooldown: BOTH
+  Status: CHAT
+  Delay: BOTH
+  DelayMessages:
     - 5: '&eTeleporting in %time%s'
     - 4: '&eTeleporting in %time%s'
     - 3: '&eTeleporting in %time%s'
@@ -16,46 +18,56 @@ ActionBar:
     - 1: '&eTeleporting in %time%s'
 ```
 
-- **Success:** completed teleports (and explicitly simulated success effects via `/rtp test`).
-- **Error:** failed RTP requests, permissions/world/cost/hunger checks, known RTP command validation failures, setup/pre-teleport vetoes, movement/damage cancellation, failed searches, charge failures and unexpected chunk or teleport errors. Existing detailed chat/title messages are unchanged. Lifetime locks and unloaded cooldown/limit records use Error instead of a countdown.
-- **Cooldown:** a normal cooldown or rolling limit refuses an actual RTP request. `%time%` is remaining rounded-up seconds; `%cooldown%` is the formatted Core wait. No periodic cooldown HUD is started.
-- **Delay:** optional messages at specific **remaining seconds** of the actual accepted delay, not an additional wait. A checkpoint above the actual delay is skipped. A checkpoint equal to the delay shows immediately; for example, with a 10-second delay, a checkpoint at 3 is displayed after seven seconds. There is no 0-second checkpoint: Core then begins searching, not necessarily finishes teleporting.
+## Display modes
 
-All messages support colors, `%player%` and available PlaceholderAPI placeholders. Success can use destination coordinates `%x%`, `%y%`, `%z%` and `%world%`. Leave a string empty to disable it, or set `Delay: []` to disable delay warnings. Checkpoints must be positive integer seconds with a string value; order is not significant and the last duplicate wins. Invalid entries are skipped with a warning.
+- `CHAT`: the original chat message.
+- `ACTIONBAR`: the same language message above the hotbar instead of in chat.
+- `BOTH`: the same message in both places.
+- `DISABLED` is an alias for `CHAT`. Set `Enabled: false` to make all categories chat-only and stop countdown warnings. Unrecognized modes fall back to chat.
 
-## Examples
+Console and other non-player recipients always use chat/output. Older or incompatible server APIs automatically fall back to chat, including if an optional action-bar API fails at runtime. Existing title `SendMessage: false` options still suppress chat for their corresponding messages; action bars are independent of titles. The existing status-message option still controls loading messages.
 
-For longer delays, customize a few checkpoints rather than spamming every second:
+## Message categories
+
+All ordinary text comes from the selected language file (`lang/*.yml`) with its existing placeholders, colors and translations. The chat prefix is only included in chat.
+
+| Category | Existing language keys / behavior |
+| --- | --- |
+| Success | `Messages.Success.Paid`, `Messages.Success.Bypass`, `Messages.Other.Success` — actual teleport success (or `/rtp test`), including coordinates, price and other-player feedback. |
+| Error | `Messages.Failed.*`, `Messages.Other.NotSafe`, `Messages.Other.Biome`, `Messages.Moved`, `Messages.Already`, `Messages.Locked` and existing request rejection/teleport-command errors such as disabled world, missing permission, invalid player options, unavailable player or world. |
+| Cooldown | `Messages.Cooldown`, `Messages.Limit` — the actual formatted remaining wait from Core. Lifetime locks use Error. |
+| Status | `Messages.Success.Teleport`, `Messages.Success.Loading` — progress, not a successful teleport. Chat-only by default. |
+| Delay | `Messages.Delay` — the original once-per-request warmup message, with optional action-bar checkpoints below. |
+
+Help, usage instructions, reloads, admin feedback and unrelated Addons messages are not moved into the action bar. Events or unexpected failures that previously did not send a translated message remain silent or log-only; a plugin that vetoes an RTP may provide its own explanation. Existing message recipients are preserved, including the separate initiator of a forced RTP. Empty ordinary language messages remain suppressed.
+
+## Delay checkpoints
+
+`DelayMessages` is the only text configured here. It is a list of optional **action-bar-only** messages at specified seconds remaining in the actual accepted delay. The initial action bar uses the translated `Messages.Delay` unless a checkpoint matches the initial delay exactly. Chat (when selected) receives the original translated delay message once, never each checkpoint.
+
+- Set `Delay: CHAT` to disable countdown action bars, or `DelayMessages: []` to keep only the original translated message at the start.
+- Checkpoints above the requested delay are skipped; lower checkpoints are scheduled at the corresponding remaining time. Positive integer keys only; duplicate keys use the last value, and a blank entry removes that checkpoint.
+- Custom checkpoints support `%time%` (seconds remaining), `%player%`, colors and available PlaceholderAPI placeholders.
+- Instant/bypassed RTP does not start a countdown. No additional time is added to Core's actual delay. The scheduler cancels pending warnings with the operation, and clears the last displayed delay line before searching or on movement/damage cancellation.
+
+For action-bar-only success, delay, and cooldown with errors retained in chat, for example:
 
 ```yaml
-ActionBar:
+MessageDisplay:
   Enabled: true
-  Success: '&aTeleported to %x%, %y%, %z%!'
-  Error: '&cCould not teleport.'
-  Cooldown: '&cTry again in %cooldown%.'
-  Delay:
-    - 30: '&eYou will be teleported in 30 seconds.'
+  Success: ACTIONBAR
+  Error: CHAT
+  Cooldown: ACTIONBAR
+  Status: CHAT
+  Delay: ACTIONBAR
+  DelayMessages:
+    - 30: '&eTeleporting in 30 seconds.'
     - 10: '&e10 seconds remaining!'
     - 3: '&e3...'
     - 2: '&e2...'
     - 1: '&e1...'
 ```
 
-For success-only action bars:
+Player-facing messages run on the owning entity thread on Folia or the main thread on Spigot/Paper. Action bars use runtime detection (native Paper first, then Spigot's Bungee chat interface) with chat fallback. No public events or event contracts were changed. See [the existing event reference](rtp-events.md).
 
-```yaml
-ActionBar:
-  Enabled: true
-  Success: '&aTeleported!'
-  Error: ''
-  Cooldown: ''
-  Delay: []
-```
-
-Set `Enabled: false` to disable every action bar. The separate `Titles` and chat settings are not affected.
-
-The scheduler only creates timers for requested checkpoints inside a real delay, cancels them with the existing RTP operation, and clears the last displayed delay frame before searching or on movement/damage cancellation. Instant RTP, zero delay, bypasses and `NODELAY` never start the countdown. Disconnect/reload cleanup stops pending warnings; an inactive player receives no display. No new public events or event API changes were required. See [the existing event reference](rtp-events.md).
-
-Player-facing messages use the owning entity thread on Folia or the main thread on Spigot/Paper. Action bars use runtime API capability detection (native Paper first, then Spigot's Bungee chat interface); unsupported or incompatible older versions skip action bars without affecting normal RTP. No ProtocolLib or NMS is required.
-
-The existing online editor schema covers `config.yml`, not `effects.yml`; configure these settings directly in `effects.yml`.
+The online editor currently covers `config.yml`, not `effects.yml`; configure these settings directly in `effects.yml`.

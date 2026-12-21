@@ -1,7 +1,6 @@
 package me.SuperRonanCraft.BetterRTP.player.commands.types;
 
 import me.SuperRonanCraft.BetterRTP.player.commands.RTPCommand;
-import me.SuperRonanCraft.BetterRTP.player.rtp.effects.RTPEffect_ActionBar;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_TYPE;
 import me.SuperRonanCraft.BetterRTP.references.PermissionNode;
 import me.SuperRonanCraft.BetterRTP.references.helpers.HelperRTP;
@@ -19,10 +18,8 @@ public class CmdTeleport implements RTPCommand {
     public static void teleport(CommandSender sendi, String label, World world, List<String> biomes) {
         if (sendi instanceof Player)
             HelperRTP.tp((Player) sendi, sendi, world, biomes, RTP_TYPE.COMMAND);
-        else {
+        else
             Message_RTP.sms(sendi, "Must be a player to use this command! Try '/" + label + " help'");
-            RTPEffect_ActionBar.error(sendi);
-        }
     }
 
     @Override

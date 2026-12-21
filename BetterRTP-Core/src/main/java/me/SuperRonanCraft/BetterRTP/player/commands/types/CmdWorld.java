@@ -10,7 +10,6 @@ import org.jetbrains.annotations.NotNull;
 
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.player.commands.RTPCommand;
-import me.SuperRonanCraft.BetterRTP.player.rtp.effects.RTPEffect_ActionBar;
 import me.SuperRonanCraft.BetterRTP.player.commands.RTPCommandHelpable;
 import me.SuperRonanCraft.BetterRTP.references.PermissionCheck;
 import me.SuperRonanCraft.BetterRTP.references.PermissionNode;
@@ -33,14 +32,10 @@ public class CmdWorld implements RTPCommand, RTPCommandHelpable {
                 world = Bukkit.getWorld(args[1].replace("_", " "));
             if (world != null)
                 CmdTeleport.teleport(sendi, label, world, HelperRTP_Info.getBiomes(args, 2, sendi));
-            else {
-                MessagesCore.NOTEXIST.send(sendi, args[1]);
-                RTPEffect_ActionBar.error(sendi);
-            }
-        } else {
+            else
+                MessagesCore.NOTEXIST.sendError(sendi, args[1]);
+        } else
             usage(sendi, label);
-            RTPEffect_ActionBar.error(sendi);
-        }
     }
 
     public List<String> tabComplete(CommandSender sendi, String[] args) {

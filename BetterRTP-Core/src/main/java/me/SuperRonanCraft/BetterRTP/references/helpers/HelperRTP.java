@@ -25,7 +25,7 @@ import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_PlayerInfo;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_TYPE;
 import me.SuperRonanCraft.BetterRTP.references.PermissionCheck;
 import me.SuperRonanCraft.BetterRTP.references.WarningHandler;
-import me.SuperRonanCraft.BetterRTP.references.messages.Message_RTP;
+import me.SuperRonanCraft.BetterRTP.player.rtp.effects.RTPEffect_ActionBar.Category;
 import me.SuperRonanCraft.BetterRTP.references.messages.placeholder.Placeholders;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.PermissionGroup;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.worlds.RTPWorld;
@@ -105,22 +105,17 @@ public class HelperRTP {
             pWorld = getPlayerWorld(setup_info);
         } catch (RTPRequestOptions.InvalidOptionsException invalid) {
             MessagesCore.INVALID_PLAYER_OPTIONS.sendReason(sendi, invalid.getMessage());
-            RTPEffect_ActionBar.error(sendi);
             return;
         }
         RTP_ERROR_REQUEST_REASON cantReason = HelperRTP_Check.canRTP(player, sendi, pWorld, setup_info.getPlayerInfo());
         if (cantReason != null) {
             long wait = getFailureWait(player, pWorld, cantReason);
             String msg = getFailureMessage(player, cantReason, wait);
-            // The existing helpers return 1ms while the player data is not ready;
-            // that is not a real cooldown countdown.
-            if ((cantReason == RTP_ERROR_REQUEST_REASON.COOLDOWN || cantReason == RTP_ERROR_REQUEST_REASON.LIMIT)
-                    && wait > 1L)
-                RTPEffect_ActionBar.cooldown(player, wait);
-            else RTPEffect_ActionBar.error(player);
-            Message_RTP.sms(player, msg, pWorld);
+            Category category = cantReason == RTP_ERROR_REQUEST_REASON.COOLDOWN
+                    || cantReason == RTP_ERROR_REQUEST_REASON.LIMIT ? Category.COOLDOWN : Category.ERROR;
+            RTPEffect_ActionBar.sendMessage(category, player, msg, pWorld, true);
             if (sendi != player)
-                Message_RTP.sms(sendi, msg, pWorld);
+                RTPEffect_ActionBar.sendMessage(category, sendi, msg, pWorld, true);
             return;
         }
 

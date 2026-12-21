@@ -37,7 +37,9 @@ class RTPDelay implements Listener {
     }
 
     private void delay(CommandSender sendi, int delay) {
-        rtp.afterPreEvent(getPl().getRTP().getTeleport().beforeTeleportDelay(rtp.getPlayer(), delay), () -> {
+        rtp.afterPreEvent(getPl().getRTP().getTeleport().beforeTeleportDelay(rtp.getPlayer(), delay,
+                () -> waiting.get() && rtp.getOperation().isActive() && latestWarning.get() == Integer.MAX_VALUE,
+                () -> displayed.set(true)), () -> {
             task = AsyncHandler.syncLater(run(sendi, this), delay * 20L);
             if (cancelOnMove || cancelOnDamage)
                 Bukkit.getPluginManager().registerEvents(this, BetterRTP.getInstance());
@@ -49,17 +51,14 @@ class RTPDelay implements Listener {
     private void scheduleWarnings(int delay) {
         if (delay <= 0 || !waiting.get() || !rtp.getOperation().isActive()) return;
         for (int remaining : RTPEffect_ActionBar.delayWarnings().keySet()) {
-            if (remaining > delay || !waiting.get()) continue;
+            if (remaining >= delay || !waiting.get()) continue;
             try {
-                if (remaining == delay) showWarning(remaining);
-                else {
-                    WrappedTask warning = AsyncHandler.syncLater(() -> showWarning(remaining), (delay - remaining) * 20L);
-                    warnings.add(warning);
-                    // Cleanup may have run while the scheduler registered the task.
-                    if (!waiting.get() || !rtp.getOperation().isActive()) {
-                        warnings.remove(warning);
-                        warning.cancel();
-                    }
+                WrappedTask warning = AsyncHandler.syncLater(() -> showWarning(remaining), (delay - remaining) * 20L);
+                warnings.add(warning);
+                // Cleanup may have run while the scheduler registered the task.
+                if (!waiting.get() || !rtp.getOperation().isActive()) {
+                    warnings.remove(warning);
+                    warning.cancel();
                 }
             } catch (RuntimeException | LinkageError error) {
                 rtp.logError(error); // A cosmetic timer must not abort a teleport.

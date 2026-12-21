@@ -35,7 +35,7 @@ BetterRTP uses and is compiled with the following libraries:
 
 ## Teleport action bars
 
-Configure the built-in success, error, cooldown and timed delay messages in `effects.yml`. See [action-bar configuration](docs/rtp-action-bars.md) and the [existing Core event API](docs/rtp-events.md). No Addons or ProtocolLib required.
+Choose chat, action bar, or both for the existing translated teleport messages and configure optional delay checkpoints in `effects.yml`. See [action-bar configuration](docs/rtp-action-bars.md) and the [existing Core event API](docs/rtp-events.md). No Addons or ProtocolLib required.
 
 ## RTP usage limits
 

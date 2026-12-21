@@ -9,7 +9,6 @@ import org.bukkit.entity.Player;
 
 import lombok.Getter;
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
-import me.SuperRonanCraft.BetterRTP.player.rtp.effects.RTPEffect_ActionBar;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_SettingUpEvent;
 import me.SuperRonanCraft.BetterRTP.references.file.FileOther;
 import me.SuperRonanCraft.BetterRTP.references.helpers.HelperRTP;
@@ -76,25 +75,17 @@ public class RTP {
     public void start(WorldPlayer pWorld) {
         RTP_SettingUpEvent setup = new RTP_SettingUpEvent(pWorld.getPlayer());
         Bukkit.getPluginManager().callEvent(setup);
-        if (setup.isCancelled()) {
-            RTPEffect_ActionBar.error(pWorld.getPlayer());
+        if (setup.isCancelled())
             return;
-        }
         rtp(pWorld.getSendi(), pWorld, pWorld.getRtp_type());
     }
 
     private void rtp(CommandSender sendi, WorldPlayer pWorld, RTP_TYPE type) {
         //Cooldown
         Player p = pWorld.getPlayer();
-        if (!p.isOnline()) {
-            if (sendi != p) RTPEffect_ActionBar.error(sendi);
-            return;
-        }
+        if (!p.isOnline()) return;
         RTPOperationTracker.Operation operation = operations.start(p.getUniqueId(), p);
-        if (operation == null) {
-            RTPEffect_ActionBar.error(p);
-            return;
-        }
+        if (operation == null) return;
         //Setup player rtp methods
         RTPPlayer rtpPlayer = new RTPPlayer(p, this, pWorld, type, operation);
         rtpPlayer.runSafely(() -> {

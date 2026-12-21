@@ -11,7 +11,6 @@ import org.jetbrains.annotations.NotNull;
 
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.player.commands.RTPCommand;
-import me.SuperRonanCraft.BetterRTP.player.rtp.effects.RTPEffect_ActionBar;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_PlayerInfo;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_TYPE;
 import me.SuperRonanCraft.BetterRTP.references.PermissionNode;
@@ -29,25 +28,21 @@ public class CmdPlayerSudo implements RTPCommand {
     public void execute(CommandSender sendi, String label, String[] args) {
         if (args.length < 2) {
             usage(sendi, label);
-            RTPEffect_ActionBar.error(sendi);
             return;
         }
         Player target = Bukkit.getPlayer(args[1]);
         if (target == null) {
             usage(sendi, label);
-            RTPEffect_ActionBar.error(sendi);
             return;
         }
         if (!target.isOnline()) {
-            MessagesCore.NOTONLINE.send(sendi, args[1]);
-            RTPEffect_ActionBar.error(sendi);
+            MessagesCore.NOTONLINE.sendError(sendi, args[1]);
             return;
         }
         World world = args.length == 2 ? target.getWorld() : Bukkit.getWorld(args[2]);
         if (world == null) {
-            if (args.length > 2) MessagesCore.NOTEXIST.send(sendi, args[2]);
+            if (args.length > 2) MessagesCore.NOTEXIST.sendError(sendi, args[2]);
             else usage(sendi, label);
-            RTPEffect_ActionBar.error(sendi);
             return;
         }
         RTP_PlayerInfo info = new RTP_PlayerInfo();
