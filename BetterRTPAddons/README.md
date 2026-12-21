@@ -31,28 +31,17 @@ Countdown:
   Chat: ''
 ActionBar:
   Enabled: true
-  SettingUp: '&7Preparing your RTP...'
-  PreTeleport: '&eStarting teleport...'
+  Error: '&cUnable to teleport!'
+  Cooldown: '&cWait %time%s before teleporting again!'
   Delay: '&eTeleporting in %time%s'
-  Searching: '&eSearching for a safe location...'
-  Loading: '&eSafe location found! Teleporting...'
-  Teleport: '&aTeleported! &7X: %x% Y: %y% Z: %z%'
-  Cancelled: '&cTeleport cancelled!'
-  Failed: '&cTeleport failed!'
-  Rejected: '&cTeleport request rejected!'
-  Reasons:
-    COOLDOWN: '&cWait %time%s before teleporting again!'
-    LIMIT: '&cRTP limit reached! Try again in %time%s.'
-    MOVED: '&cTeleport cancelled because you moved!'
-    DAMAGED: '&cTeleport cancelled because you took damage!'
-    NO_SAFE_LOCATION: '&cNo safe location found after %attempts% attempts!'
+  Success: '&aTeleported!'
 ```
 
 - Countdown follows Core's `Settings.Delay` in Minecraft ticks (20 ticks per second), not a separate delay. It displays each remaining second from the accepted delay until one, and stops before the location search begins. Instant teleports, disabled delays, delay bypasses and `NODELAY` do not start a countdown. Movement/damage cancellation, disconnects, failures and Core reloads stop it with the underlying request.
 - `ActionBar.Delay` uses the same delay event and works even if `Countdown.Enabled` is false. All action-bar messages are controlled by `ActionBar.Enabled`; the title, subtitle and chat countdown are independently controlled by `Countdown.Enabled`. Leave any message empty to disable it. The Core delay message is independent; with Core titles enabled, turn off `Titles.Delay.SendMessage` in Core's `effects.yml` if enabling countdown chat and you do not want a duplicate initial message.
-- `%time%` is remaining delay or cooldown/limit seconds; `%reason%` is the result reason code and `%detail%` an optional validation or plugin veto detail; `%player%` is available for all messages. `%x% / %y% / %z% / %world%` describe the player's current location for setup, pre-teleport, delay and cancellation; the candidate for loading; and the actual destination for teleport success. Searching and failed events expose the destination world, not coordinates. `%attempts%` is available for terminal failures. Normal colors and supported PlaceholderAPI placeholders are accepted.
+- `%time%` is remaining delay or cooldown/limit seconds. `%player%`, colors and supported PlaceholderAPI placeholders work in all four messages. Success can include the destination's `%x% / %y% / %z% / %world%`; the generic Error message can optionally include `%reason%` (Core reason code) or `%detail%` (plugin veto/validation detail). `%attempts%` is available for terminal failures.
 - Action bars use the available Paper or Spigot API at runtime. On legacy or incompatible server APIs they are skipped; titles and explicitly enabled chat still work. ProtocolLib is not required. Timed titles fall back to the legacy title overload if necessary.
-- `Rejected`, `Cancelled`, and `Failed` are generic fallback messages. Each Core reason can override one under `ActionBar.Reasons`; omit a key for the fallback, or set it to an empty string to suppress that result. Reasons include cooldown, limit, permissions, disabled world, insufficient funds/hunger, invalid RTP arguments, movement/damage, unsuccessful searches, provider/charge problems and chunk/teleport errors. Command validation messages go to the command sender; actual request results go to the target player. Disconnects are not shown to the departing player.
+- `Error` covers all other rejected requests, cancellations and terminal failures. `Cooldown` is shown when a normal cooldown or rolling quota denies RTP; a lifetime lock or unavailable player data uses Error. `Delay` is the accepted warmup countdown and `Success` is shown after a successful teleport. Setup, pre-teleport, searching, and loading do not display separate action bars. The existing detailed Core messages remain unchanged. Command validation errors go to the command sender; actual request results go to the target player. No action bar is sent to a departing player.
 - Requires a matching updated BetterRTP Core for the delay and reason-aware result APIs. The existing server compatibility range is unchanged. The Addons editor schema is version 4; the website must support it before using editor sync.
 
 See the [BetterRTP events reference](../docs/rtp-events.md) for exactly when each message is dispatched and which reason codes the Core supplies and how plugins can supply cancellation details.

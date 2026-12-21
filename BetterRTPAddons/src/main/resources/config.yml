@@ -55,50 +55,10 @@ Countdown:
 ## Leave a message empty to disable it. Unsupported server APIs skip action bars.
 ActionBar:
   Enabled: false
-  SettingUp: '&7Preparing your RTP...'
-  PreTeleport: '&eStarting teleport...'
+  Error: '&cUnable to teleport!'
+  Cooldown: '&cWait %time%s before teleporting again!'
   Delay: '&eTeleporting in %time%s'
-  Searching: '&eSearching for a safe location...'
-  Loading: '&eSafe location found! Teleporting...'
-  Teleport: '&aTeleported! &7X: %x% Y: %y% Z: %z%'
-  Cancelled: '&cTeleport cancelled!'
-  Failed: '&cTeleport failed!'
-  Rejected: '&cTeleport request rejected!'
-  # Overrides for Core result reasons. Missing keys use the generic
-  # Rejected/Cancelled/Failed message; an explicit empty string disables it.
-  # %reason% is the reason code, %detail% is an optional plugin/validation detail,
-  # %time% is remaining cooldown/limit seconds on rejection.
-  Reasons:
-    IS_RTPING: '&cYou are already teleporting!'
-    NO_PERMISSION: '&cYou cannot teleport to that world!'
-    WORLD_DISABLED: '&cRTP is disabled in that world!'
-    COOLDOWN: '&cWait %time%s before teleporting again!'
-    LIMIT: '&cRTP limit reached! Try again in %time%s.'
-    LIMIT_LOCKED: '&cYour RTP limit has been reached!'
-    COOLDOWN_DATA_NOT_READY: '&eYour RTP data is loading. Please wait.'
-    LIMIT_DATA_NOT_READY: '&eYour RTP data is loading. Please wait.'
-    PRICE_ECONOMY: '&cYou cannot afford this teleport!'
-    PRICE_HUNGER: '&cYou do not have enough hunger to teleport!'
-    ECONOMY_UNAVAILABLE: '&cThe economy is currently unavailable!'
-    COMMAND_PERMISSION: '&cYou do not have permission to do that!'
-    INVALID_ARGUMENTS: '&cInvalid RTP command arguments!'
-    INVALID_OPTIONS: '&cInvalid RTP options!'
-    INVALID_WORLD: '&cThat world does not exist!'
-    INVALID_PLAYER: '&cThat player could not be found!'
-    PLAYER_OFFLINE: '&cThat player is offline!'
-    INVALID_LOCATION: '&cThat RTP location is unavailable!'
-    COMMAND_CANCELLED: '&cRTP command cancelled!'
-    MOVED: '&cTeleport cancelled because you moved!'
-    DAMAGED: '&cTeleport cancelled because you took damage!'
-    SETUP_VETO: '&cTeleport preparation cancelled!'
-    PRE_TELEPORT_VETO: '&cTeleport cancelled!'
-    NO_SAFE_LOCATION: '&cNo safe location found!'
-    INVALID_BOUNDS: '&cThe RTP area has invalid bounds!'
-    PAYMENT_FAILED: '&cYour teleport payment failed!'
-    CHUNK_LOAD_FAILED: '&cCould not load the destination!'
-    TELEPORT_REJECTED: '&cThe teleport was rejected by the server!'
-    TELEPORT_ERROR: '&cAn error occurred while teleporting!'
-    INTERNAL_ERROR: '&cAn error prevented your teleport!'
+  Success: '&aTeleported!'
 
 ##Addon MagicStick
 MagicStick:
