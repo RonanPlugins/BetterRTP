@@ -13,6 +13,7 @@ import me.SuperRonanCraft.BetterRTP.references.RTPLogger;
 import me.SuperRonanCraft.BetterRTP.references.WarningHandler;
 import me.SuperRonanCraft.BetterRTP.references.database.DatabaseHandler;
 import me.SuperRonanCraft.BetterRTP.references.depends.DepEconomy;
+import me.SuperRonanCraft.BetterRTP.references.depends.DependencyGuard;
 import me.SuperRonanCraft.BetterRTP.references.depends.DepPlaceholderAPI;
 import me.SuperRonanCraft.BetterRTP.references.file.Files;
 import me.SuperRonanCraft.BetterRTP.references.invs.RTPInventories;
@@ -47,7 +48,6 @@ public class BetterRTP extends JavaPlugin {
     @Getter private final QueueHandler queue = new QueueHandler();
     @Getter private final DatabaseHandler databaseHandler = new DatabaseHandler();
     @Getter private final WarningHandler warningHandler = new WarningHandler();
-    @Getter private boolean PlaceholderAPI;
     @Getter private final RTPLogger rtpLogger = new RTPLogger();
     @Getter private final FoliaHandler foliaHandler = new FoliaHandler();
     @Getter private EditorClient editorBridge;
@@ -55,7 +55,6 @@ public class BetterRTP extends JavaPlugin {
     @Override
     public void onEnable() {
         instance = this;
-        registerDependencies();
         loadAll();
         editorBridge = new EditorClient(
                 this, EditorSchema.load(this, "META-INF/editor-schema.json"),
@@ -67,11 +66,13 @@ public class BetterRTP extends JavaPlugin {
         new Metrics(this);
         listener.registerEvents(this);
         queue.registerEvents(this);
-        try {
-            new DepPlaceholderAPI().register();
-        } catch (NoClassDefFoundError e) {
-            //No placeholder api :(
-        }
+        if (isPlaceholderAPI())
+            DependencyGuard.call("PlaceholderAPI registration",
+                    "Could not register the BetterRTP expansion. Check API compatibility.", false, () -> {
+                        if (!new DepPlaceholderAPI().register())
+                            throw new IllegalStateException("PlaceholderAPI rejected the BetterRTP expansion");
+                        return true;
+                    });
     }
 
     @Override
@@ -84,8 +85,8 @@ public class BetterRTP extends JavaPlugin {
         rtpLogger.unload();
     }
 
-    private void registerDependencies() {
-        PlaceholderAPI = Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI");
+    public boolean isPlaceholderAPI() {
+        return Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI");
     }
 
     @Override
@@ -113,6 +114,7 @@ public class BetterRTP extends JavaPlugin {
     //(Re)Load all plugin systems/files/cache
     private void loadAll() {
         RTP.getOperations().clear();
+        DependencyGuard.reset();
         foliaHandler.load();
         playerDataManager.clear();
         for (org.bukkit.entity.Player player : Bukkit.getOnlinePlayers())

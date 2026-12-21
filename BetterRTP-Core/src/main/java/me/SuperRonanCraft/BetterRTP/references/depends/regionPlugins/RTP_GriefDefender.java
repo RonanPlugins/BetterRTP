@@ -10,17 +10,9 @@ public class RTP_GriefDefender implements RegionPluginCheck {
     // GriefDefender (v1.5.10)
     // https://www.spigotmc.org/resources/griefdefender.68900/
     public boolean check(Location loc) {
-        boolean result = true;
-        if (REGIONPLUGINS.GRIEFDEFENDER.isEnabled())
-            try {
-                for (Claim claim : GriefDefender.getCore().getAllClaims())
-                    if (claim.contains(loc.getBlockX(), loc.getBlockY(), loc.getBlockZ())) {
-                        result = false;
-                        break;
-                    }
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        return result;
+        for (Claim claim : GriefDefender.getCore().getAllClaims())
+            if (claim.contains(loc.getBlockX(), loc.getBlockY(), loc.getBlockZ()))
+                return false;
+        return true;
     }
 }

@@ -2,10 +2,12 @@ package me.SuperRonanCraft.BetterRTP.references.settings;
 
 import lombok.Getter;
 import lombok.Setter;
+import me.SuperRonanCraft.BetterRTP.references.depends.DependencyGuard;
 import me.SuperRonanCraft.BetterRTP.references.depends.regionPlugins.REGIONPLUGINS;
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.references.file.FileOther;
 import org.bukkit.Bukkit;
+import org.bukkit.plugin.Plugin;
 
 import java.util.logging.Level;
 
@@ -18,30 +20,43 @@ public class SoftDepends {
 
     public void registerPlugin(REGIONPLUGINS pl) {
         FileOther.FILETYPE config = BetterRTP.getInstance().getFiles().getType(FileOther.FILETYPE.CONFIG);
-        String pre = "Settings.Respect.";
-        pl.getPlugin().setRespecting(config.getBoolean(pre + pl.getSetting_name()));
-        pl.getPlugin().setEnabled(pl.getPlugin().isRespecting()
-                && isDependencyEnabled(pl));
-        if (pl.getPlugin().isRespecting())
-            debug("Respecting `" + pl.getSetting_name() + "` was " + (pl.getPlugin().enabled ? "SUCCESSFULLY" : "NOT") + " registered");
+        RegionPlugin state = pl.getPlugin();
+        state.setRespecting(config.getBoolean("Settings.Respect." + pl.getSetting_name()));
+        Plugin dependency = state.isRespecting() ? findDependency(pl) : null;
+        state.setDetected(dependency != null);
+        state.setEnabled(dependency != null && dependency.isEnabled());
+        if (state.isRespecting()) {
+            debug("Respecting `" + pl.getSetting_name() + "` was " + (state.isEnabled() ? "SUCCESSFULLY" : "NOT") + " registered");
+            if (dependency == null)
+                DependencyGuard.warnOnce(pl.getSetting_name() + " (not installed)",
+                        "Protection is configured but the plugin is not installed; skipping this hook.", null);
+            else if (!dependency.isEnabled())
+                DependencyGuard.warnOnce(pl.getSetting_name(),
+                        "Protection is configured but the plugin is disabled; rejecting destinations.", null);
+        }
     }
 
-
-
-    private boolean isDependencyEnabled(REGIONPLUGINS pl) {
-        if (Bukkit.getPluginManager().isPluginEnabled(pl.getPluginyml_name()))
-            return true;
-        for (String alias : pl.getPluginyml_aliases())
-            if (Bukkit.getPluginManager().isPluginEnabled(alias))
-                return true;
-        return false;
+    /** Prefer an enabled canonical name or alias; otherwise return the installed disabled plugin. */
+    public static Plugin findDependency(REGIONPLUGINS pl) {
+        Plugin found = Bukkit.getPluginManager().getPlugin(pl.getPluginyml_name());
+        if (found != null && found.isEnabled())
+            return found;
+        for (String alias : pl.getPluginyml_aliases()) {
+            Plugin candidate = Bukkit.getPluginManager().getPlugin(alias);
+            if (candidate != null && candidate.isEnabled())
+                return candidate;
+            if (found == null)
+                found = candidate;
+        }
+        return found;
     }
 
     @Setter
     @Getter
     static public class RegionPlugin {
-        private boolean respecting;
-        private boolean enabled;
+        private volatile boolean respecting;
+        private volatile boolean enabled;
+        private volatile boolean detected;
     }
 
     private void debug(String str) {

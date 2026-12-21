@@ -13,23 +13,16 @@ public class RTP_UltimateClaims implements RegionPluginCheck {
     // Download @ https://songoda.com/product/ultimateclaims-14
     // V1: https://github.com/craftaro/UltimateClaims/commit/e42376975a59874b05e8516eae1545e94775add5
     // V2: https://github.com/craftaro/UltimateClaims/commit/261d83b8712c5ec967f2aa836521c1ff9065ac91
-    public boolean check(Location loc) {
-        boolean result = true;
-        if (REGIONPLUGINS.ULTIMATECLAIMS.isEnabled())
-            try {
-                JavaPlugin ultimateClaimsInstance = JavaPlugin.getPlugin((Class<? extends JavaPlugin>) getPluginMainClass());
+    public boolean check(Location loc) throws ReflectiveOperationException {
+        JavaPlugin ultimateClaimsInstance = JavaPlugin.getPlugin(getPluginMainClass().asSubclass(JavaPlugin.class));
 
-                // Get the ClaimManager
-                Method getClaimManagerMethod = ultimateClaimsInstance.getClass().getMethod("getClaimManager");
-                Object claimManager = getClaimManagerMethod.invoke(ultimateClaimsInstance);
+        // Get the ClaimManager
+        Method getClaimManagerMethod = ultimateClaimsInstance.getClass().getMethod("getClaimManager");
+        Object claimManager = getClaimManagerMethod.invoke(ultimateClaimsInstance);
 
-                // Get the claim based on the chunk
-                Method hasClaimMethod = claimManager.getClass().getMethod("hasClaim", Chunk.class);
-                return Boolean.FALSE.equals(hasClaimMethod.invoke(claimManager, loc.getChunk()));
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        return result;
+        // Get the claim based on the chunk
+        Method hasClaimMethod = claimManager.getClass().getMethod("hasClaim", Chunk.class);
+        return Boolean.FALSE.equals(hasClaimMethod.invoke(claimManager, loc.getChunk()));
     }
 
     private Class<?> getPluginMainClass() throws ClassNotFoundException {

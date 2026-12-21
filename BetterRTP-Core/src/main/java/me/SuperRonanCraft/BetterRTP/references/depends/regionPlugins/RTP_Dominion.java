@@ -7,15 +7,9 @@ public class RTP_Dominion implements RegionPluginCheck {
 
     @Override
     public boolean check(Location loc) {
-        if (!REGIONPLUGINS.DOMINION.isEnabled())
-            return true;
-        try {
-            DominionAPI api = DominionAPI.getInstance();
-            // An unavailable API cannot establish that a destination is unclaimed.
-            return api != null && api.getDominion(loc) == null;
-        } catch (Exception | LinkageError e) {
-            e.printStackTrace();
-            return false;
-        }
+        DominionAPI api = DominionAPI.getInstance();
+        if (api == null)
+            throw new IllegalStateException("Dominion API is unavailable");
+        return api.getDominion(loc) == null;
     }
 }

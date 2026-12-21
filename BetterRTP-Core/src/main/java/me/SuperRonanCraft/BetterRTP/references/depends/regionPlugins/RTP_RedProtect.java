@@ -10,13 +10,6 @@ public class RTP_RedProtect implements RegionPluginCheck {
     // RedProtect (v7.7.2)
     // https://www.spigotmc.org/resources/redprotect.15841/
     public boolean check(Location loc) {
-        boolean result = true;
-        if (REGIONPLUGINS.REDPROTECT.isEnabled())
-            try {
-                result = RedProtect.get().getAPI().getRegion(loc) == null;
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        return result;
+        return RedProtect.get().getAPI().getRegion(loc) == null;
     }
 }

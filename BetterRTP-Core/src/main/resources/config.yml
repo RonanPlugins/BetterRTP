@@ -5,6 +5,9 @@ Language-File: 'en.yml'
 
 Settings:
   Respect:
+    ## An enabled, installed protection plugin must confirm that a location is safe.
+    ## If its API fails or the plugin becomes disabled, BetterRTP rejects the candidate.
+    ## Configured hooks for plugins that are not installed are skipped with a console warning.
     ## Respect Dominion claims (https://github.com/LunaDeerMC/Dominion)
     Dominion: false
     ## Respect MinePlots plots (https://builtbybit.com/resources/mineplots.21646/)

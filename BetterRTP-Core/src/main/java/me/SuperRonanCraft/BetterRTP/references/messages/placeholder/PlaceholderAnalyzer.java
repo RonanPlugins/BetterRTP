@@ -10,6 +10,7 @@ import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.player.commands.RTPCommand;
 import me.SuperRonanCraft.BetterRTP.references.PermissionCheck;
 import me.SuperRonanCraft.BetterRTP.references.PermissionNode;
+import me.SuperRonanCraft.BetterRTP.references.depends.DependencyGuard;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.worlds.RTPWorld;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.worlds.WorldPlayer;
 import me.clip.placeholderapi.PlaceholderAPI;
@@ -94,14 +95,13 @@ public class PlaceholderAnalyzer {
     }
 
     private static String papi(Player player, String str) {
-        //Papi
-        if (BetterRTP.getInstance().isPlaceholderAPI())
-            try {
-                str = PlaceholderAPI.setPlaceholders(player, str);
-            } catch (Exception e) {
-                //Something went wrong with PAPI
-            }
-        return str;
+        if (!BetterRTP.getInstance().isPlaceholderAPI())
+            return str;
+        return DependencyGuard.call("PlaceholderAPI messages",
+                "Could not resolve external placeholders; leaving the message unchanged.", str, () -> {
+                    String resolved = PlaceholderAPI.setPlaceholders(player, str);
+                    return resolved == null ? str : resolved;
+                });
     }
 
     private static String ints(String str, int num) {
