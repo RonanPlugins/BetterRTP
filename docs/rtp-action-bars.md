@@ -5,11 +5,21 @@ BetterRTP Core can show its existing translated teleport messages in chat, in th
 ```yaml
 MessageDisplay:
   Enabled: true
-  Success: BOTH
-  Error: BOTH
-  Cooldown: BOTH
-  Status: CHAT
-  Delay: BOTH
+  Success:
+    Chat: true
+    ActionBar: true
+  Error:
+    Chat: true
+    ActionBar: true
+  Cooldown:
+    Chat: true
+    ActionBar: true
+  Status:
+    Chat: true
+    ActionBar: false
+  Delay:
+    Chat: true
+    ActionBar: true
   DelayMessages:
     - 5: '&eTeleporting in %time%s'
     - 4: '&eTeleporting in %time%s'
@@ -18,12 +28,16 @@ MessageDisplay:
     - 1: '&eTeleporting in %time%s'
 ```
 
-## Display modes
+## Display options
 
-- `CHAT`: the original chat message.
-- `ACTIONBAR`: the same language message above the hotbar instead of in chat.
-- `BOTH`: the same message in both places.
-- `DISABLED` is an alias for `CHAT`. Set `Enabled: false` to make all categories chat-only and stop countdown warnings. Unrecognized modes fall back to chat.
+| Chat | ActionBar | Behavior |
+| --- | --- | --- |
+| `true` | `false` | Original chat message only. |
+| `false` | `true` | Same language message above the hotbar instead of in chat. |
+| `true` | `true` | Same message in both places. |
+| `false` | `false` | Chat-only fallback. |
+
+Set `Enabled: false` to make all categories chat-only and stop countdown warnings. Existing title chat suppression remains respected.
 
 Console and other non-player recipients always use chat/output. Older or incompatible server APIs automatically fall back to chat, including if an optional action-bar API fails at runtime. Existing title `SendMessage: false` options still suppress chat for their corresponding messages; action bars are independent of titles. The existing status-message option still controls loading messages.
 
@@ -45,7 +59,7 @@ Help, usage instructions, reloads, admin feedback and unrelated Addons messages 
 
 `DelayMessages` is the only text configured here. It is a list of optional **action-bar-only** messages at specified seconds remaining in the actual accepted delay. The initial action bar uses the translated `Messages.Delay` unless a checkpoint matches the initial delay exactly. Chat (when selected) receives the original translated delay message once, never each checkpoint.
 
-- Set `Delay: CHAT` to disable countdown action bars, or `DelayMessages: []` to keep only the original translated message at the start.
+- Set `Delay.ActionBar: false` to disable countdown action bars, or `DelayMessages: []` to keep only the original translated message at the start.
 - Checkpoints above the requested delay are skipped; lower checkpoints are scheduled at the corresponding remaining time. Positive integer keys only; duplicate keys use the last value, and a blank entry removes that checkpoint.
 - Custom checkpoints support `%time%` (seconds remaining), `%player%`, colors and available PlaceholderAPI placeholders.
 - Instant/bypassed RTP does not start a countdown. No additional time is added to Core's actual delay. The scheduler cancels pending warnings with the operation, and clears the last displayed delay line before searching or on movement/damage cancellation.
@@ -55,11 +69,21 @@ For action-bar-only success, delay, and cooldown with errors retained in chat, f
 ```yaml
 MessageDisplay:
   Enabled: true
-  Success: ACTIONBAR
-  Error: CHAT
-  Cooldown: ACTIONBAR
-  Status: CHAT
-  Delay: ACTIONBAR
+  Success:
+    Chat: false
+    ActionBar: true
+  Error:
+    Chat: true
+    ActionBar: false
+  Cooldown:
+    Chat: false
+    ActionBar: true
+  Status:
+    Chat: true
+    ActionBar: false
+  Delay:
+    Chat: false
+    ActionBar: true
   DelayMessages:
     - 30: '&eTeleporting in 30 seconds.'
     - 10: '&e10 seconds remaining!'

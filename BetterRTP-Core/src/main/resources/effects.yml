@@ -31,15 +31,25 @@ Titles:
     Subtitle: '&cFailed! No safe spots located'
     SendMessage: true
 ## Display existing messages from your selected language file.
-## CHAT = chat only, ACTIONBAR = action bar only, BOTH = both.
-## Unsupported action bars fall back to chat. Enabled: false uses chat only.
+## Enable chat, action bar, or both for each category.
+## If both are false, action bars are unsupported, or Enabled is false, use chat.
 MessageDisplay:
   Enabled: true
-  Success: BOTH
-  Error: BOTH
-  Cooldown: BOTH
-  Status: CHAT # Searching/Loading
-  Delay: BOTH
+  Success:
+    Chat: true
+    ActionBar: true
+  Error:
+    Chat: true
+    ActionBar: true
+  Cooldown:
+    Chat: true
+    ActionBar: true
+  Status: # Searching/Loading
+    Chat: true
+    ActionBar: false
+  Delay:
+    Chat: true
+    ActionBar: true
   # Optional action-bar text at the indicated seconds REMAINING.
   # Chat receives only the original translated delay message, not every tick.
   # Leave [] to use only the translated delay message at the start.

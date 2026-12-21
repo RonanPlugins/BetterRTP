@@ -11,7 +11,6 @@ import org.bukkit.entity.Player;
 
 import java.util.Collections;
 import java.util.EnumMap;
-import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -28,15 +27,15 @@ public final class RTPEffect_ActionBar {
     private final Map<Integer, String> delay;
 
     public enum Category {
-        SUCCESS("Success", Mode.BOTH), ERROR("Error", Mode.BOTH), COOLDOWN("Cooldown", Mode.BOTH),
-        STATUS("Status", Mode.CHAT), DELAY("Delay", Mode.BOTH);
+        SUCCESS("Success", true), ERROR("Error", true), COOLDOWN("Cooldown", true),
+        STATUS("Status", false), DELAY("Delay", true);
 
         private final String key;
-        private final Mode defaultMode;
+        private final boolean defaultActionBar;
 
-        Category(String key, Mode defaultMode) {
+        Category(String key, boolean defaultActionBar) {
             this.key = key;
-            this.defaultMode = defaultMode;
+            this.defaultActionBar = defaultActionBar;
         }
     }
 
@@ -46,15 +45,11 @@ public final class RTPEffect_ActionBar {
 
     private RTPEffect_ActionBar(YamlConfiguration config) {
         for (Category category : Category.values()) {
-            String value = config.getString(PATH + category.key, category.defaultMode.name());
-            try {
-                String normalized = value.trim().toUpperCase(Locale.ROOT);
-                modes.put(category, "DISABLED".equals(normalized) ? Mode.CHAT : Mode.valueOf(normalized));
-            } catch (IllegalArgumentException invalid) {
-                modes.put(category, Mode.CHAT);
-                BetterRTP.getInstance().getLogger().warning("Invalid " + PATH + category.key
-                        + ": " + value + "; using CHAT.");
-            }
+            String path = PATH + category.key + ".";
+            boolean chat = config.getBoolean(path + "Chat", true);
+            boolean actionBar = config.getBoolean(path + "ActionBar", category.defaultActionBar);
+            // If neither is enabled, keep chat as the safe fallback.
+            modes.put(category, actionBar ? (chat ? Mode.BOTH : Mode.ACTIONBAR) : Mode.CHAT);
         }
         Map<Integer, String> warnings = new TreeMap<>(Collections.reverseOrder());
         for (Map<?, ?> map : config.getMapList(PATH + "DelayMessages")) {
