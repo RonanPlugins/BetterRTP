@@ -6,6 +6,7 @@ import io.github.larslewerenz.spigottesting.OffMainThread;
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_TeleportPostEvent;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_TeleportPreEvent;
+import me.SuperRonanCraft.BetterRTP.references.depends.DepEssentials;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
@@ -107,6 +108,13 @@ class BetterRTPCompatibilityTest {
             bot.chat("/rtp");
             RTP_TeleportPostEvent event = awaitTeleport(teleports, bot);
             assertSafeDestination(event, bot);
+            // Bukkit may swallow listener exceptions; call the optional hook directly on
+            // this Essentials-free server to catch class-linkage regressions.
+            sync(() -> {
+                assertNull(Bukkit.getPluginManager().getPlugin("Essentials"));
+                assertDoesNotThrow(() -> DepEssentials.setBackLocation(bot.player(), event.getOldLocation()));
+                return null;
+            });
             await(() -> !plugin.getRTP().getOperations().contains(bot.player().getUniqueId()), "request cleanup");
             bot.chat("/rtp");
             bot.awaitMessage("can't rtp for another");
