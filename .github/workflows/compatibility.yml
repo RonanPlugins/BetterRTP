@@ -8,17 +8,44 @@ on:
         type: boolean
         required: true
         default: false
+      warm_cache_only:
+        description: 'Prepare reusable caches without launching test servers'
+        type: boolean
+        default: false
+  # Default-branch caches can be restored by future PRs. Only warm when inputs to
+  # provisioning change, not on every BetterRTP source change or release.
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/compatibility.yml'
+      - 'tests/compatibility/build.gradle.kts'
+      - 'tests/compatibility/settings.gradle.kts'
+      - 'tests/compatibility/gradle.properties'
+      - 'tests/compatibility/gradle/wrapper/**'
+      - 'tests/compatibility/versions.txt'
+      - 'tests/folia/run.py'
+      - 'tests/folia/versions.txt'
+      - 'tests/folia/package.json'
+      - 'tests/folia/package-lock.json'
+      - 'tests/folia/fixture/pom.xml'
 
 permissions:
   contents: read
 
 jobs:
   matrix:
-    if: inputs.accept_eula
+    if: github.event_name == 'push' || inputs.warm_cache_only || inputs.accept_eula
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     outputs:
       targets: ${{ steps.targets.outputs.targets }}
       folia: ${{ steps.targets.outputs.folia }}
+      live_tests: ${{ steps.targets.outputs.live_tests }}
+      gradle_key: ${{ steps.keys.outputs.gradle_key }}
+      tools_key: ${{ steps.keys.outputs.tools_key }}
+      buildtools_key: ${{ steps.keys.outputs.buildtools_key }}
+      proxy_key: ${{ steps.keys.outputs.proxy_key }}
+      server_prefix: ${{ steps.keys.outputs.server_prefix }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -26,28 +53,214 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tests/folia/package-lock.json
+      # Use explicit shared keys instead of the per-job Gradle action caches.
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: true
+      - name: Compute shared cache keys
+        id: keys
+        env:
+          GRADLE_KEY: compatibility-gradle-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tests/compatibility/build.gradle.kts', 'tests/compatibility/settings.gradle.kts', 'tests/compatibility/gradle.properties', 'tests/compatibility/gradle/wrapper/gradle-wrapper.properties') }}
+          # Refresh the shared tools when a framework or supported-version input changes.
+          TOOLS_KEY: compatibility-tools-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tests/compatibility/build.gradle.kts', 'tests/compatibility/versions.txt') }}
+          BUILDTOOLS_KEY: compatibility-buildtools-maven-v1-${{ runner.os }}-${{ runner.arch }}-0.9.0
+          PROXY_KEY: compatibility-folia-proxy-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tests/folia/run.py') }}
+          SERVER_PREFIX: compatibility-server-v2-${{ runner.os }}-${{ runner.arch }}-0.9.0
+        run: |
+          printf 'gradle_key=%s\ntools_key=%s\nbuildtools_key=%s\nproxy_key=%s\nserver_prefix=%s\n' \
+            "$GRADLE_KEY" "$TOOLS_KEY" "$BUILDTOOLS_KEY" "$PROXY_KEY" "$SERVER_PREFIX" >> "$GITHUB_OUTPUT"
+      - name: Restore shared Gradle dependencies
+        uses: actions/cache/restore@v4
+        id: gradle-cache
+        with:
+          path: |
+            ~/.gradle/wrapper/dists
+            ~/.gradle/caches/modules-2
+          key: ${{ steps.keys.outputs.gradle_key }}
+          restore-keys: |
+            compatibility-gradle-v1-${{ runner.os }}-${{ runner.arch }}-
+      - name: Restore shared BuildTools and ViaProxy
+        id: tools-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.gradle/caches/spigot-testing/BuildTools.jar
+            ~/.gradle/caches/spigot-testing/viaproxy
+          key: ${{ steps.keys.outputs.tools_key }}
+      - name: Restore isolated BuildTools Maven repository
+        if: github.ref == 'refs/heads/master'
+        id: buildtools-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/betterrtp-buildtools-maven/repository
+          key: ${{ steps.keys.outputs.buildtools_key }}
+      - name: Restore the shared Folia proxy
+        id: proxy-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/betterrtp-folia/ViaProxy-*.jar
+          key: ${{ steps.keys.outputs.proxy_key }}
       - name: Build the release JAR once and run unit tests
         run: |
           mvn -B -pl :BetterRTP clean verify
           mvn -B -f tests/editor/pom.xml verify
-      - uses: actions/upload-artifact@v4
+      - name: Prepare shared Spigot and Paper dependencies
+        working-directory: tests/compatibility
+        run: |
+          tools="$HOME/.gradle/caches/spigot-testing"
+          mkdir -p "$tools"
+          if [ ! -s "$tools/BuildTools.jar" ]; then
+            curl --fail --location --retry 4 --retry-delay 5 --retry-all-errors \
+              --connect-timeout 20 --max-time 180 \
+              https://hub.spigotmc.org/jenkins/job/BuildTools/lastSuccessfulBuild/artifact/target/BuildTools.jar \
+              -o "$tools/BuildTools.jar.part"
+            unzip -tq "$tools/BuildTools.jar.part"
+            mv "$tools/BuildTools.jar.part" "$tools/BuildTools.jar"
+          fi
+          artifacts=(../../dist/BetterRTP-*.jar)
+          test "${#artifacts[@]}" -eq 1
+          test -f "${artifacts[0]}"
+          ./gradlew --no-daemon prepareCompatibilityDependencies --console=plain \
+            "-PbetterrtpJar=$(realpath "${artifacts[0]}")" \
+            -PspigotTesting.versions= -PspigotTesting.paperVersions=
+          # Gradle's dependency cache is relocatable; process lock/GC state is not.
+          find "$HOME/.gradle/caches/modules-2" -type f \
+            \( -name '*.lock' -o -name 'gc.properties' \) -delete
+      - name: Save shared Gradle dependencies before the matrix starts
+        if: steps.gradle-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
         with:
-          name: plugin-under-test
-          path: dist/BetterRTP-*.jar
-          if-no-files-found: error
-          retention-days: 14
+          path: |
+            ~/.gradle/wrapper/dists
+            ~/.gradle/caches/modules-2
+          key: ${{ steps.keys.outputs.gradle_key }}
+      - name: Save shared tools before the matrix starts
+        if: steps.tools-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.gradle/caches/spigot-testing/BuildTools.jar
+            ~/.gradle/caches/spigot-testing/viaproxy
+          key: ${{ steps.keys.outputs.tools_key }}
+      # Seed common Maven plugins/libraries from real, representative BuildTools builds.
+      # The isolated repository is never restored into the production Maven build.
+      # Only master seeds it; PR jobs can restore that cache, or fall back to building
+      # their own target when no seed exists. Representative JARs are saved separately.
+      - name: Seed shared BuildTools Maven dependencies
+        if: github.ref == 'refs/heads/master' && steps.buildtools-cache.outputs.cache-hit != 'true'
+        id: seed
+        working-directory: tests/compatibility
+        run: |
+          repo="$HOME/.cache/betterrtp-buildtools-maven/repository"
+          mkdir -p "$repo"
+          export MAVEN_OPTS="${MAVEN_OPTS:-} -Dmaven.repo.local=$repo"
+          for version in 1.8.8 1.20.6; do
+            if ! grep -Fxq "$version" versions.txt; then
+              continue
+            fi
+            # A failed seed never marks the server cached. Independent warm jobs can retry.
+            if ./gradlew --no-daemon prepareCompatibilityTarget --console=plain --max-workers=1 \
+              "-PspigotTesting.versions=$version" -PspigotTesting.paperVersions= &&
+              test -s "$HOME/.gradle/caches/spigot-testing/servers/spigot-$version.jar"; then
+              echo "seed_${version//./_}=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "::warning::BuildTools seed failed for $version; its matrix job will retry provisioning."
+            fi
+          done
+          # Do not share cached remote transfer failures.
+          find "$repo" -type f -name '*.lastUpdated' -delete
+          if [ -n "$(find "$repo" -type f -name '*.jar' -print -quit)" ]; then
+            echo "dependencies=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::BuildTools did not populate the isolated Maven repository; no seed cache saved."
+          fi
+      - name: Save isolated BuildTools dependencies
+        if: steps.seed.outputs.dependencies == 'true' && (steps.seed.outputs.seed_1_8_8 == 'true' || steps.seed.outputs.seed_1_20_6 == 'true')
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/betterrtp-buildtools-maven/repository
+          key: ${{ steps.keys.outputs.buildtools_key }}
+      - name: Save the legacy seed server
+        if: steps.seed.outputs.seed_1_8_8 == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.gradle/caches/spigot-testing/servers/spigot-1.8.8.jar
+            ~/.gradle/caches/spigot-testing/versions/1.8.8.json
+            ~/.gradle/caches/spigot-testing/paper/versions/1.8.8.json
+            ~/.gradle/caches/spigot-testing/paper/builds/1.8.8-latest.json
+          key: ${{ steps.keys.outputs.server_prefix }}-spigot-1.8.8
+      - name: Save the modern seed server
+        if: steps.seed.outputs.seed_1_20_6 == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.gradle/caches/spigot-testing/servers/spigot-1.20.6.jar
+            ~/.gradle/caches/spigot-testing/versions/1.20.6.json
+            ~/.gradle/caches/spigot-testing/paper/versions/1.20.6.json
+            ~/.gradle/caches/spigot-testing/paper/builds/1.20.6-latest.json
+          key: ${{ steps.keys.outputs.server_prefix }}-spigot-1.20.6
+      - name: Prepare Folia proxy, bot dependencies and fixture once
+        run: |
+          python3 tests/folia/run.py --prepare-proxy
+          npm ci --prefix tests/folia --no-audit --no-fund
+          mvn -B -f tests/folia/fixture/pom.xml clean package
+      - name: Save the verified shared Folia proxy
+        if: steps.proxy-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/betterrtp-folia/ViaProxy-*.jar
+          key: ${{ steps.keys.outputs.proxy_key }}
       - id: targets
+        env:
+          LIVE_TESTS: ${{ github.event_name == 'workflow_dispatch' && inputs.accept_eula && !inputs.warm_cache_only }}
         run: |
           python3 - <<'PY'
           import json, os
           from pathlib import Path
           versions = [line.split('#')[0].strip() for line in Path('tests/compatibility/versions.txt').read_text().splitlines()]
-          targets = [{'server': server, 'version': version} for server in ['spigot', 'paper'] for version in versions if version]
+          targets = [{'server': server, 'version': version} for version in versions if version for server in ['spigot', 'paper']]
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write('targets=' + json.dumps({'include': targets}) + '\n')
               folia = [line.split('#')[0].strip() for line in Path('tests/folia/versions.txt').read_text().splitlines()]
               output.write('folia=' + json.dumps([v for v in folia if v]) + '\n')
+              output.write('live_tests=' + os.environ['LIVE_TESTS'] + '\n')
           PY
+      - uses: actions/upload-artifact@v4
+        if: steps.targets.outputs.live_tests == 'true'
+        with:
+          name: plugin-under-test
+          path: dist/BetterRTP-*.jar
+          if-no-files-found: error
+          retention-days: 14
+      - name: Bundle the Folia fixture and installed bot packages
+        if: steps.targets.outputs.live_tests == 'true'
+        run: |
+          mkdir -p tests/folia/build/ci-support
+          cp tests/folia/fixture/target/folia-fixture-1.0.jar tests/folia/build/ci-support/fixture.jar
+          # A tar archive preserves executable bits and npm's symlinks.
+          tar -czf tests/folia/build/ci-support/node_modules.tar.gz -C tests/folia node_modules
+      - uses: actions/upload-artifact@v4
+        if: steps.targets.outputs.live_tests == 'true'
+        with:
+          name: folia-ci-support
+          path: tests/folia/build/ci-support/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Upload BuildTools seed logs
+        if: always() && steps.seed.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: buildtools-seed-logs
+          path: ~/.gradle/caches/spigot-testing/work/buildtools-*.log
+          if-no-files-found: ignore
+          retention-days: 14
 
   compatibility:
     needs: matrix
@@ -56,7 +269,8 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      max-parallel: 4
+      # Cold cache prewarming is deliberately less aggressive than live testing.
+      max-parallel: ${{ needs.matrix.outputs.live_tests == 'true' && 8 || 4 }}
       matrix: ${{ fromJson(needs.matrix.outputs.targets) }}
     steps:
       - uses: actions/checkout@v4
@@ -64,18 +278,72 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: true
+      - name: Restore shared Gradle dependencies
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.gradle/wrapper/dists
+            ~/.gradle/caches/modules-2
+          key: ${{ needs.matrix.outputs.gradle_key }}
+          restore-keys: |
+            compatibility-gradle-v1-${{ runner.os }}-${{ runner.arch }}-
+      - name: Restore shared BuildTools and ViaProxy
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.gradle/caches/spigot-testing/BuildTools.jar
+            ~/.gradle/caches/spigot-testing/viaproxy
+          key: ${{ needs.matrix.outputs.tools_key }}
+      - name: Restore the common BuildTools Maven dependencies
+        if: matrix.server == 'spigot'
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/betterrtp-buildtools-maven/repository
+          key: ${{ needs.matrix.outputs.buildtools_key }}
+      - name: Restore only the selected server JAR and version metadata
+        uses: actions/cache/restore@v4
+        id: server-cache
+        with:
+          path: |
+            ~/.gradle/caches/spigot-testing/servers/${{ matrix.server }}-${{ matrix.version }}.jar
+            ~/.gradle/caches/spigot-testing/versions/${{ matrix.version }}.json
+            ~/.gradle/caches/spigot-testing/paper/versions/${{ matrix.version }}.json
+            ~/.gradle/caches/spigot-testing/paper/builds/${{ matrix.version }}-latest.json
+          key: ${{ needs.matrix.outputs.server_prefix }}-${{ matrix.server }}-${{ matrix.version }}
+      - name: Provision the selected server and its Java toolchain
+        working-directory: tests/compatibility
+        env:
+          SERVER: ${{ matrix.server }}
+          MC_VERSION: ${{ matrix.version }}
+        run: |
+          spigot_versions=""
+          paper_versions=""
+          if [ "$SERVER" = spigot ]; then spigot_versions="$MC_VERSION"; else paper_versions="$MC_VERSION"; fi
+          export MAVEN_OPTS="${MAVEN_OPTS:-} -Dmaven.repo.local=$HOME/.cache/betterrtp-buildtools-maven/repository"
+          ./gradlew prepareCompatibilityTarget --console=plain \
+            "-PspigotTesting.versions=$spigot_versions" \
+            "-PspigotTesting.paperVersions=$paper_versions"
+          test -s "$HOME/.gradle/caches/spigot-testing/servers/$SERVER-$MC_VERSION.jar"
+      - name: Save successfully provisioned server before running any tests
+        if: steps.server-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.gradle/caches/spigot-testing/servers/${{ matrix.server }}-${{ matrix.version }}.jar
+            ~/.gradle/caches/spigot-testing/versions/${{ matrix.version }}.json
+            ~/.gradle/caches/spigot-testing/paper/versions/${{ matrix.version }}.json
+            ~/.gradle/caches/spigot-testing/paper/builds/${{ matrix.version }}-latest.json
+          key: ${{ needs.matrix.outputs.server_prefix }}-${{ matrix.server }}-${{ matrix.version }}
       - uses: actions/download-artifact@v4
+        if: needs.matrix.outputs.live_tests == 'true'
         with:
           name: plugin-under-test
           path: tests/compatibility/build/input
-      - name: Cache server distributions
-        uses: actions/cache@v4
-        with:
-          path: ~/.gradle/caches/spigot-testing
-          key: spigot-testing-0.9.0-${{ runner.os }}-${{ matrix.server }}-${{ matrix.version }}
       - name: Run server tests against the Maven release artifact
+        if: needs.matrix.outputs.live_tests == 'true'
         working-directory: tests/compatibility
         env:
           SERVER: ${{ matrix.server }}
@@ -87,19 +355,20 @@ jobs:
           artifacts=(build/input/BetterRTP-*.jar)
           test "${#artifacts[@]}" -eq 1
           test -f "${artifacts[0]}"
+          export MAVEN_OPTS="${MAVEN_OPTS:-} -Dmaven.repo.local=$HOME/.cache/betterrtp-buildtools-maven/repository"
           ./gradlew serverTest --continue --console=plain \
             -PspigotTesting.acceptEula=true \
             "-PbetterrtpJar=${artifacts[0]}" \
             "-PspigotTesting.versions=$spigot_versions" \
             "-PspigotTesting.paperVersions=$paper_versions"
       - name: Require complete test results
-        if: always()
+        if: always() && needs.matrix.outputs.live_tests == 'true'
         env:
           SERVER: ${{ matrix.server }}
           MC_VERSION: ${{ matrix.version }}
         run: python3 tests/compatibility/summarize.py --server "$SERVER" --version "$MC_VERSION"
-      - name: Upload test reports and startup failures
-        if: always()
+      - name: Upload test reports and startup/provisioning failures
+        if: always() && (needs.matrix.outputs.live_tests == 'true' || failure())
         uses: actions/upload-artifact@v4
         with:
           name: compatibility-${{ matrix.server }}-${{ matrix.version }}
@@ -118,12 +387,50 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 4
       matrix:
         version: ${{ fromJson(needs.matrix.outputs.folia) }}
     steps:
       - uses: actions/checkout@v4
+      - name: Restore the shared Folia proxy
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/betterrtp-folia/ViaProxy-*.jar
+          key: ${{ needs.matrix.outputs.proxy_key }}
+      - name: Resolve the official Folia build and checksum
+        id: plan
+        env:
+          MC_VERSION: ${{ matrix.version }}
+        run: |
+          python3 tests/folia/run.py --version "$MC_VERSION" \
+            --write-cache-plan "$RUNNER_TEMP/folia-plan.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          plan = json.loads((Path(os.environ['RUNNER_TEMP']) / 'folia-plan.json').read_text())
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f"build={plan['build']}\nsha256={plan['sha256']}\n")
+          PY
+      - name: Restore the exact official Folia server build
+        uses: actions/cache/restore@v4
+        id: folia-cache
+        with:
+          path: ~/.cache/betterrtp-folia/folia-${{ matrix.version }}-${{ steps.plan.outputs.build }}.jar
+          key: compatibility-folia-v2-${{ runner.os }}-${{ runner.arch }}-${{ matrix.version }}-${{ steps.plan.outputs.build }}-${{ steps.plan.outputs.sha256 }}
+      - name: Provision the verified Folia server JAR
+        env:
+          MC_VERSION: ${{ matrix.version }}
+        run: |
+          python3 tests/folia/run.py --version "$MC_VERSION" \
+            --cache-plan "$RUNNER_TEMP/folia-plan.json" --prepare-cache
+      - name: Save verified Folia build before running any tests
+        if: steps.folia-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/betterrtp-folia/folia-${{ matrix.version }}-${{ steps.plan.outputs.build }}.jar
+          key: compatibility-folia-v2-${{ runner.os }}-${{ runner.arch }}-${{ matrix.version }}-${{ steps.plan.outputs.build }}-${{ steps.plan.outputs.sha256 }}
       - uses: actions/setup-java@v4
+        if: needs.matrix.outputs.live_tests == 'true'
         with:
           distribution: temurin
           java-version: |
@@ -131,30 +438,35 @@ jobs:
             21
             25
       - uses: actions/setup-node@v4
+        if: needs.matrix.outputs.live_tests == 'true'
         with:
           node-version: '22'
-          cache: npm
-          cache-dependency-path: tests/folia/package-lock.json
       - uses: actions/download-artifact@v4
+        if: needs.matrix.outputs.live_tests == 'true'
         with:
           name: plugin-under-test
           path: tests/folia/build/input
-      - uses: actions/cache@v4
+      - uses: actions/download-artifact@v4
+        if: needs.matrix.outputs.live_tests == 'true'
         with:
-          path: ~/.cache/betterrtp-folia
-          key: folia-${{ runner.os }}-${{ matrix.version }}
-      - name: Install pinned bot test runner
-        run: npm ci --prefix tests/folia --no-audit --no-fund
+          name: folia-ci-support
+          path: tests/folia/build/ci-support
+      - name: Unpack the already installed bot dependencies
+        if: needs.matrix.outputs.live_tests == 'true'
+        run: tar -xzf tests/folia/build/ci-support/node_modules.tar.gz -C tests/folia
       - name: Run Folia integration tests
+        if: needs.matrix.outputs.live_tests == 'true'
         env:
           MC_VERSION: ${{ matrix.version }}
         run: |
           artifacts=(tests/folia/build/input/BetterRTP-*.jar)
           test "${#artifacts[@]}" -eq 1
           test -f "${artifacts[0]}"
-          python3 tests/folia/run.py --accept-eula --version "$MC_VERSION" --jar "${artifacts[0]}"
+          python3 tests/folia/run.py --accept-eula --version "$MC_VERSION" --jar "${artifacts[0]}" \
+            --fixture-jar tests/folia/build/ci-support/fixture.jar \
+            --cache-plan "$RUNNER_TEMP/folia-plan.json"
       - name: Upload Folia reports and server logs
-        if: always()
+        if: always() && needs.matrix.outputs.live_tests == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: folia-${{ matrix.version }}

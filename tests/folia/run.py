@@ -13,6 +13,7 @@ import signal
 import socket
 import subprocess
 import sys
+import tempfile
 import urllib.request
 import xml.etree.ElementTree as ET
 
@@ -60,7 +61,61 @@ def free_port():
         return s.getsockname()[1]
 
 
-def run_target(version, jar, cache):
+def latest_server(version):
+    builds = json.loads(fetch(f'{API}/versions/{version}/builds'))
+    available = [b for b in builds if 'server:default' in b.get('downloads', {})]
+    if not available:
+        raise RuntimeError(f'No downloadable official Folia build for {version}')
+    build = max(available, key=lambda b: b['id'])
+    download = build['downloads']['server:default']
+    return {'version': version, 'build': build['id'], 'channel': build.get('channel'),
+            'sha256': download['checksums']['sha256'], 'url': download['url']}
+
+
+def cached_download(cache, name, url, checksum):
+    if not re.fullmatch(r'[0-9a-f]{64}', checksum):
+        raise RuntimeError(f'Invalid SHA-256 for {name}')
+    cached = cache / name
+    if cached.is_file() and digest(cached) == checksum:
+        return cached
+    # A partial/invalid download must not become a reusable cache entry.
+    fd, partial_name = tempfile.mkstemp(prefix=name + '.', suffix='.part', dir=cache)
+    os.close(fd)
+    partial = Path(partial_name)
+    try:
+        partial.write_bytes(fetch(url))
+        if digest(partial) != checksum:
+            raise RuntimeError(f'SHA-256 verification failed for {name}')
+        partial.replace(cached)
+    finally:
+        partial.unlink(missing_ok=True)
+    return cached
+
+
+def server_jar(cache, plan):
+    return cached_download(cache, f'folia-{plan["version"]}-{plan["build"]}.jar',
+                           plan['url'], plan['sha256'])
+
+
+def proxy_jar(cache):
+    return cached_download(cache, f'ViaProxy-{VIA_VERSION}.jar',
+                           f'https://github.com/ViaVersion/ViaProxy/releases/download/v{VIA_VERSION}/ViaProxy-{VIA_VERSION}.jar',
+                           VIA_SHA256)
+
+
+def server_plan(path, selected):
+    if not path:
+        return None
+    if len(selected) != 1:
+        raise ValueError('A cache plan must correspond to exactly one selected version')
+    plan = json.loads(path.read_text())
+    if (plan['version'] != selected[0] or type(plan['build']) is not int
+            or not re.fullmatch(r'[0-9a-f]{64}', plan['sha256'])):
+        raise ValueError('Cache plan does not match the selected Folia version')
+    return plan
+
+
+def run_target(version, jar, fixture, cache, plan=None):
     target = ROOT / 'build' / version
     if target.exists():
         shutil.rmtree(target)
@@ -69,18 +124,9 @@ def run_target(version, jar, cache):
     result = {'version': version, 'status': 'PROVISIONING FAILURE', 'plugin_sha256': digest(jar),
               'passed': 0, 'failed': 0, 'skipped': 0, 'timestamp': datetime.datetime.now(datetime.timezone.utc).isoformat()}
     try:
-        builds = json.loads(fetch(f'{API}/versions/{version}/builds'))
-        available = [b for b in builds if 'server:default' in b.get('downloads', {})]
-        if not available:
-            raise RuntimeError(f'No downloadable official Folia build for {version}')
-        build = max(available, key=lambda b: b['id'])
-        download = build['downloads']['server:default']
-        result.update(server_build=build['id'], channel=build.get('channel'), server_sha256=download['checksums']['sha256'])
-        cached = cache / f'folia-{version}-{build["id"]}.jar'
-        if not cached.exists() or digest(cached) != result['server_sha256']:
-            cached.write_bytes(fetch(download['url']))
-        if digest(cached) != result['server_sha256']:
-            raise RuntimeError('Server SHA-256 verification failed')
+        plan = plan or latest_server(version)
+        result.update(server_build=plan['build'], channel=plan.get('channel'), server_sha256=plan['sha256'])
+        cached = server_jar(cache, plan)
         java_major = 25 if version.startswith('26.') else (17 if version == '1.19.4' else 21)
         java = java_for(java_major)
         result['java'] = java_major
@@ -88,7 +134,7 @@ def run_target(version, jar, cache):
         plugin_dir = server / 'plugins/BetterRTP'
         plugin_dir.mkdir(parents=True)
         shutil.copy2(jar, server / 'plugins/BetterRTP.jar')
-        shutil.copy2(ROOT / 'fixture/target/folia-fixture-1.0.jar', server / 'plugins/FoliaTestFixture.jar')
+        shutil.copy2(fixture, server / 'plugins/FoliaTestFixture.jar')
         # Use the same base fixture as Spigot/Paper; flat terrain supplies safe destinations.
         config = (REPO / 'tests/compatibility/src/serverTest/server/plugins/BetterRTP/config.yml').read_text()
         config = config.replace('    Time: 0\n', '    Time: 3\n').replace('  MinY: 0\n', '  MinY: -64\n')
@@ -128,11 +174,7 @@ max-players=12
             'reports': {'json': str(target / 'tests.json'), 'junit': str(target / 'junit.xml')}}
         result['client_protocol'] = version
         if version in ('26.2', '26.3'):
-            proxy = cache / f'ViaProxy-{VIA_VERSION}.jar'
-            if not proxy.exists() or digest(proxy) != VIA_SHA256:
-                proxy.write_bytes(fetch(f'https://github.com/ViaVersion/ViaProxy/releases/download/v{VIA_VERSION}/ViaProxy-{VIA_VERSION}.jar'))
-            if digest(proxy) != VIA_SHA256:
-                raise RuntimeError('ViaProxy SHA-256 verification failed')
+            proxy = proxy_jar(cache)
             proxy_dir = target / 'proxy'
             proxy_dir.mkdir()
             proxy_port = free_port()
@@ -147,7 +189,7 @@ max-players=12
             result['client_tick_workaround'] = 'mineflayer#4189'
         (target / 'runner.json').write_text(json.dumps(cfg, indent=2))
         env = dict(os.environ, BETTERRTP_TEST_SERVER=str(server))
-        print(f'Folia {version}, build {build["id"]}, Java {java_major}: running', flush=True)
+        print(f'Folia {version}, build {plan["build"]}, Java {java_major}: running', flush=True)
         result['status'] = 'RUNNER FAILURE'
         with (target / 'runner.log').open('w') as output:
             child = subprocess.Popen(['node', str(ROOT / 'node_modules/@plugwright/runner/dist/cli.js'),
@@ -195,7 +237,37 @@ def main():
     parser.add_argument('--version', action='append', choices=versions())
     parser.add_argument('--jar', type=Path, help='Use an existing shaded JAR instead of building with Maven')
     parser.add_argument('--maven-offline', action='store_true')
+    parser.add_argument('--fixture-jar', type=Path, help='Reuse the already compiled test fixture')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--write-cache-plan', type=Path, help='Resolve the official build for one version; write its ID, URL and checksum')
+    modes.add_argument('--prepare-cache', action='store_true', help='Download selected server JARs without launching Minecraft')
+    modes.add_argument('--prepare-proxy', action='store_true', help='Download the shared ViaProxy JAR only')
+    parser.add_argument('--cache-plan', type=Path, help='Use the official build metadata resolved earlier in this job')
     args = parser.parse_args()
+    selected = args.version or versions()
+    cache = Path(os.environ.get('FOLIA_TEST_CACHE', str(Path.home() / '.cache/betterrtp-folia')))
+    cache.mkdir(parents=True, exist_ok=True)
+
+    # Provisioning modes do not create worlds, start servers, or accept the EULA.
+    if args.write_cache_plan:
+        if len(selected) != 1 or args.cache_plan:
+            parser.error('--write-cache-plan requires exactly one --version and no --cache-plan')
+        plan = latest_server(selected[0])
+        args.write_cache_plan.parent.mkdir(parents=True, exist_ok=True)
+        args.write_cache_plan.write_text(json.dumps(plan, indent=2) + '\n')
+        return 0
+    plan = server_plan(args.cache_plan, selected)
+    if args.prepare_proxy:
+        if any(v in ('26.2', '26.3') for v in selected):
+            proxy_jar(cache)
+        return 0
+    if args.prepare_cache:
+        for version in selected:
+            server_jar(cache, plan or latest_server(version))
+            if version in ('26.2', '26.3'):
+                proxy_jar(cache)
+        return 0
+
     if not args.accept_eula:
         parser.error('Supply --accept-eula to accept https://aka.ms/MinecraftEULA for temporary servers')
     if not (ROOT / 'node_modules/@plugwright/runner/dist/cli.js').exists():
@@ -208,10 +280,12 @@ def main():
         pom = ET.parse(REPO / 'BetterRTP-Core/pom.xml')
         version = pom.getroot().find('{http://maven.apache.org/POM/4.0.0}version').text
         jar = REPO / f'dist/BetterRTP-{version}.jar'
-    subprocess.run(['mvn', '-B', *(['-o'] if args.maven_offline else []), '-f', str(ROOT / 'fixture/pom.xml'), 'clean', 'package'], check=True)
-    cache = Path(os.environ.get('FOLIA_TEST_CACHE', str(Path.home() / '.cache/betterrtp-folia')))
-    cache.mkdir(parents=True, exist_ok=True)
-    results = [run_target(v, jar, cache) for v in (args.version or versions())]
+    if args.fixture_jar:
+        fixture = args.fixture_jar.resolve(strict=True)
+    else:
+        subprocess.run(['mvn', '-B', *(['-o'] if args.maven_offline else []), '-f', str(ROOT / 'fixture/pom.xml'), 'clean', 'package'], check=True)
+        fixture = ROOT / 'fixture/target/folia-fixture-1.0.jar'
+    results = [run_target(v, jar, fixture, cache, plan) for v in selected]
     (ROOT / 'build/results.json').write_text(json.dumps(results, indent=2) + '\n')
     return 0 if all(r['status'] == 'PASS' for r in results) else 1
 

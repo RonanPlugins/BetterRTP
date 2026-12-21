@@ -1,3 +1,6 @@
+import io.github.larslewerenz.spigottesting.gradle.BuildSpigotTask
+import io.github.larslewerenz.spigottesting.gradle.DownloadPaperTask
+import io.github.larslewerenz.spigottesting.gradle.ServerTestTask
 import java.time.Duration
 import javax.xml.parsers.DocumentBuilderFactory
 
@@ -55,3 +58,32 @@ spigotTesting {
 }
 
 tasks.named("generateServerTestHarnessResources") { dependsOn(packagePlugin) }
+
+
+// Resolve the inputs shared by every shard without starting a server or building one
+// for each Minecraft version. The plugin-under-test JAR is supplied by the CI build.
+tasks.register("prepareCompatibilityDependencies") {
+    description = "Downloads reusable test dependencies and the bot proxy"
+    dependsOn("downloadViaProxy")
+    doLast {
+        listOf("compileClasspath", "serverTestCompileClasspath", "serverTestRuntimeClasspath")
+            .forEach { configurations.getByName(it).resolve() }
+    }
+}
+
+// Use the provisioning tasks provided by spigot-testing, not a duplicated BuildTools
+// or Paper downloader. This task can also run on master to warm caches without accepting
+// the EULA for, or launching, any live test server.
+tasks.register("prepareCompatibilityTarget") {
+    description = "Provisions the selected server JARs and Java toolchains without running tests"
+    dependsOn("downloadViaProxy")
+    dependsOn(tasks.withType<BuildSpigotTask>())
+    dependsOn(tasks.withType<DownloadPaperTask>())
+    doLast {
+        tasks.withType<ServerTestTask>().forEach { test ->
+            // Resolving the launchers also caches the version's Java metadata.
+            test.javaLauncher.get().executablePath
+            test.botJavaLauncher.get().executablePath
+        }
+    }
+}
