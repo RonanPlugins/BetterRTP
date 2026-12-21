@@ -39,7 +39,9 @@ cross-region RTP and cooldowns, console-forced RTP, three players issuing RTP
 concurrently from widely separated locations, movement cancellation, reload during
 a delay, and disconnect/reconnect during a delay. The bots performing RTP are non-op. A small test-only fixture plugin grants world
 permission on join; it is never bundled into the production JAR. Maven compiles this
-fixture even when `--jar` supplies an existing BetterRTP artifact.
+fixture for local invocations unless `--fixture-jar` supplies an already compiled fixture.
+CI builds the fixture and installs the pinned bot packages once, then distributes both
+to the six target jobs.
 Destination checks use the client's actual position and received blocks.
 
 The fixture is a flat overworld, with destination radius 8–24 around the origin and
@@ -79,11 +81,26 @@ A successful exit requires all eight tests to pass with no skips, a successful r
 exit and no detected BetterRTP/thread-ownership exceptions. Provisioning failures and
 missing reports fail the run. Later versions continue after a failed target.
 
-The manual **Minecraft Compatibility** workflow builds one plugin artifact, then
-runs the existing Spigot/Paper matrix and the separate Folia matrix against it.
-Reports are uploaded even after failure. The version list pins Minecraft versions;
-the latest downloadable Folia build is resolved at execution time, with its build ID,
-channel and checksum recorded for auditability.
+The manual **Minecraft Compatibility** workflow builds one plugin artifact and one
+Folia test fixture, installs the bot packages once, and runs up to four Folia targets
+in parallel alongside the Spigot/Paper matrix. Reports are uploaded even after failure.
+The version list pins Minecraft versions; the latest downloadable official Folia build
+is resolved once per target job. Its build ID and SHA-256 form the server cache key;
+the same resolved metadata is passed to provisioning and the live test, and cached
+JARs are still checksum-verified. A new official build gets a new cache entry.
+
+The default-branch cache-only workflow (or manual run with `warm_cache_only`) downloads
+servers and the shared proxy without launching them. It does not report passing live
+tests and does not require EULA acceptance. CI uses these local provisioning commands:
+
+```sh
+python3 tests/folia/run.py --prepare-proxy
+python3 tests/folia/run.py --version 1.20.6 --write-cache-plan /tmp/folia-plan.json
+python3 tests/folia/run.py --version 1.20.6 --cache-plan /tmp/folia-plan.json --prepare-cache
+```
+
+Live runs still require `--accept-eula`. A cold target simply downloads the missing
+verified server from the official API.
 
 The [initial audit](../../docs/folia-compatibility-audit-2026-12-07.md) records the pre-fix failures.
 The [fix validation](../../docs/folia-fix-validation-2026-12-07.md) records 48/48 passing Folia

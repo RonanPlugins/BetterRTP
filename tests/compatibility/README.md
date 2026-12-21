@@ -96,15 +96,48 @@ Each run recreates its temporary server directory under `build/spigot-testing/`.
 - `summarize.py` describes results currently on disk. Clean the harness (`./gradlew clean`)
   before a new complete matrix audit to avoid mixing old and new results.
 
-The manually dispatched **Minecraft Compatibility** GitHub Actions workflow builds and tests
-the release artifact once, distributes it to the same matrix, continues independent jobs
-after failures and uploads reports even when tests fail.
-It runs at most four matrix jobs simultaneously and requires its EULA input. It does not
-publish plugin releases or start recurring jobs.
+The **Minecraft Compatibility** GitHub Actions workflow builds the release artifact once,
+distributes it to the same matrix, continues independent jobs after failures and uploads
+reports even when tests fail. Manual live runs require the EULA input and run up to eight
+Spigot/Paper jobs and four Folia jobs simultaneously, subject to runner availability.
+
+### Shared caches and prewarming
+
+The preparation job resolves the Gradle wrapper, dependency classpaths, BuildTools and
+ViaProxy before starting the matrix. Every shard restores that same dependency cache, rather
+than independently resolving the framework and JUnit dependencies. The official BuildTools
+download is shared and its Maven builds use an isolated repository, not the production Maven
+cache. On a cold master cache, representative legacy and modern Spigot builds seed common
+Maven plugins/libraries; their verified output JARs are cached separately. Missing seeds
+fall back to normal per-target provisioning.
+
+Each target restores only its own server JAR and version metadata. The upstream
+`prepareCompatibilityTarget` task provisions missing JARs and toolchains before tests, and
+CI saves a successfully provisioned JAR even if the later tests fail. Work directories,
+worlds, test logs, and the BetterRTP release JAR are not reused as server caches. Some
+version-specific runtime libraries may still be downloaded during server startup.
+Java toolchains use the runner's installations or Gradle's normal provisioning.
+
+A push to **master** that changes the workflow, dependency inputs or supported version lists
+runs in cache-only mode, preparing all selected server distributions without starting any
+Minecraft server. You can also manually dispatch with `warm_cache_only` enabled and
+`accept_eula` unchecked; select **master** to populate caches that other branches can restore.
+The automatic warm run uses at most four Spigot/Paper provisioning jobs at a time to avoid
+a burst of cold BuildTools downloads. Normal code changes do not trigger warm-only runs.
+PR caches are branch-scoped, so a new sibling PR cannot use a cache exclusively populated
+by an earlier feature branch. A first default-branch warm run (or an evicted cache) can
+still be slow; all jobs fall back to official provisioning on cache misses.
 
 The framework downloads the latest available build for each Minecraft version when first
-cached. Preserve logs and framework cache metadata when exact server-build reproducibility
-matters; the Minecraft version list alone does not pin a Paper/Spigot build hash.
+cached. To deliberately refresh Spigot/Paper builds, change the server cache-key epoch in
+`.github/workflows/compatibility.yml` and run a cache warm on master. Bump the shared
+BuildTools dependency cache epoch to refresh that seed. The Minecraft version list alone
+does not pin a Paper/Spigot build hash. Folia uses an official build ID and checksum in
+its cache key and continues to look up the latest downloadable build each run.
+
+Cache-only runs report provisioning success/failure, **not** live test results. They
+never publish releases or accept the EULA implicitly. To run the compatibility suite,
+dispatch with `accept_eula` checked and `warm_cache_only` unchecked.
 
 Folia has a separate [Plugwright suite](../folia/README.md), beginning with Minecraft
 1.19.4. It runs alongside this matrix in the manual compatibility workflow.
