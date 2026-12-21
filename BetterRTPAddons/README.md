@@ -19,32 +19,23 @@ Sync validates config.yml, saves a backup in `editor-backups`, then replaces the
 
 Shared behavior, deployment, and verification are documented in the [webapp repository](https://github.com/RonanPlugins/BetterRTP-Webapp/blob/main/docs/web-editor.md#addons-deployment).
 
-## Teleport countdown and action bars
+## Teleport action bars
 
-Both features are disabled by default. In Addons' `config.yml`:
+Disabled by default. In Addons' `config.yml`:
 
 ```yaml
-Countdown:
-  Enabled: true
-  Title: '&6Teleporting...'
-  Subtitle: '&f%time% seconds remaining'
-  Chat: ''
 ActionBar:
   Enabled: true
   Error: '&cUnable to teleport!'
-  Cooldown: '&cWait %time%s before teleporting again!'
-  Delay: '&eTeleporting in %time%s'
   Success: '&aTeleported!'
 ```
 
-- Countdown follows Core's `Settings.Delay` in Minecraft ticks (20 ticks per second), not a separate delay. It displays each remaining second from the accepted delay until one, and stops before the location search begins. Instant teleports, disabled delays, delay bypasses and `NODELAY` do not start a countdown. Movement/damage cancellation, disconnects, failures and Core reloads stop it with the underlying request.
-- `ActionBar.Delay` uses the same delay event and works even if `Countdown.Enabled` is false. All action-bar messages are controlled by `ActionBar.Enabled`; the title, subtitle and chat countdown are independently controlled by `Countdown.Enabled`. Leave any message empty to disable it. The Core delay message is independent; with Core titles enabled, turn off `Titles.Delay.SendMessage` in Core's `effects.yml` if enabling countdown chat and you do not want a duplicate initial message.
-- `%time%` is remaining delay or cooldown/limit seconds. `%player%`, colors and supported PlaceholderAPI placeholders work in all four messages. Success can include the destination's `%x% / %y% / %z% / %world%`; the generic Error message can optionally include `%reason%` (Core reason code) or `%detail%` (plugin veto/validation detail). `%attempts%` is available for terminal failures.
-- Action bars use the available Paper or Spigot API at runtime. On legacy or incompatible server APIs they are skipped; titles and explicitly enabled chat still work. ProtocolLib is not required. Timed titles fall back to the legacy title overload if necessary.
-- `Error` covers all other rejected requests, cancellations and terminal failures. `Cooldown` is shown when a normal cooldown or rolling quota denies RTP; a lifetime lock or unavailable player data uses Error. `Delay` is the accepted warmup countdown and `Success` is shown after a successful teleport. Setup, pre-teleport, searching, and loading do not display separate action bars. The existing detailed Core messages remain unchanged. Command validation errors go to the command sender; actual request results go to the target player. No action bar is sent to a departing player.
-- Requires a matching updated BetterRTP Core for the delay and reason-aware result APIs. The existing server compatibility range is unchanged. The Addons editor schema is version 4; the website must support it before using editor sync.
+No Core event API changes are needed.
+- Error is shown on observed setup/pre-teleport vetoes, movement/damage cancellation and unsuccessful location searches. Success is shown by the post-teleport event. Blank messages disable that channel. The existing Core chat/title effects remain unchanged.
+- Core does not emit a result event for ordinary cooldown/rolling-limit rejection, disabled worlds, permissions, money/hunger checks, charge failures or asynchronous teleport errors. These existing Core messages are not replaced or inferred from commands. The existing pre-teleport event does not expose an accepted countdown, so no countdown is simulated.
+- Colors, supported PlaceholderAPI placeholders and %player% are available. Success supports %x%, %y%, %z% and %world% for the actual destination. Error supports %attempts% for failed searches. Action bars are skipped on older/unsupported APIs without ProtocolLib; Folia player ownership is respected.
 
-See the [BetterRTP events reference](../docs/rtp-events.md) for exactly when each message is dispatched and which reason codes the Core supplies and how plugins can supply cancellation details.
+See the [BetterRTP events reference](../docs/rtp-events.md) for the public events, available data and coverage gaps.
 
 ## Where's the Lang files?/Want to Contribute translating?  
 All language files are located [here](src/main/resources/lang)

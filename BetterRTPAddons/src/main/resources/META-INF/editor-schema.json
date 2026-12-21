@@ -133,42 +133,16 @@
         }
       }
     },
-    "Countdown": {
-      "type": "object",
-      "description": "Optional title, subtitle, and chat messages every second during a real teleport delay. Leave any channel blank to disable it.",
-      "properties": {
-        "Enabled": {
-          "type": "boolean"
-        },
-        "Title": {
-          "type": "string"
-        },
-        "Subtitle": {
-          "type": "string"
-        },
-        "Chat": {
-          "type": "string"
-        }
-      }
-    },
     "ActionBar": {
       "type": "object",
-      "description": "Four optional action-bar messages independent of the countdown. Empty messages are disabled. Unsupported server APIs skip action bars.",
+      "description": "Optional action bars based on observable BetterRTP events. Blank messages are disabled; unsupported APIs skip action bars.",
       "properties": {
         "Enabled": {
           "type": "boolean"
         },
         "Error": {
           "type": "string",
-          "description": "All non-cooldown request rejections, cancellations and terminal failures. Optional %reason% and %detail% expose the Core reason and detail."
-        },
-        "Cooldown": {
-          "type": "string",
-          "description": "An ordinary cooldown or rolling RTP limit denies the request; %time% is remaining seconds."
-        },
-        "Delay": {
-          "type": "string",
-          "description": "Each second of the accepted delay; %time% is seconds remaining."
+          "description": "Setup/pre-teleport veto, delay cancellation or unsuccessful location search."
         },
         "Success": {
           "type": "string",

@@ -11,18 +11,7 @@ public enum RTP_ERROR_REQUEST_REASON {
     LIMIT(MessagesCore.LIMIT),
     LIMIT_LOCKED(MessagesCore.LOCKED),
     PRICE_ECONOMY(MessagesCore.FAILED_PRICE),
-    PRICE_HUNGER(MessagesCore.FAILED_HUNGER),
-    ECONOMY_UNAVAILABLE(MessagesCore.FAILED_PRICE),
-    COOLDOWN_DATA_NOT_READY(MessagesCore.COOLDOWN),
-    LIMIT_DATA_NOT_READY(MessagesCore.LIMIT),
-    COMMAND_PERMISSION(MessagesCore.NOPERMISSION),
-    INVALID_ARGUMENTS(MessagesCore.INVALID),
-    INVALID_OPTIONS(MessagesCore.INVALID_PLAYER_OPTIONS),
-    INVALID_WORLD(MessagesCore.NOTEXIST),
-    INVALID_PLAYER(MessagesCore.NOTONLINE),
-    PLAYER_OFFLINE(MessagesCore.NOTONLINE),
-    INVALID_LOCATION(MessagesCore.INVALID),
-    COMMAND_CANCELLED(MessagesCore.INVALID);
+    PRICE_HUNGER(MessagesCore.FAILED_HUNGER);
 
     @Getter private final MessagesCore msg;
 
@@ -30,4 +19,3 @@ public enum RTP_ERROR_REQUEST_REASON {
         this.msg = msg;
     }
 }
-

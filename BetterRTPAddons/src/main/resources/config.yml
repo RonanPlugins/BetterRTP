@@ -44,20 +44,11 @@ FloorRipple:
   VisibleToOthers: true
   ViewDistance: 32 # Blocks
 
-##Addon Countdown (uses BetterRTP's existing teleport delay)
-Countdown:
-  Enabled: false
-  Title: '&6Teleporting...'
-  Subtitle: '&f%time% seconds remaining'
-  Chat: '' # Optional message every second; leave empty to disable a channel
-
-##Addon ActionBar (independent of Countdown, uses BetterRTP events)
+##Addon ActionBar (uses existing BetterRTP events)
 ## Leave a message empty to disable it. Unsupported server APIs skip action bars.
 ActionBar:
   Enabled: false
   Error: '&cUnable to teleport!'
-  Cooldown: '&cWait %time%s before teleporting again!'
-  Delay: '&eTeleporting in %time%s'
   Success: '&aTeleported!'
 
 ##Addon MagicStick

@@ -1,4 +1,4 @@
-package me.SuperRonanCraft.BetterRTPAddons.addons.countdown;
+package me.SuperRonanCraft.BetterRTPAddons.addons.actionbar;
 
 import me.SuperRonanCraft.BetterRTPAddons.Main;
 import org.bukkit.entity.Player;

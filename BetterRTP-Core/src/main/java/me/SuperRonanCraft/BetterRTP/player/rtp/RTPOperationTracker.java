@@ -22,13 +22,9 @@ public final class RTPOperationTracker {
     public synchronized boolean contains(UUID uuid) { return active.containsKey(uuid); }
 
     public void cancel(UUID uuid, Object session) {
-        cancelIfActive(uuid, session);
-    }
-
-    public boolean cancelIfActive(UUID uuid, Object session) {
         Operation operation;
         synchronized (this) { operation = active.get(uuid); }
-        return operation != null && operation.session == session && operation.finishIfActive();
+        if (operation != null && operation.session == session) operation.finish();
     }
 
     public void clear() {
@@ -63,32 +59,20 @@ public final class RTPOperationTracker {
             action.run();
         }
 
-        /** Claim the current operation exactly once before emitting a terminal event. */
-        public boolean finishIfActive() {
-            return finish(true);
-        }
-
         public void finish() {
-            finish(false);
-        }
-
-        private boolean finish(boolean requireActive) {
             List<Runnable> actions;
-            synchronized (RTPOperationTracker.this) {
-                synchronized (this) {
-                    if (finished || (requireActive && active.get(uuid) != this)) return false;
-                    finished = true;
-                    actions = new ArrayList<>(cleanup);
-                    cleanup.clear();
-                    active.remove(uuid, this);
-                }
+            synchronized (this) {
+                if (finished) return;
+                finished = true;
+                actions = new ArrayList<>(cleanup);
+                cleanup.clear();
             }
+            synchronized (RTPOperationTracker.this) { active.remove(uuid, this); }
             RuntimeException failure = null;
             for (Runnable action : actions) {
                 try { action.run(); } catch (RuntimeException ex) { failure = ex; }
             }
             if (failure != null) throw failure;
-            return true;
         }
 
         /** Terminal future: cleanup also runs when result handling throws. */
@@ -109,4 +93,3 @@ public final class RTPOperationTracker {
         }
     }
 }
-

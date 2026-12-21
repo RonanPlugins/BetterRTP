@@ -14,7 +14,6 @@ import me.SuperRonanCraft.BetterRTP.player.rtp.effects.RTPEffects;
 import me.SuperRonanCraft.BetterRTP.references.PermissionNode;
 import me.SuperRonanCraft.BetterRTP.references.helpers.HelperRTP_Check;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_TeleportEvent;
-import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_FailedEvent;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_TeleportPostEvent;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_TeleportPreEvent;
 import me.SuperRonanCraft.BetterRTP.references.messages.MessagesCore;
@@ -58,14 +57,7 @@ public class RTPTeleport {
         boolean recordCooldown = wPlayer.getPlayerInfo().isApplyCooldown() && HelperRTP_Check.applyCooldown(p);
         boolean recordLimit = wPlayer.getPlayerInfo().isApplyLimit() && HelperRTP_Check.applyLimit(p);
         java.util.UUID uuid = p.getUniqueId();
-        CompletableFuture<Boolean> teleport;
-        try {
-            teleport = AsyncHandler.teleportAsync(p, loc);
-        } catch (RuntimeException | LinkageError error) {
-            request.fail(RTP_FailedEvent.Reason.TELEPORT_ERROR, error);
-            return;
-        }
-        teleport.whenComplete((success, error) -> {
+        AsyncHandler.teleportAsync(p, loc).whenComplete((success, error) -> {
             if ((recordCooldown || recordLimit) && error == null && Boolean.TRUE.equals(success)) {
                 try {
                     getPl().getCooldowns().recordSuccessful(uuid, wPlayer.getWorld(), recordCooldown, recordLimit);
@@ -84,14 +76,7 @@ public class RTPTeleport {
                         sendSuccessMsg(sendi, p.getName(), loc, wPlayer, false, attempts);
                     if (type == RTP_TYPE.JOIN && getPl().getSettings().isRtpOnFirstJoin_SetAsRespawn())
                         p.setBedSpawnLocation(loc, true);
-                }, () -> {
-                    try { failedTeleport(p, sendi); }
-                    finally { request.fail(RTP_FailedEvent.Reason.TELEPORT_REJECTED, null); }
-                }, failure -> {
-                    // A successful physical teleport followed by an effect failure is not a failed RTP.
-                    if (error != null) request.fail(RTP_FailedEvent.Reason.TELEPORT_ERROR, failure);
-                    else request.logError(failure);
-                });
+                }, () -> failedTeleport(p, sendi), request::logError);
             });
         });
     }
@@ -110,10 +95,6 @@ public class RTPTeleport {
     }
 
     public boolean beforeTeleportInstant(CommandSender sendi, Player p) {
-        return prepareTeleportInstant(sendi, p).isCancelled();
-    }
-
-    RTP_TeleportPreEvent prepareTeleportInstant(CommandSender sendi, Player p) {
         RTP_TeleportPreEvent event = new RTP_TeleportPreEvent(p);
         getPl().getServer().getPluginManager().callEvent(event);
         if (!event.isCancelled()) {
@@ -122,14 +103,10 @@ public class RTPTeleport {
             if (effects.getTitles().sendMsg(RTPEffect_Titles.RTP_TITLE_TYPE.NODELAY))
                 MessagesCore.SUCCESS_TELEPORT.send(sendi);
         }
-        return event;
+        return event.isCancelled();
     }
 
     public boolean beforeTeleportDelay(Player p, int delay) { //Only Delays should call this
-        return prepareTeleportDelay(p, delay).isCancelled();
-    }
-
-    RTP_TeleportPreEvent prepareTeleportDelay(Player p, int delay) {
         RTP_TeleportPreEvent event = new RTP_TeleportPreEvent(p);
         getPl().getServer().getPluginManager().callEvent(event);
         if (!event.isCancelled()) {
@@ -138,7 +115,7 @@ public class RTPTeleport {
             if (effects.getTitles().sendMsg(RTPEffect_Titles.RTP_TITLE_TYPE.DELAY))
                 MessagesCore.DELAY.send(p, delay);
         }
-        return event;
+        return event.isCancelled();
     }
 
     public void cancelledTeleport(Player p) { //Only Delays should call this
@@ -199,4 +176,3 @@ public class RTPTeleport {
         return BetterRTP.getInstance();
     }
 }
-

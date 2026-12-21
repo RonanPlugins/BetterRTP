@@ -11,8 +11,6 @@ import org.jetbrains.annotations.NotNull;
 
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.player.commands.RTPCommand;
-import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_ERROR_REQUEST_REASON;
-import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_RejectedEvent;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_PlayerInfo;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_TYPE;
 import me.SuperRonanCraft.BetterRTP.references.PermissionNode;
@@ -30,25 +28,21 @@ public class CmdPlayerSudo implements RTPCommand {
     public void execute(CommandSender sendi, String label, String[] args) {
         if (args.length < 2) {
             usage(sendi, label);
-            RTP_RejectedEvent.command(sendi, RTP_ERROR_REQUEST_REASON.INVALID_ARGUMENTS, null);
             return;
         }
         Player target = Bukkit.getPlayer(args[1]);
         if (target == null) {
             usage(sendi, label);
-            RTP_RejectedEvent.command(sendi, RTP_ERROR_REQUEST_REASON.INVALID_PLAYER, args[1]);
             return;
         }
         if (!target.isOnline()) {
             MessagesCore.NOTONLINE.send(sendi, args[1]);
-            RTP_RejectedEvent.command(sendi, RTP_ERROR_REQUEST_REASON.PLAYER_OFFLINE, args[1]);
             return;
         }
         World world = args.length == 2 ? target.getWorld() : Bukkit.getWorld(args[2]);
         if (world == null) {
             if (args.length > 2) MessagesCore.NOTEXIST.send(sendi, args[2]);
             else usage(sendi, label);
-            RTP_RejectedEvent.command(sendi, RTP_ERROR_REQUEST_REASON.INVALID_WORLD, args.length > 2 ? args[2] : null);
             return;
         }
         RTP_PlayerInfo info = new RTP_PlayerInfo();
@@ -82,4 +76,3 @@ public class CmdPlayerSudo implements RTPCommand {
         MessagesUsage.RTP_OTHER.send(sendi, label);
     }
 }
-

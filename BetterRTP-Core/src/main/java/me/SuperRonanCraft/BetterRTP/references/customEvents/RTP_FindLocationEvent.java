@@ -37,23 +37,8 @@ public class RTP_FindLocationEvent extends RTPEvent implements Cancellable {
         return world;
     }
 
-    /** Number of previous attempts, before examining this candidate. */
-    public int getAttempts() { return attempts; }
-
     public Player getPlayer() {
         return p;
-    }
-
-    private String cancellationReason;
-
-    /** Optional detail for a veto; does not itself cancel the event. */
-    public String getCancellationReason() { return cancellationReason; }
-
-    public void setCancellationReason(String reason) { this.cancellationReason = reason; }
-
-    public void setCancelled(boolean cancelled, String reason) {
-        setCancelled(cancelled);
-        setCancellationReason(cancelled ? reason : null);
     }
 
     @Override
@@ -64,7 +49,5 @@ public class RTP_FindLocationEvent extends RTPEvent implements Cancellable {
     @Override
     public void setCancelled(boolean b) {
         cancelled = b;
-        if (!b) cancellationReason = null;
     }
 }
-

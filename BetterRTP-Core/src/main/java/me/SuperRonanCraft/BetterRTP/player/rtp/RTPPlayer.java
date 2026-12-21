@@ -10,10 +10,6 @@ import org.bukkit.entity.Player;
 import lombok.Getter;
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_FailedEvent;
-import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_CancelledEvent;
-import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_TeleportPreEvent;
-import me.SuperRonanCraft.BetterRTP.references.customEvents.RTPEvent;
-import me.SuperRonanCraft.BetterRTP.references.depends.DepEconomy;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_FindLocationEvent;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.QueueData;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.QueueHandler;
@@ -53,40 +49,19 @@ public class RTPPlayer {
         try {
             if (isActive()) action.run();
         } catch (Throwable error) {
-            fail(RTP_FailedEvent.Reason.INTERNAL_ERROR, error);
+            try { operation.finish(); } finally { logError(error); }
         }
     }
 
     void afterPreEvent(boolean cancelled, Runnable continuation) {
-        afterPreEvent(cancelled, null, continuation);
-    }
-
-    void afterPreEvent(RTP_TeleportPreEvent event, Runnable continuation) {
-        afterPreEvent(event.isCancelled(), event.getCancellationReason(), continuation);
-    }
-
-    private void afterPreEvent(boolean cancelled, String detail, Runnable continuation) {
-        if (cancelled) cancel(RTP_CancelledEvent.Reason.PRE_TELEPORT_VETO, detail);
+        if (cancelled) operation.finish();
         else runSafely(continuation);
-    }
-
-    void cancel(RTP_CancelledEvent.Reason reason, String detail) {
-        if (operation.finishIfActive())
-            RTPEvent.notifyPlayer(player, new RTP_CancelledEvent(player, reason, detail));
-    }
-
-    void fail(RTP_FailedEvent.Reason reason, Throwable error) {
-        if (error != null) logError(error);
-        // Finalize immediately, even if an entity scheduler is retired or the server is reloading.
-        // Never emit an old operation's failure after it has already been cancelled.
-        if (operation.finishIfActive())
-            RTPEvent.notifyPlayer(player, new RTP_FailedEvent(this, reason, error));
     }
 
     void awaitChunk(CompletableFuture<?> chunk, Runnable continuation) {
         chunk.whenComplete((result, error) -> runSafely(() -> {
             if (error != null) {
-                fail(RTP_FailedEvent.Reason.CHUNK_LOAD_FAILED, error);
+                try { operation.finish(); } finally { logError(error); }
             } else continuation.run();
         }));
     }
@@ -96,22 +71,12 @@ public class RTPPlayer {
     }
 
     void randomlyTeleport(CommandSender sendi) {
-        randomlyTeleport(sendi, null);
-    }
-
-    void randomlyTeleport(CommandSender sendi, Runnable beforeSearch) {
-        onPlayer(() -> {
-            if (beforeSearch != null) {
-                beforeSearch.run();
-                if (!isActive()) return;
-            }
-            search(sendi);
-        });
+        onPlayer(() -> search(sendi));
     }
 
     private void search(CommandSender sendi) {
         if (attempts >= settings.maxAttempts) //Cancel out, too many tries
-            metMax(sendi, player, RTP_FailedEvent.Reason.NO_SAFE_LOCATION);
+            metMax(sendi, player);
         else { //Try again to find a safe location
             //Find a location from another Plugin
             RTP_FindLocationEvent event = new RTP_FindLocationEvent(this); //Find an external plugin location
@@ -124,7 +89,7 @@ public class RTPPlayer {
             }
             RTPBounds bounds = RTPBounds.of(worldPlayer);
             if (!bounds.isValid()) {
-                metMax(sendi, player, RTP_FailedEvent.Reason.INVALID_BOUNDS);
+                metMax(sendi, player);
                 return;
             }
             Location external = event.getLocation() == null ? null : event.getLocation().clone();
@@ -160,20 +125,13 @@ public class RTPPlayer {
         if (tpLoc != null && checkDepends(tpLoc)) {
             tpLoc.add(0.5, 0, 0.5); //Center location
             onPlayer(() -> {
-                DepEconomy.ChargeResult charge = getPl().getEco().chargeWithReason(player, worldPlayer);
-                if (charge == DepEconomy.ChargeResult.SUCCESS) {
+                if (getPl().getEco().charge(player, worldPlayer)) {
                     //Successfully found a safe location. Record usage only on teleport completion.
                     tpLoc.setYaw(player.getLocation().getYaw());
                     tpLoc.setPitch(player.getLocation().getPitch());
                     settings.teleport.sendPlayer(sendi, this, tpLoc);
                 } else {
-                    RTP_FailedEvent.Reason reason;
-                    switch (charge) {
-                        case HUNGER: reason = RTP_FailedEvent.Reason.PRICE_HUNGER; break;
-                        case ECONOMY_UNAVAILABLE: reason = RTP_FailedEvent.Reason.ECONOMY_UNAVAILABLE; break;
-                        default: reason = RTP_FailedEvent.Reason.PAYMENT_FAILED;
-                    }
-                    fail(reason, null);
+                    operation.finish();
                 }
             });
         } else {
@@ -183,12 +141,11 @@ public class RTPPlayer {
     }
 
     // Compressed code for MaxAttempts being met
-    private void metMax(CommandSender sendi, Player p, RTP_FailedEvent.Reason reason) {
-        try {
-            settings.teleport.failedTeleport(p, sendi);
-        } finally {
-            fail(reason, null);
-        }
+    private void metMax(CommandSender sendi, Player p) {
+        settings.teleport.failedTeleport(p, sendi);
+        operation.finish();
+        //RTP Failed Event
+        Bukkit.getServer().getPluginManager().callEvent(new RTP_FailedEvent(this));
     }
 
     /**

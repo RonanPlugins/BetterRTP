@@ -1,10 +1,10 @@
-package me.SuperRonanCraft.BetterRTPAddons.addons.countdown;
+package me.SuperRonanCraft.BetterRTPAddons.addons.actionbar;
 
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
-import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_ERROR_REQUEST_REASON;
-import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_RejectedEvent;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_CancelledEvent;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_FailedEvent;
+import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_SettingUpEvent;
+import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_TeleportPreEvent;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_TeleportPostEvent;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.worlds.RTPWorld;
 import me.SuperRonanCraft.BetterRTP.versions.AsyncHandler;
@@ -23,42 +23,22 @@ import java.util.logging.Level;
 /** Observe actual Core lifecycle events; never infer a rejection from a command or rerun RTP checks. */
 final class ActionBarEvents implements Listener {
     private final ActionBarSender sender;
-    private final String error, cooldown, delay, success;
+    private final String error, success;
     private final AtomicBoolean warned = new AtomicBoolean();
     private volatile boolean active = true;
 
     ActionBarEvents(YamlConfiguration config, ActionBarSender sender) {
         this.sender = sender;
         error = config.getString("ActionBar.Error", "");
-        cooldown = config.getString("ActionBar.Cooldown", "");
-        delay = config.getString("ActionBar.Delay", "");
         success = config.getString("ActionBar.Success", "");
     }
 
-    private static String reasonMessage(String message, Enum<?> reason, String detail) {
-        return message.replace("%reason%", reason.name())
-                .replace("%detail%", detail == null ? "" : detail);
-    }
-
     boolean hasMessages() {
-        return !error.isEmpty() || !cooldown.isEmpty() || !delay.isEmpty() || !success.isEmpty();
-    }
-
-    boolean hasDelay() {
-        return !delay.isEmpty();
+        return !error.isEmpty() || !success.isEmpty();
     }
 
     void unload() {
         active = false;
-    }
-
-    void onDelay(Player player, int remaining) {
-        if (!hasDelay()) return;
-        if (remaining == 0) {
-            clear(player); // The delay ended, not the RTP.
-        } else {
-            showCurrent(player, delay.replace("%time%", String.valueOf(remaining)));
-        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -68,39 +48,30 @@ final class ActionBarEvents implements Listener {
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
-    public void onRejected(RTP_RejectedEvent event) {
-        Player player = event.getPlayer();
-        if (player == null) return; // A console-only command error has no action bar.
-        // A rolling limit is another finite wait. A lifetime lock or unloaded data
-        // is not a real cooldown countdown and uses the generic error instead.
-        RTP_ERROR_REQUEST_REASON reason = event.getReason();
-        boolean waiting = reason == RTP_ERROR_REQUEST_REASON.COOLDOWN || reason == RTP_ERROR_REQUEST_REASON.LIMIT;
-        String text = reasonMessage(waiting ? cooldown : error, reason, event.getDetail());
-        if (waiting) text = text.replace("%time%", String.valueOf(Math.max(0, event.getWaitSeconds())));
-        if (event.getWorld() != null) text = text.replace("%world%", event.getWorld().getName());
-        showCurrent(player, text);
+    public void onSetup(RTP_SettingUpEvent event) {
+        if (event.isCancelled()) showCurrent(event.getPlayer(), error);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onPre(RTP_TeleportPreEvent event) {
+        if (event.isCancelled()) showCurrent(event.getP(), error);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onCancelled(RTP_CancelledEvent event) {
-        if (event.getReason() == RTP_CancelledEvent.Reason.DISCONNECTED) return;
         if (!error.isEmpty())
-            showCurrent(event.getPlayer(), reasonMessage(error, event.getReason(), event.getDetail()));
-        else if (hasDelay())
-            clear(event.getPlayer()); // Remove the last countdown frame even with errors disabled.
+            showCurrent(event.getPlayer(), error);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onFailed(RTP_FailedEvent event) {
         if (error.isEmpty()) return;
-        String text = withWorld(reasonMessage(error, event.getReason(), null), event.getWorld())
+        String text = withWorld(error, event.getWorld())
                 .replace("%attempts%", String.valueOf(event.getAttempts()));
-        onOwner(event.getPlayer(), () -> {
-            // A result from an asynchronously failed, already finalized operation
-            // must not overwrite the display of a new active request.
-            if (event.getReason() == RTP_FailedEvent.Reason.UNKNOWN ||
-                    !BetterRTP.getInstance().getRTP().getOperations().contains(event.getPlayer().getUniqueId()))
-                sender.send(event.getPlayer(), AddonCountdown.render(event.getPlayer(), text, null));
+        onOwner(event.getP(), () -> {
+            // An already-finalized request must not overwrite a newer active RTP.
+            if (!BetterRTP.getInstance().getRTP().getOperations().contains(event.getP().getUniqueId()))
+                sender.send(event.getP(), AddonActionBar.render(event.getP(), text, null));
         });
     }
 
@@ -115,16 +86,12 @@ final class ActionBarEvents implements Listener {
 
     private void showCurrent(Player player, String text) {
         if (!text.isEmpty())
-            onOwner(player, () -> sender.send(player, AddonCountdown.render(player, text, player.getLocation())));
+            onOwner(player, () -> sender.send(player, AddonActionBar.render(player, text, player.getLocation())));
     }
 
     private void show(Player player, String text, Location location) {
         if (!text.isEmpty())
-            onOwner(player, () -> sender.send(player, AddonCountdown.render(player, text, location)));
-    }
-
-    private void clear(Player player) {
-        onOwner(player, () -> sender.send(player, ""));
+            onOwner(player, () -> sender.send(player, AddonActionBar.render(player, text, location)));
     }
 
     private void onOwner(Player player, Runnable display) {

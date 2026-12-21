@@ -26,20 +26,13 @@ public class HelperRTP_Check {
         if (getPl().getRTP().getDisabledWorlds().contains(pWorld.getWorld().getName())) {
             return RTP_ERROR_REQUEST_REASON.WORLD_DISABLED;
         }
-        boolean checkCooldown = rtpInfo.isCheckCooldown() && applyCooldown(player);
-        boolean checkLimit = rtpInfo.isCheckLimit() && applyLimit(player);
-        CooldownHandler data = getPl().getCooldowns();
-        if ((checkCooldown || checkLimit) && (!data.isLoaded() || !data.loadedPlayer(player)))
-            return checkLimit ? RTP_ERROR_REQUEST_REASON.LIMIT_DATA_NOT_READY : RTP_ERROR_REQUEST_REASON.COOLDOWN_DATA_NOT_READY;
         long cooldownWait = rtpInfo.isCheckCooldown() ? getOrdinaryCooldown(player, pWorld) : 0L;
         long limitWait = rtpInfo.isCheckLimit() ? getLimitWait(player, pWorld) : 0L;
         if (limitWait < 0L) return RTP_ERROR_REQUEST_REASON.LIMIT_LOCKED;
         if (limitWait > 0L && limitWait >= cooldownWait) return RTP_ERROR_REQUEST_REASON.LIMIT;
         if (cooldownWait > 0L) return RTP_ERROR_REQUEST_REASON.COOLDOWN;
-        if (rtpInfo.isTakeMoney()) {
-            RTP_ERROR_REQUEST_REASON balance = getPl().getEco().checkBalance(pWorld);
-            if (balance != null) return balance;
-        }
+        if (rtpInfo.isTakeMoney() && !getPl().getEco().hasBalance(pWorld))
+            return RTP_ERROR_REQUEST_REASON.PRICE_ECONOMY;
         if (rtpInfo.isTakeHunger() && !getPl().getEco().hasHunger(pWorld))
             return RTP_ERROR_REQUEST_REASON.PRICE_HUNGER;
         return null;
@@ -100,4 +93,3 @@ public class HelperRTP_Check {
         return BetterRTP.getInstance();
     }
 }
-
