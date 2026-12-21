@@ -16,7 +16,7 @@ MessageDisplay:
     ActionBar: true
   Status:
     Chat: true
-    ActionBar: false
+    ActionBar: true
   Delay:
     Chat: true
     ActionBar: true
@@ -50,7 +50,7 @@ All ordinary text comes from the selected language file (`lang/*.yml`) with its 
 | Success | `Messages.Success.Paid`, `Messages.Success.Bypass`, `Messages.Other.Success` — actual teleport success (or `/rtp test`), including coordinates, price and other-player feedback. |
 | Error | `Messages.Failed.*`, `Messages.Other.NotSafe`, `Messages.Other.Biome`, `Messages.Moved`, `Messages.Already`, `Messages.Locked` and existing request rejection/teleport-command errors such as disabled world, missing permission, invalid player options, unavailable player or world. |
 | Cooldown | `Messages.Cooldown`, `Messages.Limit` — the actual formatted remaining wait from Core. Lifetime locks use Error. |
-| Status | `Messages.Success.Teleport`, `Messages.Success.Loading` — progress, not a successful teleport. Chat-only by default. |
+| Status | `Messages.Success.Teleport`, `Messages.Success.Loading` — progress, not a successful teleport. Chat and action bar by default. |
 | Delay | `Messages.Delay` — the original once-per-request warmup message, with optional action-bar checkpoints below. |
 
 Help, usage instructions, reloads, admin feedback and unrelated Addons messages are not moved into the action bar. Events or unexpected failures that previously did not send a translated message remain silent or log-only; a plugin that vetoes an RTP may provide its own explanation. Existing message recipients are preserved, including the separate initiator of a forced RTP. Empty ordinary language messages remain suppressed.

@@ -27,15 +27,13 @@ public final class RTPEffect_ActionBar {
     private final Map<Integer, String> delay;
 
     public enum Category {
-        SUCCESS("Success", true), ERROR("Error", true), COOLDOWN("Cooldown", true),
-        STATUS("Status", false), DELAY("Delay", true);
+        SUCCESS("Success"), ERROR("Error"), COOLDOWN("Cooldown"),
+        STATUS("Status"), DELAY("Delay");
 
         private final String key;
-        private final boolean defaultActionBar;
 
-        Category(String key, boolean defaultActionBar) {
+        Category(String key) {
             this.key = key;
-            this.defaultActionBar = defaultActionBar;
         }
     }
 
@@ -47,7 +45,7 @@ public final class RTPEffect_ActionBar {
         for (Category category : Category.values()) {
             String path = PATH + category.key + ".";
             boolean chat = config.getBoolean(path + "Chat", true);
-            boolean actionBar = config.getBoolean(path + "ActionBar", category.defaultActionBar);
+            boolean actionBar = config.getBoolean(path + "ActionBar", true);
             // If neither is enabled, keep chat as the safe fallback.
             modes.put(category, actionBar ? (chat ? Mode.BOTH : Mode.ACTIONBAR) : Mode.CHAT);
         }

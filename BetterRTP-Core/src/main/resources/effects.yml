@@ -46,7 +46,7 @@ MessageDisplay:
     ActionBar: true
   Status: # Searching/Loading
     Chat: true
-    ActionBar: false
+    ActionBar: true
   Delay:
     Chat: true
     ActionBar: true
