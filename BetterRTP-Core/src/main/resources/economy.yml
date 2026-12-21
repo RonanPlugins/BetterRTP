@@ -1,5 +1,7 @@
 Economy:
   ## Enable world charges? ALL Worlds included, even custom worlds!
+  ## Requires Vault and an enabled economy provider for paid RTPs.
+  ## A failed provider lookup or withdrawal rejects the teleport instead of making it free.
   Enabled: false
   ## Set to "0" to not charge for rtp, "Success.Bypass" message will be sent!
   ## Give players the permission "betterrtp.eco.bypass" to bypass economy

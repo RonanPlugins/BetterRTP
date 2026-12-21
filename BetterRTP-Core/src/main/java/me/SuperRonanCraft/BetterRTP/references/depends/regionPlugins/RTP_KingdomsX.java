@@ -8,14 +8,7 @@ public class RTP_KingdomsX implements RegionPluginCheck {
     // KingdomsX (v1.16.8.1.1)
     // https://www.spigotmc.org/resources/kingdomsx.77670/
     public boolean check(Location loc) {
-        boolean result = true;
-        if (REGIONPLUGINS.KINGDOMSX.isEnabled())
-            try {
-                org.kingdoms.constants.land.Land land = org.kingdoms.constants.land.Land.getLand(loc);
-                result = land == null || !land.isClaimed();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        return result;
+        org.kingdoms.constants.land.Land land = org.kingdoms.constants.land.Land.getLand(loc);
+        return land == null || !land.isClaimed();
     }
 }

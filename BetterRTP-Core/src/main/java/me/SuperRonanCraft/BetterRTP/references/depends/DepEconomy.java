@@ -1,119 +1,114 @@
 package me.SuperRonanCraft.BetterRTP.references.depends;
 
 import me.SuperRonanCraft.BetterRTP.references.PermissionNode;
-import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.references.file.FileOther;
 import me.SuperRonanCraft.BetterRTP.references.messages.MessagesCore;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.worlds.WorldPlayer;
 import net.milkbowl.vault.economy.Economy;
-import net.milkbowl.vault.economy.EconomyResponse;
+import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.RegisteredServiceProvider;
 
 public class DepEconomy {
-    private Economy e;
-    private int hunger = 0;
-    private boolean checked = false;
+    private static final String HOOK = "Vault economy";
+    private static final String FAILURE = "Economy lookup or transaction failed; refusing paid RTP. Check Vault and its economy provider.";
+    private volatile boolean economyEnabled;
+    private volatile int hunger;
 
     public boolean charge(CommandSender sendi, WorldPlayer pWorld) {
-        check(false);
         Player player = pWorld.getPlayer();
-        //Hunger Stuff
-        boolean took_food = false;
-        if (hunger != 0
+        int foodCost = hunger;
+        boolean takeHunger = foodCost != 0
                 && pWorld.getPlayerInfo().isTakeHunger()
                 && !PermissionNode.BYPASS_HUNGER.check(player)
-                && (player.getGameMode() == GameMode.SURVIVAL || player.getGameMode() == GameMode.ADVENTURE)) {
-            boolean has_hunger = player.getFoodLevel() >= hunger;
-            if (!has_hunger) {
-                MessagesCore.FAILED_HUNGER.send(sendi);
+                && (player.getGameMode() == GameMode.SURVIVAL || player.getGameMode() == GameMode.ADVENTURE);
+        if (takeHunger && player.getFoodLevel() < foodCost) {
+            MessagesCore.FAILED_HUNGER.send(sendi);
+            return false;
+        }
+
+        int price = pWorld.getPrice();
+        if (pWorld.getPlayerInfo().isTakeMoney() && requiresPayment(player, price)) {
+            boolean paid = DependencyGuard.call(HOOK, FAILURE, false,
+                    () -> {
+                        requireVault();
+                        return VaultEconomy.withdraw(player, price);
+                    });
+            if (!paid) {
+                MessagesCore.FAILED_PRICE.send(sendi, price);
                 return false;
-            } else {
-                player.setFoodLevel(player.getFoodLevel() - hunger);
-                took_food = true;
             }
         }
-        //Economy Stuff
-        if (e != null
-                && pWorld.getPrice() != 0
-                && pWorld.getPlayerInfo().isTakeMoney()
-                && !PermissionNode.BYPASS_ECONOMY.check(player)) {
-            try {
-                EconomyResponse r = e.withdrawPlayer(player, pWorld.getPrice());
-                boolean passed_economy = r.transactionSuccess();
-                if (!passed_economy) {
-                    MessagesCore.FAILED_PRICE.send(sendi, pWorld.getPrice());
-                    if (took_food)
-                        player.setFoodLevel(player.getFoodLevel() + hunger);
-                } //else
-                    //pWorld.eco_money_taken = true;
-                return passed_economy;
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
-        //Default value
+
+        // Only take hunger after any required economy withdrawal has succeeded.
+        if (takeHunger)
+            player.setFoodLevel(player.getFoodLevel() - foodCost);
         return true;
     }
 
     public boolean hasBalance(WorldPlayer pWorld) {
-        check(false);
-        //Economy Stuff
+        Player player = pWorld.getPlayer();
         int price = pWorld.getPrice();
-        if (e != null && price != 0 && !PermissionNode.BYPASS_ECONOMY.check(pWorld.getPlayer())) {
-            try {
-                return e.getBalance(pWorld.getPlayer()) >= price;
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
-        //Default value
-        return true;
+        return !requiresPayment(player, price) || DependencyGuard.call(HOOK, FAILURE, false,
+                () -> {
+                    requireVault();
+                    return VaultEconomy.hasBalance(player, price);
+                });
+    }
+
+    private boolean requiresPayment(Player player, int price) {
+        return economyEnabled && price != 0 && !PermissionNode.BYPASS_ECONOMY.check(player);
     }
 
     public boolean hasHunger(WorldPlayer pWorld) {
-        check(false);
         Player player = pWorld.getPlayer();
-        //Hunger Stuff
-        if (hunger != 0
+        int foodCost = hunger;
+        if (foodCost != 0
                 && !PermissionNode.BYPASS_HUNGER.check(player)
                 && (player.getGameMode() == GameMode.SURVIVAL || player.getGameMode() == GameMode.ADVENTURE)) {
-            return player.getFoodLevel() >= hunger;
+            return player.getFoodLevel() >= foodCost;
         }
-        //Default value
         return true;
     }
 
-    /*public void unCharge(Player p, WorldPlayer pWorld) {
-        if (e != null && pWorld.getPrice() != 0 && pWorld.eco_money_taken)
-            e.depositPlayer(p, pWorld.getPrice());
-    }*/
-
     public void load() {
-        check(true);
+        FileOther.FILETYPE config = FileOther.FILETYPE.ECO;
+        economyEnabled = config.getBoolean("Economy.Enabled");
+        hunger = config.getBoolean("Hunger.Enabled") ? config.getInt("Hunger.Honches") : 0;
+        if (economyEnabled)
+            DependencyGuard.call(HOOK, FAILURE, false, () -> {
+                requireVault();
+                VaultEconomy.verifyProvider();
+                return true;
+            });
     }
 
-    private void check(boolean force) {
-        if (!checked || force)
-            registerEconomy();
-        if (BetterRTP.getInstance().getFiles().getType(FileOther.FILETYPE.ECO).getBoolean("Hunger.Enabled"))
-            hunger = BetterRTP.getInstance().getFiles().getType(FileOther.FILETYPE.ECO).getInt("Hunger.Honches");
-        else
-            hunger = 0;
+    private static void requireVault() {
+        if (!Bukkit.getPluginManager().isPluginEnabled("Vault"))
+            throw new IllegalStateException("Vault is not enabled");
     }
 
-    private void registerEconomy() {
-        try {
-            if (BetterRTP.getInstance().getFiles().getType(FileOther.FILETYPE.ECO).getBoolean("Economy.Enabled"))
-                if (BetterRTP.getInstance().getServer().getPluginManager().isPluginEnabled("Vault")) {
-                    RegisteredServiceProvider<Economy> rsp = BetterRTP.getInstance().getServer().getServicesManager().getRegistration(Economy.class);
-                    e = rsp.getProvider();
-                }
-        } catch (NullPointerException e) {
-            //
+    // Vault-specific types are confined to this class. Do not load it on a server without Vault.
+    private static final class VaultEconomy {
+        private static Economy provider() {
+            RegisteredServiceProvider<Economy> registration = Bukkit.getServicesManager().getRegistration(Economy.class);
+            if (registration == null || !registration.getPlugin().isEnabled())
+                throw new IllegalStateException("No enabled Vault economy provider is registered");
+            return registration.getProvider();
         }
-        checked = true;
+
+        private static void verifyProvider() {
+            provider();
+        }
+
+        private static boolean hasBalance(Player player, int price) {
+            return provider().getBalance(player) >= price;
+        }
+
+        private static boolean withdraw(Player player, int price) {
+            return provider().withdrawPlayer(player, price).transactionSuccess();
+        }
     }
 }

@@ -10,13 +10,6 @@ public class RTP_CrashClaim implements RegionPluginCheck {
     // CrashClaim (1.0.39)
     // https://www.spigotmc.org/resources/crashclaim-claiming-plugin.94037/
     public boolean check(Location loc) {
-        boolean result = true;
-        if (REGIONPLUGINS.CRASH_CLAIM.isEnabled())
-            try {
-                result = CrashClaim.getPlugin().getApi().getClaim(loc) == null; // no claim = valid
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        return result;
+        return CrashClaim.getPlugin().getApi().getClaim(loc) == null; // no claim = valid
     }
 }

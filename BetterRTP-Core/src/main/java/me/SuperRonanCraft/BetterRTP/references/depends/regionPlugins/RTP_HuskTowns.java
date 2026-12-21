@@ -7,14 +7,6 @@ public class RTP_HuskTowns implements RegionPluginCheck {
 
     @Override
     public boolean check(Location loc) {
-        boolean result = true;
-        if (REGIONPLUGINS.HUSKTOWNS.isEnabled()) {
-            try {
-                result = !BukkitHuskTownsAPI.getInstance().getClaimAt(loc).isPresent();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
-        return result;
+        return !BukkitHuskTownsAPI.getInstance().getClaimAt(loc).isPresent();
     }
 }

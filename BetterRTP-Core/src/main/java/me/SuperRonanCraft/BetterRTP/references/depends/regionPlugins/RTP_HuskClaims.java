@@ -8,14 +8,6 @@ public class RTP_HuskClaims implements RegionPluginCheck {
 
     @Override
     public boolean check(Location loc) {
-        boolean result = true;
-        if (REGIONPLUGINS.HUSKCLAIMS.isEnabled()) {
-            try {
-                result = !BukkitHuskClaimsAPI.getInstance().getClaimAt(BukkitHuskClaims.Adapter.adapt(loc)).isPresent();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
-        return result;
+        return !BukkitHuskClaimsAPI.getInstance().getClaimAt(BukkitHuskClaims.Adapter.adapt(loc)).isPresent();
     }
 }

@@ -5,45 +5,30 @@ import org.bukkit.Location;
 import org.bukkit.plugin.Plugin;
 
 import java.lang.reflect.Method;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.logging.Level;
 
 public class RTP_XClaim implements RegionPluginCheck {
 
     private volatile Lookup lookup;
-    private final AtomicBoolean warned = new AtomicBoolean();
 
     @Override
-    public boolean check(Location loc) {
-        if (!REGIONPLUGINS.XCLAIM.isEnabled())
-            return true;
+    public boolean check(Location loc) throws ReflectiveOperationException {
         if (loc.getWorld() == null)
             return false;
 
-        try {
-            Plugin plugin = Bukkit.getPluginManager().getPlugin("XClaim");
-            if (plugin == null || !plugin.isEnabled())
-                throw new IllegalStateException("XClaim is not enabled");
+        Plugin plugin = Bukkit.getPluginManager().getPlugin("XClaim");
+        if (plugin == null || !plugin.isEnabled())
+            throw new IllegalStateException("XClaim is not enabled");
 
-            ClassLoader loader = plugin.getClass().getClassLoader();
-            Lookup current = lookup;
-            if (current == null || current.loader != loader) {
-                current = new Lookup(loader);
-                lookup = current;
-            }
-
-            // XClaim's coordinate-only API does not load or generate a Bukkit chunk.
-            Object chunk = current.chunkReference.invoke(null, loc);
-            boolean unclaimed = current.getByChunk.invoke(null, chunk) == null;
-            warned.set(false);
-            return unclaimed;
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            // Never accept a destination when the enabled protection check fails.
-            if (warned.compareAndSet(false, true))
-                Bukkit.getLogger().log(Level.WARNING,
-                        "[BetterRTP] XClaim protection lookup failed; rejecting destinations. Check XClaim API compatibility.", e);
-            return false;
+        ClassLoader loader = plugin.getClass().getClassLoader();
+        Lookup current = lookup;
+        if (current == null || current.loader != loader) {
+            current = new Lookup(loader);
+            lookup = current;
         }
+
+        // XClaim's coordinate-only API does not load or generate a Bukkit chunk.
+        Object chunk = current.chunkReference.invoke(null, loc);
+        return current.getByChunk.invoke(null, chunk) == null;
     }
 
     private static final class Lookup {
