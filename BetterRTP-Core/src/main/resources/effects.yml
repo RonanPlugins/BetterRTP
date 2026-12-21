@@ -32,7 +32,8 @@ Titles:
     SendMessage: true
 ## Display existing messages from your selected language file.
 ## Enable chat, action bar, or both for each category.
-## If both are false, action bars are unsupported, or Enabled is false, use chat.
+## Set both to false to suppress that category. Unsupported action bars fall back to chat.
+## Enabled: false restores normal chat behavior.
 MessageDisplay:
   Enabled: true
   Success:

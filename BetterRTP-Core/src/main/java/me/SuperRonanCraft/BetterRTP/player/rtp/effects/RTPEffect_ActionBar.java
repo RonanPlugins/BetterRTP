@@ -38,7 +38,11 @@ public final class RTPEffect_ActionBar {
     }
 
     private enum Mode {
-        CHAT, ACTIONBAR, BOTH
+        NONE, CHAT, ACTIONBAR, BOTH;
+
+        boolean hasActionBar() {
+            return this == ACTIONBAR || this == BOTH;
+        }
     }
 
     private RTPEffect_ActionBar(YamlConfiguration config) {
@@ -46,8 +50,8 @@ public final class RTPEffect_ActionBar {
             String path = PATH + category.key + ".";
             boolean chat = config.getBoolean(path + "Chat", true);
             boolean actionBar = config.getBoolean(path + (category == Category.DELAY ? "ActionBar.Enabled" : "ActionBar"), true);
-            // If neither is enabled, keep chat as the safe fallback.
-            modes.put(category, actionBar ? (chat ? Mode.BOTH : Mode.ACTIONBAR) : Mode.CHAT);
+            modes.put(category, actionBar ? (chat ? Mode.BOTH : Mode.ACTIONBAR)
+                    : (chat ? Mode.CHAT : Mode.NONE));
         }
         Map<Integer, String> warnings = new TreeMap<>(Collections.reverseOrder());
         for (Map<?, ?> map : config.getMapList(PATH + "Delay.ActionBar.Times")) {
@@ -86,14 +90,18 @@ public final class RTPEffect_ActionBar {
     }
 
     private Mode mode(Category category) {
-        return sender.isAvailable() ? modes.get(category) : Mode.CHAT;
+        Mode selected = modes.get(category);
+        // Explicit suppression must survive an unavailable action-bar API.
+        return selected.hasActionBar() && !sender.isAvailable() ? Mode.CHAT : selected;
     }
 
     private static void deliver(Category category, CommandSender recipient, String message, Object info,
                                 boolean chatAllowed, Integer initialDelay, BooleanSupplier guard, Runnable displayed) {
         if (!(recipient instanceof Player)) {
-            // Console and other non-player senders never lose their normal messages.
-            if (chatAllowed && guard.getAsBoolean()) Message_RTP.sms(recipient, message, info);
+            // An action-bar-only message falls back to console output, unless explicitly suppressed.
+            RTPEffect_ActionBar effect = current;
+            if (chatAllowed && (effect == null || effect.mode(category) != Mode.NONE) && guard.getAsBoolean())
+                Message_RTP.sms(recipient, message, info);
             return;
         }
         Player player = (Player) recipient;
@@ -101,8 +109,9 @@ public final class RTPEffect_ActionBar {
             if (!guard.getAsBoolean()) return;
             RTPEffect_ActionBar effect = current;
             Mode mode = effect == null ? Mode.CHAT : effect.mode(category);
+            if (mode == Mode.NONE) return;
             boolean barDelivered = false;
-            if (mode != Mode.CHAT) {
+            if (mode.hasActionBar()) {
                 // A delay action bar displays only the configured checkpoints, never the chat translation.
                 String text = message;
                 if (category == Category.DELAY) {
@@ -128,12 +137,12 @@ public final class RTPEffect_ActionBar {
     /** Only later action-bar checkpoints (not extra chat messages) are scheduled. */
     public static Map<Integer, String> delayWarnings() {
         RTPEffect_ActionBar effect = current;
-        return effect == null || effect.mode(Category.DELAY) == Mode.CHAT ? Collections.emptyMap() : effect.delay;
+        return effect == null || !effect.mode(Category.DELAY).hasActionBar() ? Collections.emptyMap() : effect.delay;
     }
 
     public static void delay(Player player, int seconds, BooleanSupplier stillWaiting, Runnable displayed) {
         RTPEffect_ActionBar effect = current;
-        if (effect == null || effect.mode(Category.DELAY) == Mode.CHAT) return;
+        if (effect == null || !effect.mode(Category.DELAY).hasActionBar()) return;
         String message = effect.delay.get(seconds);
         if (message != null)
             onPlayer(player, () -> {

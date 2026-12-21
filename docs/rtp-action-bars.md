@@ -38,11 +38,11 @@ For Delay, the action-bar switch is `Delay.ActionBar.Enabled`; only its `Times` 
 | `true` | `false` | Original chat message only. |
 | `false` | `true` | Same language message above the hotbar instead of in chat. |
 | `true` | `true` | Same message in both places. |
-| `false` | `false` | Chat-only fallback. |
+| `false` | `false` | No message in either channel. |
 
 Set `Enabled: false` to make all categories chat-only and stop countdown warnings. Existing title chat suppression remains respected.
 
-Console and other non-player recipients always use chat/output. Older or incompatible server APIs automatically fall back to chat, including if an optional action-bar API fails at runtime. Existing title `SendMessage: false` options still suppress chat for their corresponding messages; action bars are independent of titles. The existing status-message option still controls loading messages.
+Console and other non-player recipients use chat/output unless the category is explicitly suppressed. Older or incompatible server APIs automatically fall back to chat for enabled action-bar messages, including if an optional action-bar API fails at runtime. A category with both switches false stays silent even on unsupported versions. Existing title `SendMessage: false` options still suppress chat for their corresponding messages; action bars are independent of titles. The existing status-message option still controls loading messages.
 
 ## Message categories
 
@@ -62,7 +62,7 @@ Help, usage instructions, reloads, admin feedback and unrelated Addons messages 
 
 `Delay.ActionBar.Times` is the only text configured here. It is a list of optional **action-bar-only** messages at specified seconds remaining in the actual accepted delay. If there is no matching checkpoint at the start, no action bar is sent until the next configured checkpoint. The action bar never substitutes the translated `Messages.Delay` text. `Delay.Chat: true` sends that translated message once at the start; set it to `false` for countdown-only feedback. Unsupported action-bar APIs still fall back to chat.
 
-- Set `Delay.ActionBar.Enabled: false` to disable countdown action bars, or `Delay.ActionBar.Times: []` to display no countdown frames. With an empty list, enabled action bars and `Delay.Chat: false`, the delay is silent on supported servers. If both channel switches are false, chat remains the safe fallback.
+- Set `Delay.ActionBar.Enabled: false` to disable countdown action bars, or `Delay.ActionBar.Times: []` to display no countdown frames. With an empty list, enabled action bars and `Delay.Chat: false`, the delay is silent on supported servers. If both channel switches are false, neither the translated chat message nor countdown frames are sent.
 - Checkpoints above the requested delay are skipped; lower checkpoints are scheduled at the corresponding remaining time. Positive integer keys only; duplicate keys use the last value, and a blank entry removes that checkpoint.
 - Custom checkpoints support `%time%` (seconds remaining), `%player%`, colors and available PlaceholderAPI placeholders.
 - Instant/bypassed RTP does not start a countdown. No additional time is added to Core's actual delay. The scheduler cancels pending warnings with the operation, and clears the last displayed delay line before searching or on movement/damage cancellation.
