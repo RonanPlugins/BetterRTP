@@ -1,0 +1,98 @@
+name: Publish BetterRTP Addons to MineCentral
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - BetterRTPAddons/pom.xml
+      - .github/workflows/release-addons.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-addons-minecentral
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    environment: addons-release
+    env:
+      PUBLISH_URL: https://www.minecentral.net/api/releases/publish
+      PLUGIN_KEY: betterrtp-addons
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check Addons Maven version against MineCentral
+        id: version
+        env:
+          PUBLISH_SECRET: ${{ secrets.MINECENTRAL_ADDONS_PUBLISH_SECRET }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$PUBLISH_SECRET" =~ ^[a-f0-9]{64}$ ]]; then
+            echo "::error::Configure MINECENTRAL_ADDONS_PUBLISH_SECRET with the matching MineCentral publisher secret."
+            exit 1
+          fi
+          version=$(python3 -c 'import xml.etree.ElementTree as ET; print(ET.parse("BetterRTPAddons/pom.xml").getroot().findtext("{http://maven.apache.org/POM/4.0.0}version"))')
+          [[ "$version" =~ ^[0-9][A-Za-z0-9._-]{0,99}$ && "${version^^}" != *SNAPSHOT* ]] || { echo "::error::Invalid stable Addons version"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          response=$(curl --fail-with-body --silent --show-error --max-time 60 --retry 2 \
+            -H "Authorization: Bearer $PUBLISH_SECRET" \
+            "$PUBLISH_URL?pluginKey=$PLUGIN_KEY&version=$version")
+          exists=$(jq -er 'if .exists == true then "true" elif .exists == false then "false" else error("Invalid response") end' <<< "$response")
+          echo "exists=$exists" >> "$GITHUB_OUTPUT"
+          if [[ "$exists" == true ]]; then
+            echo "Addons $version is already published; nothing to do."
+          fi
+
+      - uses: actions/setup-java@v4
+        if: steps.version.outputs.exists == 'false'
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Build and verify Addons with Core
+        if: steps.version.outputs.exists == 'false'
+        run: mvn -B -pl :BetterRTPAddons -am clean verify
+
+      - name: Publish the JAR directly to MineCentral
+        if: steps.version.outputs.exists == 'false'
+        env:
+          PUBLISH_SECRET: ${{ secrets.MINECENTRAL_ADDONS_PUBLISH_SECRET }}
+          VERSION: ${{ steps.version.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar="dist/BetterRTPAddons-$VERSION.jar"
+          test -s "$jar"
+          hash=$(sha256sum "$jar" | cut -d ' ' -f 1)
+          metadata=$(python3 - <<'PYTHON'
+          import base64, json, os, subprocess
+          notes = subprocess.check_output(["git", "log", "-1", "--format=%B"]).decode("utf-8", errors="replace").strip()
+          notes = ''.join(c for c in notes if c in '\t\r\n' or ord(c) >= 32 and ord(c) != 127)
+          notes = notes.encode("utf-8")[:1900].decode("utf-8", errors="ignore")
+          while True:
+              data = json.dumps({"title": f"BetterRTP Addons {os.environ['VERSION']}", "changelog": notes}, ensure_ascii=False, separators=(",", ":"))
+              encoded = base64.urlsafe_b64encode(data.encode()).decode().rstrip("=")
+              if len(encoded) <= 4096:
+                  print(encoded)
+                  break
+              notes = notes[:len(notes) // 2]
+          PYTHON
+          )
+          response=$(curl --fail-with-body --silent --show-error --max-time 450 --retry 2 \
+            -H "Authorization: Bearer $PUBLISH_SECRET" \
+            -H 'Content-Type: application/java-archive' \
+            -H "X-Release-SHA256: $hash" \
+            -H "X-Release-Metadata: $metadata" \
+            --data-binary "@$jar" \
+            "$PUBLISH_URL?pluginKey=$PLUGIN_KEY&version=$VERSION")
+          jq -e '(.published == true or .alreadyPublished == true) and (.id | type == "string")' <<< "$response" >/dev/null
+          echo "BetterRTP Addons $VERSION is published on MineCentral."

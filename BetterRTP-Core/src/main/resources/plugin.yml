@@ -48,6 +48,7 @@ permissions:
             betterrtp.player: true
             betterrtp.player.override: true
             betterrtp.reload: true
+            betterrtp.resetlimit: true
             betterrtp.updater: true
             betterrtp.biome: true
             betterrtp.version: true
@@ -56,6 +57,7 @@ permissions:
     betterrtp.bypass.*:
             children:
                 betterrtp.bypass.cooldown: true
+                betterrtp.bypass.limit: true
                 betterrtp.bypass.delay: true
                 betterrtp.bypass.economy: true
     betterrtp.use:
@@ -80,12 +82,17 @@ permissions:
         description: Ability to create an RTP sign
     betterrtp.bypass.cooldown:
         description: Bypass cooldowns
+    betterrtp.bypass.limit:
+        description: Bypass RTP usage limits
     betterrtp.bypass.delay:
         description: Bypass delays
     betterrtp.bypass.economy:
         description: Bypass economy
     betterrtp.bypass.hunger:
         description: Bypass hunger
+    betterrtp.resetlimit:
+        description: Reset a player's RTP usage limit (not cooldown or lifetime statistics)
+        default: op
     betterrtp.reload:
         description: Reload the config
         default: op

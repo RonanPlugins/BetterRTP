@@ -33,6 +33,10 @@ BetterRTP uses and is compiled with the following libraries:
 - [PaperLib](https://github.com/PaperMC/PaperLib) (included) - Library for interfacing with PaperMC specific APIs, used for async chunk loading.
 - [FoliaLib](https://github.com/TechnicallyCoded/FoliaLib) (included) - Library for interfacing with Folia specific APIs, used for cross-platform timers.
 
+## RTP usage limits
+
+See [RTP usage limits](docs/rtp-limits.md) for independently enabled rolling windows, per-world quotas, permission overrides, the administrative `/rtp resetlimit` command, and legacy LockAfter migration.
+
 ## One-off player RTP commands
 
 See the [player command and temporary region options](docs/rtp-player-command.md) for syntax, permissions, configuration precedence and examples.
@@ -41,8 +45,8 @@ See the [player command and temporary region options](docs/rtp-player-command.md
 
 From this directory, run `mvn clean package` to build BetterRTP followed by BetterRTP Addons. Maven resolves Addons against the BetterRTP built in the same run; a separate `install` step is unnecessary.
 
-- BetterRTP JAR: `dist/BetterRTP-3.7.4.jar`
-- Addons JAR: `dist/BetterRTPAddons-1.8.13.jar`
+- BetterRTP JAR: `dist/BetterRTP-3.7.5.jar`
+- Addons JAR: `dist/BetterRTPAddons-1.8.14.jar`
 
 Both server-ready JARs are collected in `dist/`. `mvn clean` removes each selected plugin’s previous JARs from this folder; intermediate build files stay in `target/`. The `dev` profile still outputs directly to its configured server plugins folder.
 
@@ -102,19 +106,47 @@ Use the website's schema-version database migrations before deploying these clie
 `.github/workflows/release.yml` runs on pushes to `master` (or manually from
 that branch). It reads only the Core POM version, builds and verifies BetterRTP Core,
 runs the editor tests, and publishes a stable GitHub release with exactly one plugin
-JAR. For the current Core POM the title is `BetterRTP 3.7.4` and the tag is `v3.7.4`.
+JAR. For the current Core POM the title is `BetterRTP 3.7.5` and the tag is `v3.7.5`.
 This single-JAR release is compatible with the website's GitHub release importer.
 
 Both Core and Addons editor-schema JSON files remain attached for the website editor.
-Copying Addons metadata does not compile or publish its plugin binary. GitHub's Maven
-test workflow also selects Core only. Build and upload the Addons plugin manually;
-do not attach its JAR to the automated BetterRTP release, which must contain one JAR.
-Local root Maven builds still build both modules.
+Do not attach the Addons JAR to the automated BetterRTP release, which must contain
+exactly one JAR. GitHub's Maven test workflow and local root Maven builds build both modules.
 
 An existing release is left untouched. Bump `BetterRTP-Core/pom.xml` to publish the next
 Core release. An Addons-only version bump does not create a new Core release.
 SNAPSHOT versions are rejected. GitHub's built-in token needs Contents write
 permission, which the workflow declares. No extra publishing token is required.
+
+### Private Addons releases
+
+`.github/workflows/release-addons.yml` publishes the Addons JAR directly to
+MineCentral, not to a GitHub release or downloadable Actions artifact. It runs
+when the Addons POM or the workflow changes on `master`, or manually on
+`master`. It checks the Maven version on the website, skips an existing
+release, builds both modules with Maven, and uploads the verified JAR over HTTPS.
+
+Before merging/deploying:
+
+1. Deploy MineCentral's direct release publishing endpoint.
+2. Generate a unique secret with `openssl rand -hex 32`. On MineCentral
+   (Coolify runtime), include the mapping in `DIRECT_RELEASE_PUBLISHERS_JSON`:
+   `[{"pluginKey":"betterrtp-addons","secret":"<generated hex secret>"}]`.
+   Preserve unrelated mappings, use a different secret for each plugin, and
+   never commit real secrets.
+3. In this repository, create an Actions environment named `addons-release`
+   protected to the `master` branch. Set its secret
+   `MINECENTRAL_ADDONS_PUBLISH_SECRET` to the same generated value.
+4. The Addons catalog entry must exist on MineCentral with key
+   `betterrtp-addons` and the intended premium classification.
+
+Bump the Addons project version in `BetterRTPAddons/pom.xml` for the next release.
+If the workflow fails or was merged before website setup, manually run
+**Publish BetterRTP Addons to MineCentral** on `master`. Existing versions are
+never replaced; a deleted release requires manual resolution. No separate
+GitHub token or storage credential is required. The existing Core release still
+attaches both editor schemas; changing Addons schema metadata alone does not
+refresh the website editor's GitHub schema assets.
 
 ### Real-server compatibility testing
 
