@@ -45,12 +45,12 @@ public final class RTPEffect_ActionBar {
         for (Category category : Category.values()) {
             String path = PATH + category.key + ".";
             boolean chat = config.getBoolean(path + "Chat", true);
-            boolean actionBar = config.getBoolean(path + "ActionBar", true);
+            boolean actionBar = config.getBoolean(path + (category == Category.DELAY ? "ActionBar.Enabled" : "ActionBar"), true);
             // If neither is enabled, keep chat as the safe fallback.
             modes.put(category, actionBar ? (chat ? Mode.BOTH : Mode.ACTIONBAR) : Mode.CHAT);
         }
         Map<Integer, String> warnings = new TreeMap<>(Collections.reverseOrder());
-        for (Map<?, ?> map : config.getMapList(PATH + "DelayMessages")) {
+        for (Map<?, ?> map : config.getMapList(PATH + "Delay.ActionBar.Times")) {
             for (Map.Entry<?, ?> entry : map.entrySet()) {
                 try {
                     int seconds = Integer.parseInt(String.valueOf(entry.getKey()));
@@ -60,7 +60,7 @@ public final class RTPEffect_ActionBar {
                     if (message.isEmpty()) warnings.remove(seconds);
                     else warnings.put(seconds, message);
                 } catch (IllegalArgumentException invalid) {
-                    BetterRTP.getInstance().getLogger().warning("Ignoring invalid MessageDisplay.DelayMessages entry: " + entry.getKey());
+                    BetterRTP.getInstance().getLogger().warning("Ignoring invalid MessageDisplay.Delay.ActionBar.Times entry: " + entry.getKey());
                 }
             }
         }
@@ -103,13 +103,17 @@ public final class RTPEffect_ActionBar {
             Mode mode = effect == null ? Mode.CHAT : effect.mode(category);
             boolean barDelivered = false;
             if (mode != Mode.CHAT) {
-                String warning = initialDelay == null ? null : effect.delay.get(initialDelay);
-                String text = warning == null ? message : warning.replace("%player%", player.getName());
+                // A delay action bar displays only the configured checkpoints, never the chat translation.
+                String text = message;
+                if (category == Category.DELAY) {
+                    String warning = initialDelay == null ? null : effect.delay.get(initialDelay);
+                    text = warning == null ? "" : warning.replace("%player%", player.getName());
+                }
                 if (!text.isEmpty()) {
                     barDelivered = effect.show(player, text, info);
                     if (barDelivered && displayed != null) displayed.run();
                 } else {
-                    // A blank language message is deliberately suppressed, not a failed delivery.
+                    // No message at this checkpoint (or a blank translation) is intentional.
                     barDelivered = true;
                 }
             }

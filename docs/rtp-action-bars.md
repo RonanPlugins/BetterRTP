@@ -19,16 +19,19 @@ MessageDisplay:
     ActionBar: true
   Delay:
     Chat: true
-    ActionBar: true
-  DelayMessages:
-    - 5: '&eTeleporting in %time%s'
-    - 4: '&eTeleporting in %time%s'
-    - 3: '&eTeleporting in %time%s'
-    - 2: '&eTeleporting in %time%s'
-    - 1: '&eTeleporting in %time%s'
+    ActionBar:
+      Enabled: true
+      Times:
+        - 5: '&eTeleporting in %time%s'
+        - 4: '&eTeleporting in %time%s'
+        - 3: '&eTeleporting in %time%s'
+        - 2: '&eTeleporting in %time%s'
+        - 1: '&eTeleporting in %time%s'
 ```
 
 ## Display options
+
+For Delay, the action-bar switch is `Delay.ActionBar.Enabled`; only its `Times` list provides action-bar messages. The table describes the other categories' translated messages, with the same channel/fallback rules for Delay.
 
 | Chat | ActionBar | Behavior |
 | --- | --- | --- |
@@ -57,9 +60,9 @@ Help, usage instructions, reloads, admin feedback and unrelated Addons messages 
 
 ## Delay checkpoints
 
-`DelayMessages` is the only text configured here. It is a list of optional **action-bar-only** messages at specified seconds remaining in the actual accepted delay. The initial action bar uses the translated `Messages.Delay` unless a checkpoint matches the initial delay exactly. Chat (when selected) receives the original translated delay message once, never each checkpoint.
+`Delay.ActionBar.Times` is the only text configured here. It is a list of optional **action-bar-only** messages at specified seconds remaining in the actual accepted delay. If there is no matching checkpoint at the start, no action bar is sent until the next configured checkpoint. The action bar never substitutes the translated `Messages.Delay` text. `Delay.Chat: true` sends that translated message once at the start; set it to `false` for countdown-only feedback. Unsupported action-bar APIs still fall back to chat.
 
-- Set `Delay.ActionBar: false` to disable countdown action bars, or `DelayMessages: []` to keep only the original translated message at the start.
+- Set `Delay.ActionBar.Enabled: false` to disable countdown action bars, or `Delay.ActionBar.Times: []` to display no countdown frames. With an empty list, enabled action bars and `Delay.Chat: false`, the delay is silent on supported servers. If both channel switches are false, chat remains the safe fallback.
 - Checkpoints above the requested delay are skipped; lower checkpoints are scheduled at the corresponding remaining time. Positive integer keys only; duplicate keys use the last value, and a blank entry removes that checkpoint.
 - Custom checkpoints support `%time%` (seconds remaining), `%player%`, colors and available PlaceholderAPI placeholders.
 - Instant/bypassed RTP does not start a countdown. No additional time is added to Core's actual delay. The scheduler cancels pending warnings with the operation, and clears the last displayed delay line before searching or on movement/damage cancellation.
@@ -83,13 +86,14 @@ MessageDisplay:
     ActionBar: false
   Delay:
     Chat: false
-    ActionBar: true
-  DelayMessages:
-    - 30: '&eTeleporting in 30 seconds.'
-    - 10: '&e10 seconds remaining!'
-    - 3: '&e3...'
-    - 2: '&e2...'
-    - 1: '&e1...'
+    ActionBar:
+      Enabled: true
+      Times:
+        - 30: '&eTeleporting in 30 seconds.'
+        - 10: '&e10 seconds remaining!'
+        - 3: '&e3...'
+        - 2: '&e2...'
+        - 1: '&e1...'
 ```
 
 Player-facing messages run on the owning entity thread on Folia or the main thread on Spigot/Paper. Action bars use runtime detection (native Paper first, then Spigot's Bungee chat interface) with chat fallback. No public events or event contracts were changed. See [the existing event reference](rtp-events.md).
