@@ -2,6 +2,7 @@ package me.SuperRonanCraft.BetterRTP.player.commands.types;
 
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.player.commands.RTPCommand;
+import me.SuperRonanCraft.BetterRTP.player.rtp.effects.RTPEffect_ActionBar;
 import me.SuperRonanCraft.BetterRTP.player.commands.RTPCommandHelpable;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_TYPE;
 import me.SuperRonanCraft.BetterRTP.references.PermissionCheck;
@@ -41,8 +42,11 @@ public class CmdLocation implements RTPCommand, RTPCommandHelpable {
                         return;
                     }
                 usage(sendi, label);
-            } else
+                RTPEffect_ActionBar.error(sendi);
+            } else {
                 sendi.sendMessage("Console is not able to execute this command! Try '/rtp help'");
+                RTPEffect_ActionBar.error(sendi);
+            }
         } else if (args.length == 3 && PermissionNode.RTP_OTHER.check(sendi)) {
             Player p = Bukkit.getPlayer(args[2]);
             if (p != null && p.isOnline()) {
@@ -53,12 +57,18 @@ public class CmdLocation implements RTPCommand, RTPCommandHelpable {
                     }
                 }
                 usage(sendi, label);
-            } else if (p != null)
+                RTPEffect_ActionBar.error(sendi);
+            } else if (p != null) {
                 MessagesCore.NOTONLINE.send(sendi, args[1]);
-            else
+                RTPEffect_ActionBar.error(sendi);
+            } else {
                 usage(sendi, label);
-        } else
+                RTPEffect_ActionBar.error(sendi);
+            }
+        } else {
             usage(sendi, label);
+            RTPEffect_ActionBar.error(sendi);
+        }
     }
 
     public List<String> tabComplete(CommandSender sendi, String[] args) {
@@ -112,3 +122,4 @@ public class CmdLocation implements RTPCommand, RTPCommandHelpable {
         return BetterRTP.getInstance().getSettings().isLocationEnabled();
     }
 }
+

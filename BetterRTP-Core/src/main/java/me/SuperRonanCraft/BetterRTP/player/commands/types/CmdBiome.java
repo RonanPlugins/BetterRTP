@@ -1,6 +1,7 @@
 package me.SuperRonanCraft.BetterRTP.player.commands.types;
 
 import me.SuperRonanCraft.BetterRTP.player.commands.RTPCommand;
+import me.SuperRonanCraft.BetterRTP.player.rtp.effects.RTPEffect_ActionBar;
 import me.SuperRonanCraft.BetterRTP.player.commands.RTPCommandHelpable;
 import me.SuperRonanCraft.BetterRTP.references.PermissionNode;
 import me.SuperRonanCraft.BetterRTP.references.helpers.HelperRTP_Info;
@@ -22,8 +23,10 @@ public class CmdBiome implements RTPCommand, RTPCommandHelpable {
     public void execute(CommandSender sendi, String label, String[] args) {
         if (args.length >= 2)
             CmdTeleport.teleport(sendi, label, null, HelperRTP_Info.getBiomes(args, 1, sendi));
-        else
+        else {
             usage(sendi, label);
+            RTPEffect_ActionBar.error(sendi);
+        }
     }
 
     public List<String> tabComplete(CommandSender sendi, String[] args) {
@@ -46,3 +49,4 @@ public class CmdBiome implements RTPCommand, RTPCommandHelpable {
         return MessagesHelp.BIOME.get();
     }
 }
+

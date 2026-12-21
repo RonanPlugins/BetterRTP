@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.ronanplugins.com/betterrtp-addons/4",
+  "$id": "https://schemas.ronanplugins.com/betterrtp-addons/3",
   "title": "BetterRTP Addons editor configuration",
   "type": "object",
   "properties": {
@@ -130,23 +130,6 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 128
-        }
-      }
-    },
-    "ActionBar": {
-      "type": "object",
-      "description": "Optional action bars based on observable BetterRTP events. Blank messages are disabled; unsupported APIs skip action bars.",
-      "properties": {
-        "Enabled": {
-          "type": "boolean"
-        },
-        "Error": {
-          "type": "string",
-          "description": "Setup/pre-teleport veto, delay cancellation or unsuccessful location search."
-        },
-        "Success": {
-          "type": "string",
-          "description": "Successful teleport; %x%, %y%, %z% and %world% describe the destination."
         }
       }
     },
@@ -300,7 +283,7 @@
   "x-bettersync": {
     "format": 1,
     "plugin": "betterrtp-addons",
-    "schemaVersion": "4",
+    "schemaVersion": "3",
     "displayName": "BetterRTP Addons"
   },
   "required": [
@@ -315,4 +298,3 @@
     "RTPMenu"
   ]
 }
-

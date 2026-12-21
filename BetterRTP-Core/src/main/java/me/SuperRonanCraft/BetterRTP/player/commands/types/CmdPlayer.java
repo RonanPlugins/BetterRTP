@@ -12,6 +12,7 @@ import org.jetbrains.annotations.NotNull;
 
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.player.commands.RTPCommand;
+import me.SuperRonanCraft.BetterRTP.player.rtp.effects.RTPEffect_ActionBar;
 import me.SuperRonanCraft.BetterRTP.player.commands.RTPCommandHelpable;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_PlayerInfo;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTPRequestOptions;
@@ -34,15 +35,18 @@ public class CmdPlayer implements RTPCommand, RTPCommandHelpable {
     public void execute(CommandSender sendi, String label, String[] args) {
         if (args.length < 2) {
             usage(sendi, label);
+            RTPEffect_ActionBar.error(sendi);
             return;
         }
         Player target = Bukkit.getPlayer(args[1]);
         if (target == null) {
             usage(sendi, label);
+            RTPEffect_ActionBar.error(sendi);
             return;
         }
         if (!target.isOnline()) {
             MessagesCore.NOTONLINE.send(sendi, args[1]);
+            RTPEffect_ActionBar.error(sendi);
             return;
         }
         if (args.length == 2) {
@@ -53,6 +57,7 @@ public class CmdPlayer implements RTPCommand, RTPCommandHelpable {
         if (world == null) world = Bukkit.getWorld(args[2].replace("_", " "));
         if (world == null) {
             MessagesCore.NOTEXIST.send(sendi, args[2]);
+            RTPEffect_ActionBar.error(sendi);
             return;
         }
         RTPRequestOptions options;
@@ -61,6 +66,7 @@ public class CmdPlayer implements RTPCommand, RTPCommandHelpable {
         } catch (RTPRequestOptions.InvalidOptionsException invalid) {
             MessagesCore.INVALID_PLAYER_OPTIONS.sendReason(sendi, invalid.getMessage());
             usage(sendi, label);
+            RTPEffect_ActionBar.error(sendi);
             return;
         }
         RTP_PlayerInfo flags = getFlags(args);
@@ -70,6 +76,7 @@ public class CmdPlayer implements RTPCommand, RTPCommandHelpable {
         }
         if (!PermissionNode.RTP_PLAYER_OVERRIDE.check(sendi)) {
             MessagesCore.NOPERMISSION.send(sendi, PermissionNode.RTP_PLAYER_OVERRIDE);
+            RTPEffect_ActionBar.error(sendi);
             return;
         }
         // One-off options are bound to the named world instead of silently routing elsewhere.
@@ -79,7 +86,8 @@ public class CmdPlayer implements RTPCommand, RTPCommandHelpable {
         setup.setRequestOptions(options);
         AsyncHandler.syncAtEntity(target, () -> {
             if (target.isOnline()) HelperRTP.tp(target, sendi, setup);
-        }, () -> {});
+            else RTPEffect_ActionBar.error(sendi);
+        }, () -> RTPEffect_ActionBar.error(sendi));
     }
 
     private RTP_PlayerInfo getFlags(String[] args) {
@@ -136,3 +144,4 @@ public class CmdPlayer implements RTPCommand, RTPCommandHelpable {
         return MessagesHelp.PLAYER.get();
     }
 }
+

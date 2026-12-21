@@ -9,6 +9,7 @@ import org.bukkit.entity.Player;
 
 import lombok.Getter;
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
+import me.SuperRonanCraft.BetterRTP.player.rtp.effects.RTPEffect_ActionBar;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_FailedEvent;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_FindLocationEvent;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.QueueData;
@@ -49,8 +50,24 @@ public class RTPPlayer {
         try {
             if (isActive()) action.run();
         } catch (Throwable error) {
-            try { operation.finish(); } finally { logError(error); }
+            failUnexpected(error);
         }
+    }
+
+    private void failUnexpected(Throwable error) {
+        boolean active = operation.isActive();
+        try {
+            operation.finish();
+        } finally {
+            logError(error);
+            if (active) displayError();
+        }
+    }
+
+    void displayError() {
+        // An async error from an already finished operation must not replace a newer request's UI.
+        RTPEffect_ActionBar.errorIf(player, () -> operation.isActive()
+                || !settings.getOperations().contains(player.getUniqueId()));
     }
 
     void afterPreEvent(boolean cancelled, Runnable continuation) {
@@ -61,7 +78,7 @@ public class RTPPlayer {
     void awaitChunk(CompletableFuture<?> chunk, Runnable continuation) {
         chunk.whenComplete((result, error) -> runSafely(() -> {
             if (error != null) {
-                try { operation.finish(); } finally { logError(error); }
+                failUnexpected(error);
             } else continuation.run();
         }));
     }
@@ -71,7 +88,14 @@ public class RTPPlayer {
     }
 
     void randomlyTeleport(CommandSender sendi) {
-        onPlayer(() -> search(sendi));
+        randomlyTeleport(sendi, null);
+    }
+
+    void randomlyTeleport(CommandSender sendi, Runnable beforeSearch) {
+        onPlayer(() -> {
+            if (beforeSearch != null) beforeSearch.run();
+            if (isActive()) search(sendi);
+        });
     }
 
     private void search(CommandSender sendi) {
@@ -131,6 +155,7 @@ public class RTPPlayer {
                     tpLoc.setPitch(player.getLocation().getPitch());
                     settings.teleport.sendPlayer(sendi, this, tpLoc);
                 } else {
+                    displayError();
                     operation.finish();
                 }
             });

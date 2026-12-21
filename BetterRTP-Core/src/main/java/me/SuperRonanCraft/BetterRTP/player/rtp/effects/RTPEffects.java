@@ -16,6 +16,8 @@ public class RTPEffects {
         potions.load();
         sounds.load();
         titles.load();
+        RTPEffect_ActionBar.load();
     }
 
 }
+

@@ -19,24 +19,6 @@ Sync validates config.yml, saves a backup in `editor-backups`, then replaces the
 
 Shared behavior, deployment, and verification are documented in the [webapp repository](https://github.com/RonanPlugins/BetterRTP-Webapp/blob/main/docs/web-editor.md#addons-deployment).
 
-## Teleport action bars
-
-Disabled by default. In Addons' `config.yml`:
-
-```yaml
-ActionBar:
-  Enabled: true
-  Error: '&cUnable to teleport!'
-  Success: '&aTeleported!'
-```
-
-No Core event API changes are needed.
-- Error is shown on observed setup/pre-teleport vetoes, movement/damage cancellation and unsuccessful location searches. Success is shown by the post-teleport event. Blank messages disable that channel. The existing Core chat/title effects remain unchanged.
-- Core does not emit a result event for ordinary cooldown/rolling-limit rejection, disabled worlds, permissions, money/hunger checks, charge failures or asynchronous teleport errors. These existing Core messages are not replaced or inferred from commands. The existing pre-teleport event does not expose an accepted countdown, so no countdown is simulated.
-- Colors, supported PlaceholderAPI placeholders and %player% are available. Success supports %x%, %y%, %z% and %world% for the actual destination. Error supports %attempts% for failed searches. Action bars are skipped on older/unsupported APIs without ProtocolLib; Folia player ownership is respected.
-
-See the [BetterRTP events reference](../docs/rtp-events.md) for the public events, available data and coverage gaps.
-
 ## Where's the Lang files?/Want to Contribute translating?  
 All language files are located [here](src/main/resources/lang)
 feel free to fork one of the language files and help translate!
@@ -62,4 +44,3 @@ The wiki is available [here](../../../wiki)!
 </p>
 
 Build both BetterRTP and Addons together by running `mvn clean package` from the parent BetterRTP directory. Both finished JARs are written to the parent directory’s `dist/` folder.
-

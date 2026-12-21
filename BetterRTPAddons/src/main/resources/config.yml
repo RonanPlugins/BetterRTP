@@ -44,13 +44,6 @@ FloorRipple:
   VisibleToOthers: true
   ViewDistance: 32 # Blocks
 
-##Addon ActionBar (uses existing BetterRTP events)
-## Leave a message empty to disable it. Unsupported server APIs skip action bars.
-ActionBar:
-  Enabled: false
-  Error: '&cUnable to teleport!'
-  Success: '&aTeleported!'
-
 ##Addon MagicStick
 MagicStick:
   Enabled: false

@@ -10,6 +10,7 @@ import me.SuperRonanCraft.BetterRTP.versions.AsyncHandler;
 import java.util.concurrent.CompletableFuture;
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.player.rtp.effects.RTPEffect_Titles;
+import me.SuperRonanCraft.BetterRTP.player.rtp.effects.RTPEffect_ActionBar;
 import me.SuperRonanCraft.BetterRTP.player.rtp.effects.RTPEffects;
 import me.SuperRonanCraft.BetterRTP.references.PermissionNode;
 import me.SuperRonanCraft.BetterRTP.references.helpers.HelperRTP_Check;
@@ -76,7 +77,11 @@ public class RTPTeleport {
                         sendSuccessMsg(sendi, p.getName(), loc, wPlayer, false, attempts);
                     if (type == RTP_TYPE.JOIN && getPl().getSettings().isRtpOnFirstJoin_SetAsRespawn())
                         p.setBedSpawnLocation(loc, true);
-                }, () -> failedTeleport(p, sendi), request::logError);
+                }, () -> failedTeleport(p, sendi), failure -> {
+                    request.logError(failure);
+                    // An error in post-teleport effects does not turn successful teleportation into failure.
+                    if (error != null) request.displayError();
+                });
             });
         });
     }
@@ -85,6 +90,7 @@ public class RTPTeleport {
 
     public void afterTeleport(Player p, Location loc, WorldPlayer wPlayer, int attempts, Location oldLoc, RTP_TYPE type) {
         //Only a successful rtp should run this OR '/rtp test'
+        RTPEffect_ActionBar.success(p, loc);
         effects.getSounds().playTeleport(p);
         effects.getParticles().display(p);
         effects.getPotions().giveEffects(p);
@@ -102,7 +108,7 @@ public class RTPTeleport {
             effects.getTitles().showTitle(RTPEffect_Titles.RTP_TITLE_TYPE.NODELAY, p, p.getLocation(), 0, 0);
             if (effects.getTitles().sendMsg(RTPEffect_Titles.RTP_TITLE_TYPE.NODELAY))
                 MessagesCore.SUCCESS_TELEPORT.send(sendi);
-        }
+        } else RTPEffect_ActionBar.error(p);
         return event.isCancelled();
     }
 
@@ -114,11 +120,12 @@ public class RTPTeleport {
             effects.getTitles().showTitle(RTPEffect_Titles.RTP_TITLE_TYPE.DELAY, p, p.getLocation(), 0, delay);
             if (effects.getTitles().sendMsg(RTPEffect_Titles.RTP_TITLE_TYPE.DELAY))
                 MessagesCore.DELAY.send(p, delay);
-        }
+        } else RTPEffect_ActionBar.error(p);
         return event.isCancelled();
     }
 
     public void cancelledTeleport(Player p) { //Only Delays should call this
+        RTPEffect_ActionBar.error(p);
         effects.getTitles().showTitle(RTPEffect_Titles.RTP_TITLE_TYPE.CANCEL, p, p.getLocation(), 0, 0);
         if (effects.getTitles().sendMsg(RTPEffect_Titles.RTP_TITLE_TYPE.CANCEL))
             MessagesCore.MOVED.send(p);
@@ -134,6 +141,7 @@ public class RTPTeleport {
     }
 
     public void failedTeleport(Player p, CommandSender sendi) {
+        RTPEffect_ActionBar.error(p);
         effects.getTitles().showTitle(RTPEffect_Titles.RTP_TITLE_TYPE.FAILED, p, p.getLocation(), 0, 0);
         if (effects.getTitles().sendMsg(RTPEffect_Titles.RTP_TITLE_TYPE.FAILED))
             if (p == sendi)
@@ -176,3 +184,4 @@ public class RTPTeleport {
         return BetterRTP.getInstance();
     }
 }
+

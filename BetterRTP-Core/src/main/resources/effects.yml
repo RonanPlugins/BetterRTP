@@ -30,6 +30,20 @@ Titles:
     Title: ''
     Subtitle: '&cFailed! No safe spots located'
     SendMessage: true
+## Action bars display independently of titles/chat; unsupported server APIs skip them.
+ActionBar:
+  Enabled: true
+  Success: '&aTeleported!'
+  Error: '&cUnable to teleport!'
+  Cooldown: '&cWait %time%s before teleporting again!'
+  # Each key is the number of seconds REMAINING in the real teleport delay.
+  # Only checkpoints within the accepted delay are displayed. Leave [] for none.
+  Delay:
+    - 5: '&eTeleporting in %time%s'
+    - 4: '&eTeleporting in %time%s'
+    - 3: '&eTeleporting in %time%s'
+    - 2: '&eTeleporting in %time%s'
+    - 1: '&eTeleporting in %time%s'
 Particles: #Use `rtp info particles` for a list of particles
   Enabled: true
   Type: #list of particle types at https://github.com/ByteZ1337/ParticleLib/blob/master/src/main/java/xyz/xenondevs/particle/ParticleEffect.java

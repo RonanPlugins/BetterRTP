@@ -1,6 +1,6 @@
-package me.SuperRonanCraft.BetterRTPAddons.addons.actionbar;
+package me.SuperRonanCraft.BetterRTP.player.rtp.effects;
 
-import me.SuperRonanCraft.BetterRTPAddons.Main;
+import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import org.bukkit.entity.Player;
 
 import java.lang.reflect.Method;
@@ -20,19 +20,20 @@ final class ActionBarSender {
         return paper != null || spigot != null;
     }
 
-    void send(Player player, String message) {
+    boolean send(Player player, String message) {
         Sender nativeSender = paper;
         if (nativeSender != null) {
-            if (trySend(nativeSender, player, message)) return;
+            if (trySend(nativeSender, player, message)) return true;
             paper = null;
         }
         Sender spigotSender = spigot;
         if (spigotSender != null) {
-            if (trySend(spigotSender, player, message)) return;
+            if (trySend(spigotSender, player, message)) return true;
             spigot = null;
         }
         if ((nativeSender != null || spigotSender != null) && warned.compareAndSet(false, true))
-            Main.getInstance().getLogger().warning("Action-bar APIs could not send a message; action bars are disabled until reload.");
+            BetterRTP.getInstance().getLogger().warning("Action-bar APIs could not send a message; action bars are disabled until reload.");
+        return false;
     }
 
     private static boolean trySend(Sender sender, Player player, String message) {
