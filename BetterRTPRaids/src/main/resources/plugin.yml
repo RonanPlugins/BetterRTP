@@ -1,0 +1,15 @@
+main: me.SuperRonanCraft.BetterRTPRaids.Main
+name: BetterRTPRaids
+version: ${project.version}
+api-version: '1.13'
+folia-supported: true
+depend: [BetterRTP]
+description: Random teleport commands for survival and raid servers.
+
+permissions:
+  betterrtp.raids.near:
+    description: Use /rtp near.
+    default: op
+  betterrtp.raids.near.exempt:
+    description: Never be selected as a target for /rtp near.
+    default: false

@@ -47,12 +47,13 @@ See the [player command and temporary region options](docs/rtp-player-command.md
 
 ## Build instructions on Ubuntu
 
-From this directory, run `mvn clean package` to build BetterRTP followed by BetterRTP Addons. Maven resolves Addons against the BetterRTP built in the same run; a separate `install` step is unnecessary.
+From this directory, run `mvn clean package` to build BetterRTP, BetterRTP Addons, and the free [BetterRTP Raids](BetterRTPRaids/README.md) extension. Maven resolves both extensions against the BetterRTP built in the same run; a separate `install` step is unnecessary.
 
 - BetterRTP JAR: `dist/BetterRTP-3.7.6.jar`
 - Addons JAR: `dist/BetterRTPAddons-1.8.14.jar`
+- Raids JAR: `dist/BetterRTPRaids-1.0.0.jar`
 
-Both server-ready JARs are collected in `dist/`. `mvn clean` removes each selected plugin’s previous JARs from this folder; intermediate build files stay in `target/`. The `dev` profile still outputs directly to its configured server plugins folder.
+The server-ready JARs are collected in `dist/`. `mvn clean` removes each selected plugin’s previous JARs from this folder; intermediate build files stay in `target/`. The `dev` profile still outputs directly to its configured server plugins folder.
 
 The root `pom.xml` aggregates both modules. Core plugin dependencies and build settings live in `BetterRTP-Core/pom.xml`; its sources live in `BetterRTP-Core/src/`. To build only the core plugin, use `mvn -pl :BetterRTP clean package`. Existing `-Deditor.website=...`, `-Deditor.buildSuffix=...`, and `-Pdev` options remain available.
 

@@ -1,0 +1,12 @@
+# Uses BetterRTP's existing chat prefix and placeholder formatting.
+Messages:
+  NoTargets: '&cNo eligible players were found in your world!'
+  Already: '&cYou are already looking for a nearby player!'
+  PlayerOnly: '&cOnly players can use this command!'
+  WorldChanged: '&cYou changed worlds while searching for a player. Try again!'
+  Disabled: '&cRTP Near is currently disabled!'
+  Failed: '&cUnable to start a nearby teleport. Please try again later.'
+Help:
+  Near: '&7- &e/%command% near &7- Randomly teleport near another player!'
+Usage:
+  Near: '&cUsage&7: /%command% near'
