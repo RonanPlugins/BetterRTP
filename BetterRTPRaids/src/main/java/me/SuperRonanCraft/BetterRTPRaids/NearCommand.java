@@ -59,6 +59,7 @@ final class NearCommand implements RTPCommand, RTPCommandHelpable {
     public void execute(CommandSender sender, String label, String[] args) {
         if (args.length > 1 && args[1].equalsIgnoreCase("view")) {
             if (!(sender instanceof Player)) plugin.send(sender, "Messages.PlayerOnly", label);
+            else if (args.length == 2) plugin.inventoryViews().menu((Player) sender, label);
             else if (args.length != 3) plugin.send(sender, "Usage.NearView", label);
             else plugin.inventoryViews().view((Player) sender, label, args[2]);
             return;

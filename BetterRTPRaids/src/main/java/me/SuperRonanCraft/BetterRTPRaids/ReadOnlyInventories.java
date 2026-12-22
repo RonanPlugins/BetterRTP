@@ -9,6 +9,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
@@ -20,6 +21,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 import java.util.function.BooleanSupplier;
+import java.util.function.IntConsumer;
 
 /** Virtual inventories never reference a target's live items. Cancel every click and drag, including the bottom inventory. */
 final class ReadOnlyInventories implements Listener {
@@ -34,8 +36,8 @@ final class ReadOnlyInventories implements Listener {
         Bukkit.getPluginManager().registerEvents(this, BetterRTP.getInstance());
     }
 
-    void open(Player viewer, Object session, String title, ItemStack[] contents, BooleanSupplier allowed) {
-        View view = new View(viewer, session);
+    void open(Player viewer, Object session, String title, ItemStack[] contents, BooleanSupplier allowed, IntConsumer click) {
+        View view = new View(viewer, session, click);
         view.inventory = Bukkit.createInventory(view, contents.length, title);
         view.inventory.setContents(contents);
         synchronized (this) {
@@ -54,7 +56,24 @@ final class ReadOnlyInventories implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onClick(InventoryClickEvent event) {
-        if (event.getInventory().getHolder() instanceof View) event.setCancelled(true);
+        InventoryHolder holder = event.getInventory().getHolder();
+        if (!(holder instanceof View)) return;
+        View view = (View) holder;
+        event.setCancelled(true);
+        int slot = event.getRawSlot();
+        // Cancel every interaction, and treat ordinary top-inventory clicks only as navigation.
+        if (!open.contains(view) || event.getWhoClicked() != view.viewer || slot < 0
+                || slot >= view.inventory.getSize()
+                || (event.getClick() != ClickType.LEFT && event.getClick() != ClickType.RIGHT)) return;
+        try {
+            // Bukkit forbids opening another inventory directly inside InventoryClickEvent.
+            AsyncHandler.syncAtEntity(view.viewer, () -> {
+                if (open.contains(view) && view.inventory.getViewers().contains(view.viewer))
+                    view.click.accept(slot);
+            }, () -> {});
+        } catch (RuntimeException | LinkageError error) {
+            plugin.getLogger().log(Level.WARNING, "Could not schedule inventory navigation.", error);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -120,11 +139,13 @@ final class ReadOnlyInventories implements Listener {
     private static final class View implements InventoryHolder {
         final Player viewer;
         final Object session;
+        final IntConsumer click;
         Inventory inventory;
 
-        View(Player viewer, Object session) {
+        View(Player viewer, Object session, IntConsumer click) {
             this.viewer = viewer;
             this.session = session;
+            this.click = click;
         }
 
         @Override public Inventory getInventory() { return inventory; }

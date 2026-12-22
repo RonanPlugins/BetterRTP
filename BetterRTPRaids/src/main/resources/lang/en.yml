@@ -8,12 +8,21 @@ Messages:
   Failed: '&cUnable to start a nearby teleport. Please try again later.'
 Help:
   Near: '&7- &e/%command% near &7- Randomly teleport near another player!'
-  NearView: '&7- &e/%command% near view <token> &7- View an authorized nearby inventory!'
+  NearView: '&7- &e/%command% near view [token] &7- Open the nearby player menu or view a token!'
 Usage:
   Near: '&cUsage&7: /%command% near'
-  NearView: '&cUsage&7: /%command% near view <token>'
+  NearView: '&cUsage&7: /%command% near view [token]'
 Inventory:
   Title: '&8Inventory: %target%'
-  Target: '&7View &e%target%&7 for up to &e%seconds%s&7: &e/%command% near view %token%'
+  Loading: '&eFinding nearby players...'
   Disabled: '&cNearby inventory viewing is disabled!'
   Unavailable: '&cThis inventory is unavailable, expired, or not authorized for you!'
+  Menu:
+    Title: '&8Nearby Players'
+    Player: '&e%target%'
+    View: '&7Click to view inventory'
+    Previous: '&ePrevious Page'
+    Next: '&eNext Page'
+    Page: '&7Page %page% of %pages%'
+    Back: '&eBack to Nearby Players'
+    Empty: '&7No eligible nearby players'
