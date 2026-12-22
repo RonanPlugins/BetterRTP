@@ -1,0 +1,37 @@
+main: me.SuperRonanCraft.BetterRTPRaids.Main
+name: BetterRTPRaids
+version: ${project.version}
+api-version: '1.13'
+folia-supported: true
+depend: [BetterRTP]
+softdepend:
+  - WorldGuard
+  - Towny
+  - Dominion
+  - GriefPrevention
+  - GriefDefender
+  - HuskClaims
+  - HuskTowns
+  - Lands
+  - Pueblos
+  - RedProtect
+  - Residence
+  - UltimateClaims
+  - XClaim
+  - Kingdoms
+  - Factions
+description: Random teleport commands for survival and raid servers.
+
+permissions:
+  betterrtp.raids.near:
+    description: Use /rtp near.
+    default: op
+  betterrtp.raids.near.exempt:
+    description: Never be selected as a target for /rtp near or nearby inventory viewing.
+    default: false
+  betterrtp.raids.near.view:
+    description: View authorized nearby inventories after a successful /rtp near.
+    default: op
+  betterrtp.raids.base:
+    description: Use /rtp base to teleport near another player's claim.
+    default: op

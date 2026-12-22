@@ -10,6 +10,7 @@
     <modules>
         <module>BetterRTP-Core</module>
         <module>BetterRTPAddons</module>
+        <module>BetterRTPRaids</module>
     </modules>
     <build>
         <!-- The core plugin owns the root target directory. -->

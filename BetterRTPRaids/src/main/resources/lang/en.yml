@@ -1,0 +1,36 @@
+# Uses BetterRTP's existing chat prefix and placeholder formatting.
+Messages:
+  NoTargets: '&cNo eligible players were found in your world!'
+  Already: '&cYou are already looking for a nearby player!'
+  PlayerOnly: '&cOnly players can use this command!'
+  WorldChanged: '&cYou changed worlds while searching for a player. Try again!'
+  Disabled: '&cRTP Near is currently disabled!'
+  Failed: '&cUnable to start a nearby teleport. Please try again later.'
+Help:
+  Near: '&7- &e/%command% near &7- Randomly teleport near another player!'
+  NearView: '&7- &e/%command% near view [token] &7- Open the nearby player menu or view a token!'
+  Base: '&7- &e/%command% base &7- Randomly teleport outside a nearby claim!'
+Usage:
+  Near: '&cUsage&7: /%command% near'
+  NearView: '&cUsage&7: /%command% near view [token]'
+  Base: '&cUsage&7: /%command% base'
+Inventory:
+  Title: '&8Inventory: %target%'
+  Loading: '&eFinding nearby players...'
+  Disabled: '&cNearby inventory viewing is disabled!'
+  Unavailable: '&cThis inventory is unavailable, expired, or not authorized for you!'
+  Menu:
+    Title: '&8Nearby Players'
+    Player: '&e%target%'
+    View: '&7Click to view inventory'
+    Previous: '&ePrevious Page'
+    Next: '&eNext Page'
+    Page: '&7Page %page% of %pages%'
+    Back: '&eBack to Nearby Players'
+    Empty: '&7No eligible nearby players'
+Base:
+  Disabled: '&cRTP Base is currently disabled!'
+  Already: '&cYou are already looking for a nearby claim!'
+  NoProviders: '&cNo supported protection plugin is enabled for RTP Base!'
+  NoClaims: '&cNo eligible claim or outside landing area was found within your search radius!'
+  Failed: '&cUnable to start a base teleport. Please try again later.'

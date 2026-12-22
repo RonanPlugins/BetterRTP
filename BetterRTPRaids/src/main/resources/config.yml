@@ -1,0 +1,24 @@
+Language-File: en.yml
+
+Near:
+  Enabled: true
+  # Horizontal block distance from a randomly selected player in your current world.
+  # Limits must satisfy 1 <= MinRadius < MaxRadius <= 30000000.
+  MinRadius: 100
+  MaxRadius: 500
+  InventoryView:
+    # Optional read-only snapshots of players within MaxRadius of the actual landing point.
+    Enabled: false
+    # Seconds after a successful Near RTP; 1-3600.
+    Duration: 60
+
+Base:
+  Enabled: true
+  # Search and final destination must both be within this radius of the original player position.
+  SearchRadius: 5000
+  # Horizontal distance outside the selected claim boundary.
+  MinDistance: 10
+  MaxDistance: 50
+  # Case-insensitive provider:claim identifiers. See the README for names/IDs per provider.
+  # Example: WorldGuard:spawn, Towny:ExampleTown, GriefPrevention:42.
+  Blacklist: []

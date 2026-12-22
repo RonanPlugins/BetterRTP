@@ -19,5 +19,5 @@ jobs:
 
       - name: Build and test with Maven
         run: |
-          mvn -B -pl :BetterRTPAddons -am verify
+          mvn -B -pl :BetterRTPAddons,:BetterRTPRaids -am verify
           mvn -B -f tests/editor/pom.xml verify
