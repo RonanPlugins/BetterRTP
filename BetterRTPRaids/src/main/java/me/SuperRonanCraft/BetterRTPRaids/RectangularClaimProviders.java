@@ -137,7 +137,7 @@ final class RectangularClaimProviders {
                     || d.blacklisted(a.get(c, "getName"))) continue;
             Object perms = a.get(c, "getPermissions");
             Map<?, ?> grants = map(a.get(perms, "getPlayerFlags"));
-            if (grants.containsKey(d.player) || grants.containsKey(d.name) || grants.containsKey(d.name.toLowerCase(java.util.Locale.ROOT)))
+            if (grants.containsKey(d.player) || grants.containsKey(d.player.toString()) || grants.containsKey(d.name) || grants.containsKey(d.name.toLowerCase(java.util.Locale.ROOT)))
                 continue;
             List<ClaimGeometry.Area> areas = new ArrayList<>();
             for (Object box : list(a.get(c, "getAreaArray"))) {

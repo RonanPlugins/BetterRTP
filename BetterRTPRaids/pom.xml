@@ -97,12 +97,16 @@
             <artifactId>worldguard-bukkit</artifactId>
             <version>7.0.3</version>
             <scope>provided</scope>
+            <!-- Raids only calls the claim APIs, never their metrics libraries. -->
+            <exclusions><exclusion><groupId>org.bstats</groupId><artifactId>*</artifactId></exclusion></exclusions>
         </dependency>
         <dependency>
             <groupId>com.github.TownyAdvanced</groupId>
             <artifactId>Towny</artifactId>
             <version>0.98.6.6</version>
             <scope>provided</scope>
+            <!-- Raids only calls the claim APIs, never their metrics libraries. -->
+            <exclusions><exclusion><groupId>org.bstats</groupId><artifactId>*</artifactId></exclusion></exclusions>
         </dependency>
     </dependencies>
 </project>
