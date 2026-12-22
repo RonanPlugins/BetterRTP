@@ -4,6 +4,7 @@ version: ${project.version}
 api-version: '1.13'
 folia-supported: true
 depend: [BetterRTP]
+softdepend: [WorldGuard, Towny]
 description: Random teleport commands for survival and raid servers.
 
 permissions:
@@ -15,4 +16,7 @@ permissions:
     default: false
   betterrtp.raids.near.view:
     description: View authorized nearby inventories after a successful /rtp near.
+    default: op
+  betterrtp.raids.base:
+    description: Use /rtp base to teleport near another player's claim.
     default: op

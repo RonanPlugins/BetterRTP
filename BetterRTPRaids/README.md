@@ -47,8 +47,48 @@ The first command reopens the player menu; the second opens a particular authori
 
 The inventory is a fresh **read-only snapshot** on each open, not the live PlayerInventory. The five-row chest shows helmet, chestplate, leggings, boots and offhand in the first row, the 27 main storage slots in the next three rows, and the nine hotbar slots in the last row. A back arrow at the end of the first row returns to the originating player page. Pre-offhand versions leave that slot blank. Menu titles, button names, player labels and hints are configurable in the language file. Locked clicks and drags include the player's own inventory, hotbar swaps, shift clicks and creative cloning. No live item references, no persistent permissions, no EssentialsX or other dependency. On Folia the snapshot is taken on the target owner, then displayed on the viewer owner. The safety listener remains registered through Core until delayed inventory closes finish on addon shutdown. Like Folia itself, hot-unloading Core is not supported.
 
-## Future: Base
+## Base
 
-`/rtp base` is intentionally not registered in this version. It should use **Core's** `Settings.Respect.*` provider settings, not a second list of on/off switches. Core already exposes `REGIONPLUGINS` and each provider's `isRespecting()`/availability state through `getPlugin()`, but `RegionPluginCheck.check(Location)` only answers whether a location is permitted; it cannot enumerate territory, identify owners, or compute claim boundaries.
+`/rtp base` selects another player's eligible claim in your current world, then teleports to a random safe location **outside** that claim. Claim owners do not need to be online; this feature does not grant inventory viewing.
 
-A later API change could expose a read-only optional claim-provider capability returning world, identity/owner/member and bounds (or safe candidate generation for irregular/3D claims) for configured, installed, enabled providers. Start with supported providers such as WorldGuard and Towny; ExcellentClaims would first need a Core hook. Enumeration must be bounded, follow each provider's thread-safety contract, and reject unverified data. Outside-claim Base can then reuse standard RTP validation; deliberately entering claims would need a separate, explicit per-request policy limited to the selected claim and provider, never global protection disabling. Unsupported or disabled providers are skipped; all other enabled protections still apply. Named teleport targets, claim-based raid sessions and Base remain outside the first release.
+```yaml
+Base:
+  Enabled: true
+  SearchRadius: 5000
+  MinDistance: 10
+  MaxDistance: 50
+  Blacklist: []
+```
+
+| Setting | Description |
+| --- | --- |
+| `SearchRadius` | Horizontal search radius, centered on the player's position when the command starts. Both the selected claim footprint and the final landing region must be within this search radius (a claim may intersect it rather than be entirely inside). |
+| `MinDistance` / `MaxDistance` | Horizontal distance from the selected claim's boundary, outside the claim. Require `MinDistance >= 0` and `MaxDistance >= MinDistance + 5` to allow a small landing region; distances cannot exceed 30,000,000. |
+| `Blacklist` | Case-insensitive `provider:claim` names, e.g. `WorldGuard:spawn` and `Towny:ExampleTown`. Applies across worlds. |
+
+```yaml
+Base:
+  Enabled: true
+  SearchRadius: 3000
+  MinDistance: 20
+  MaxDistance: 75
+  Blacklist:
+    - 'WorldGuard:spawn'
+    - 'Towny:ExampleTown'
+```
+
+Use `betterrtp.raids.base` (default: op) in addition to normal BetterRTP use and destination-world permissions. The command joins Core help, tab completion and reload independently of Near. If no eligible supported provider/claim or landing area is found, no RTP starts.
+
+### Claim providers
+
+- **WorldGuard**: requires Core's `Settings.Respect.WorldGuard: true` and an enabled WorldGuard plugin. Supports player-owned cuboids and polygons. Skips global regions, regions lacking explicit player owners, group-owned/group-member regions (membership cannot be safely checked with the UUID alone), blacklisted region IDs and the requester's own or trusted regions, including inherited domains. An administrator-owned region with ordinary player owners is indistinguishable from an ordinary player claim; blacklist it explicitly.
+- **Towny**: requires Core's `Settings.Respect.Towny: true` and enabled Towny. Groups town blocks by town instead of targeting each chunk independently. Skips the requester's own town, NPC-mayor/ruined/unowned towns and blacklisted town names.
+- Other providers are not targeted yet; all enabled protection checks still run normally. ExcellentClaims first needs a Core protection hook.
+
+### Destination guarantees
+
+Provider data is snapshotted on the global scheduler, then read-only geometry is evaluated off-thread. Randomly select an eligible territory rather than weighting the lottery by claim area. Choose a small circular landing patch near its boundary whose **entire** horizontal footprint lies outside that territory, respects the minimum/maximum distance and is within the original player-centered search radius. WorldGuard polygon distances use horizontal block-center geometry with a conservative safety margin; Towny uses the union of its claimed town-block footprints. The bounded search can fail rather than expanding the configured radius.
+
+The existing one-off RTP options API passes only that patch to Core, even for retries or Core event-based in-bounds location changes. No global config change, claim bypass, named-location routing, or custom teleport engine is needed. Core handles actual world border clipping, terrain, biomes, Y range, **all enabled protection plugins**, ordinary economy, delay, cooldown and limits. Claim ownership and geometry are discovery-time snapshots; Core still checks the live destination for protections. If Core cannot find a safe block within the selected patch, the ordinary RTP failure is returned rather than silently teleporting elsewhere.
+
+No inside-claim mode is provided.

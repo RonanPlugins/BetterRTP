@@ -11,3 +11,13 @@ Near:
     Enabled: false
     # Seconds after a successful Near RTP; 1-3600.
     Duration: 60
+
+Base:
+  Enabled: true
+  # Search and final destination must both be within this radius of the original player position.
+  SearchRadius: 5000
+  # Horizontal distance outside the selected claim boundary.
+  MinDistance: 10
+  MaxDistance: 50
+  # Case-insensitive provider:claim identifiers, e.g. WorldGuard:spawn or Towny:ExampleTown.
+  Blacklist: []

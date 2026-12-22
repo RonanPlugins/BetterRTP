@@ -25,7 +25,9 @@ import java.nio.charset.StandardCharsets;
 
 public final class Main extends JavaPlugin implements Listener {
     private final NearCommand near = new NearCommand(this);
+    private final BaseCommand base = new BaseCommand(this);
     private volatile NearSettings settings;
+    private volatile BaseSettings baseSettings;
     private RaidInventoryViews inventoryViews;
     private volatile YamlConfiguration lang;
 
@@ -42,6 +44,7 @@ public final class Main extends JavaPlugin implements Listener {
     @Override
     public void onDisable() {
         near.clear();
+        base.clear();
         if (inventoryViews != null) inventoryViews.stop();
         unregister();
     }
@@ -55,6 +58,7 @@ public final class Main extends JavaPlugin implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         near.quit(event.getPlayer());
+        base.quit(event.getPlayer());
         inventoryViews.quit(event.getPlayer());
     }
 
@@ -65,6 +69,7 @@ public final class Main extends JavaPlugin implements Listener {
 
     private void load() {
         near.clear();
+        base.clear();
         inventoryViews.clear();
         unregister();
         reloadConfig();
@@ -75,21 +80,30 @@ public final class Main extends JavaPlugin implements Listener {
             getLogger().warning("Invalid Near.InventoryView.Duration; inventory viewing disabled (require 1-3600 seconds).");
         if (!next.valid()) {
             getLogger().warning("Invalid Near radii; /rtp near disabled. Require 1 <= MinRadius < MaxRadius <= 30000000.");
-            return;
-        }
-        if (!next.enabled) return;
+        } else if (next.enabled) register(near);
+        BaseSettings nextBase = new BaseSettings(getConfig());
+        baseSettings = nextBase;
+        if (!nextBase.valid()) {
+            getLogger().warning("Invalid Base distances; /rtp base disabled. Require 3 <= SearchRadius <= 30000000, MinDistance >= 0, and MaxDistance at least 5 greater than MinDistance (max 30000000).");
+        } else if (nextBase.enabled) register(base);
+    }
+
+    private void register(RTPCommand command) {
         for (RTPCommand existing : BetterRTP.getInstance().getCmd().commands) {
-            if (existing.getName().equalsIgnoreCase(near.getName())) {
-                getLogger().warning("/rtp near is already registered; not replacing another plugin's command.");
+            if (existing.getName().equalsIgnoreCase(command.getName())) {
+                getLogger().warning("/rtp " + command.getName() + " is already registered; not replacing another plugin's command.");
                 return;
             }
         }
-        HelperRTP_Command.registerCommand(near, false);
+        HelperRTP_Command.registerCommand(command, false);
     }
 
     private void unregister() {
         BetterRTP core = BetterRTP.getInstance();
-        if (core != null && core.getCmd() != null) core.getCmd().commands.remove(near);
+        if (core != null && core.getCmd() != null) {
+            core.getCmd().commands.remove(near);
+            core.getCmd().commands.remove(base);
+        }
     }
 
     private YamlConfiguration loadLanguage() {
@@ -115,6 +129,7 @@ public final class Main extends JavaPlugin implements Listener {
     }
 
     NearSettings settings() { return settings; }
+    BaseSettings baseSettings() { return baseSettings; }
     RaidInventoryViews inventoryViews() { return inventoryViews; }
 
     String text(String key) {

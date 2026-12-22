@@ -68,6 +68,14 @@
             <id>spigot-repo</id>
             <url>https://hub.spigotmc.org/nexus/content/repositories/snapshots/</url>
         </repository>
+        <repository>
+            <id>sk89q-repo</id>
+            <url>https://maven.enginehub.org/repo/</url>
+        </repository>
+        <repository>
+            <id>jitpack.io</id>
+            <url>https://jitpack.io</url>
+        </repository>
     </repositories>
     <dependencies>
         <dependency>
@@ -81,8 +89,20 @@
             <artifactId>BetterRTP</artifactId>
             <version>3.7.6</version>
             <scope>provided</scope>
-            <!-- Only Core's own public types are used; do not resolve or bundle its hooks. -->
+            <!-- Use only the explicit optional claim APIs below; do not resolve or bundle Core hooks. -->
             <exclusions><exclusion><groupId>*</groupId><artifactId>*</artifactId></exclusion></exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.sk89q.worldguard</groupId>
+            <artifactId>worldguard-bukkit</artifactId>
+            <version>7.0.3</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.github.TownyAdvanced</groupId>
+            <artifactId>Towny</artifactId>
+            <version>0.98.6.6</version>
+            <scope>provided</scope>
         </dependency>
     </dependencies>
 </project>

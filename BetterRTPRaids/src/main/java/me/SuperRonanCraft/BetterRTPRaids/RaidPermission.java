@@ -5,7 +5,8 @@ import me.SuperRonanCraft.BetterRTP.references.PermissionCheck;
 enum RaidPermission implements PermissionCheck {
     NEAR("raids.near"),
     NEAR_EXEMPT("raids.near.exempt"),
-    NEAR_VIEW("raids.near.view");
+    NEAR_VIEW("raids.near.view"),
+    BASE("raids.base");
 
     private final String node;
 
