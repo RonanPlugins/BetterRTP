@@ -33,6 +33,10 @@ BetterRTP uses and is compiled with the following libraries:
 - [PaperLib](https://github.com/PaperMC/PaperLib) (included) - Library for interfacing with PaperMC specific APIs, used for async chunk loading.
 - [FoliaLib](https://github.com/TechnicallyCoded/FoliaLib) (included) - Library for interfacing with Folia specific APIs, used for cross-platform timers.
 
+## Teleport action bars
+
+Choose chat, action bar, or both for the existing translated teleport messages and configure optional delay checkpoints in `effects.yml`. See [action-bar configuration](docs/rtp-action-bars.md) and the [existing Core event API](docs/rtp-events.md). No Addons or ProtocolLib required.
+
 ## RTP usage limits
 
 See [RTP usage limits](docs/rtp-limits.md) for independently enabled rolling windows, per-world quotas, permission overrides, the administrative `/rtp resetlimit` command, and legacy LockAfter migration.
@@ -165,3 +169,4 @@ with real bots, concurrent cross-region RTP and lifecycle cancellation checks.
 The [Folia fix validation](docs/folia-fix-validation-2026-12-07.md) records the corrected
 RTP scheduling, 422 passing integration scenarios across 40 targets, and remaining
 coverage limits, including an intermittent SQLite startup issue observed during validation.
+

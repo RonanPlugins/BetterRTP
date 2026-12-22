@@ -20,11 +20,12 @@ import me.SuperRonanCraft.BetterRTP.player.rtp.RTPSetupInformation;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTPRequestOptions;
 import me.SuperRonanCraft.BetterRTP.references.messages.MessagesCore;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_ERROR_REQUEST_REASON;
+import me.SuperRonanCraft.BetterRTP.player.rtp.effects.RTPEffect_ActionBar;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_PlayerInfo;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_TYPE;
 import me.SuperRonanCraft.BetterRTP.references.PermissionCheck;
 import me.SuperRonanCraft.BetterRTP.references.WarningHandler;
-import me.SuperRonanCraft.BetterRTP.references.messages.Message_RTP;
+import me.SuperRonanCraft.BetterRTP.player.rtp.effects.RTPEffect_ActionBar.Category;
 import me.SuperRonanCraft.BetterRTP.references.messages.placeholder.Placeholders;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.PermissionGroup;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.worlds.RTPWorld;
@@ -108,10 +109,13 @@ public class HelperRTP {
         }
         RTP_ERROR_REQUEST_REASON cantReason = HelperRTP_Check.canRTP(player, sendi, pWorld, setup_info.getPlayerInfo());
         if (cantReason != null) {
-            String msg = getFailureMessage(player, pWorld, cantReason);
-            Message_RTP.sms(player, msg, pWorld);
+            long wait = getFailureWait(player, pWorld, cantReason);
+            String msg = getFailureMessage(player, cantReason, wait);
+            Category category = cantReason == RTP_ERROR_REQUEST_REASON.COOLDOWN
+                    || cantReason == RTP_ERROR_REQUEST_REASON.LIMIT ? Category.COOLDOWN : Category.ERROR;
+            RTPEffect_ActionBar.sendMessage(category, player, msg, pWorld, true);
             if (sendi != player)
-                Message_RTP.sms(sendi, msg, pWorld);
+                RTPEffect_ActionBar.sendMessage(category, sendi, msg, pWorld, true);
             return;
         }
 
@@ -121,11 +125,18 @@ public class HelperRTP {
 
     /** Format the existing rejection message for an RTP request, including either remaining wait. */
     public static String getFailureMessage(Player player, WorldPlayer world, RTP_ERROR_REQUEST_REASON reason) {
+        return getFailureMessage(player, reason, getFailureWait(player, world, reason));
+    }
+
+    private static long getFailureWait(Player player, WorldPlayer world, RTP_ERROR_REQUEST_REASON reason) {
+        if (reason == RTP_ERROR_REQUEST_REASON.LIMIT) return HelperRTP_Check.getLimitWait(player, world);
+        if (reason == RTP_ERROR_REQUEST_REASON.COOLDOWN) return HelperRTP_Check.getOrdinaryCooldown(player, world);
+        return 0L;
+    }
+
+    private static String getFailureMessage(Player player, RTP_ERROR_REQUEST_REASON reason, long wait) {
         String msg = reason.getMsg().get(player, null);
         if (reason == RTP_ERROR_REQUEST_REASON.COOLDOWN || reason == RTP_ERROR_REQUEST_REASON.LIMIT) {
-            long wait = reason == RTP_ERROR_REQUEST_REASON.LIMIT
-                    ? HelperRTP_Check.getLimitWait(player, world)
-                    : HelperRTP_Check.getOrdinaryCooldown(player, world);
             String time = HelperDate.total(wait);
             msg = msg.replace(Placeholders.COOLDOWN.name, time).replace(Placeholders.TIME.name, time);
         }
@@ -248,3 +259,4 @@ public class HelperRTP {
         return group;
     }
 }
+

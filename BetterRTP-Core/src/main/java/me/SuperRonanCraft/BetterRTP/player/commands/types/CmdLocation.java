@@ -54,7 +54,7 @@ public class CmdLocation implements RTPCommand, RTPCommandHelpable {
                 }
                 usage(sendi, label);
             } else if (p != null)
-                MessagesCore.NOTONLINE.send(sendi, args[1]);
+                MessagesCore.NOTONLINE.sendError(sendi, args[1]);
             else
                 usage(sendi, label);
         } else
@@ -112,3 +112,4 @@ public class CmdLocation implements RTPCommand, RTPCommandHelpable {
         return BetterRTP.getInstance().getSettings().isLocationEnabled();
     }
 }
+

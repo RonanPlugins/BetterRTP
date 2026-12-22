@@ -42,7 +42,7 @@ public class CmdPlayer implements RTPCommand, RTPCommandHelpable {
             return;
         }
         if (!target.isOnline()) {
-            MessagesCore.NOTONLINE.send(sendi, args[1]);
+            MessagesCore.NOTONLINE.sendError(sendi, args[1]);
             return;
         }
         if (args.length == 2) {
@@ -52,7 +52,7 @@ public class CmdPlayer implements RTPCommand, RTPCommandHelpable {
         World world = Bukkit.getWorld(args[2]);
         if (world == null) world = Bukkit.getWorld(args[2].replace("_", " "));
         if (world == null) {
-            MessagesCore.NOTEXIST.send(sendi, args[2]);
+            MessagesCore.NOTEXIST.sendError(sendi, args[2]);
             return;
         }
         RTPRequestOptions options;
@@ -69,7 +69,7 @@ public class CmdPlayer implements RTPCommand, RTPCommandHelpable {
             return;
         }
         if (!PermissionNode.RTP_PLAYER_OVERRIDE.check(sendi)) {
-            MessagesCore.NOPERMISSION.send(sendi, PermissionNode.RTP_PLAYER_OVERRIDE);
+            MessagesCore.NOPERMISSION.sendError(sendi, PermissionNode.RTP_PLAYER_OVERRIDE);
             return;
         }
         // One-off options are bound to the named world instead of silently routing elsewhere.
@@ -136,3 +136,4 @@ public class CmdPlayer implements RTPCommand, RTPCommandHelpable {
         return MessagesHelp.PLAYER.get();
     }
 }
+

@@ -1,6 +1,7 @@
 package me.SuperRonanCraft.BetterRTP.player.rtp;
 
 import java.util.Arrays;
+import java.util.function.BooleanSupplier;
 
 import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
@@ -73,7 +74,7 @@ public class RTPTeleport {
                     if (!request.isActive()) return;
                     afterTeleport(p, loc, wPlayer, attempts, oldLoc, type);
                     if (sendi != p)
-                        sendSuccessMsg(sendi, p.getName(), loc, wPlayer, false, attempts);
+                        sendSuccessMsg(sendi, p.getName(), loc, wPlayer, false, attempts, true);
                     if (type == RTP_TYPE.JOIN && getPl().getSettings().isRtpOnFirstJoin_SetAsRespawn())
                         p.setBedSpawnLocation(loc, true);
                 }, () -> failedTeleport(p, sendi), request::logError);
@@ -89,8 +90,8 @@ public class RTPTeleport {
         effects.getParticles().display(p);
         effects.getPotions().giveEffects(p);
         effects.getTitles().showTitle(RTPEffect_Titles.RTP_TITLE_TYPE.TELEPORT, p, loc, attempts, 0);
-        if (effects.getTitles().sendMsg(RTPEffect_Titles.RTP_TITLE_TYPE.TELEPORT))
-            sendSuccessMsg(p, p.getName(), loc, wPlayer, true, attempts);
+        sendSuccessMsg(p, p.getName(), loc, wPlayer, true, attempts,
+                effects.getTitles().sendMsg(RTPEffect_Titles.RTP_TITLE_TYPE.TELEPORT));
         getPl().getServer().getPluginManager().callEvent(new RTP_TeleportPostEvent(p, loc, oldLoc, wPlayer, type));
     }
 
@@ -100,48 +101,52 @@ public class RTPTeleport {
         if (!event.isCancelled()) {
             effects.getSounds().playDelay(p);
             effects.getTitles().showTitle(RTPEffect_Titles.RTP_TITLE_TYPE.NODELAY, p, p.getLocation(), 0, 0);
-            if (effects.getTitles().sendMsg(RTPEffect_Titles.RTP_TITLE_TYPE.NODELAY))
-                MessagesCore.SUCCESS_TELEPORT.send(sendi);
+            MessagesCore.SUCCESS_TELEPORT.sendDisplayed(sendi, null,
+                    effects.getTitles().sendMsg(RTPEffect_Titles.RTP_TITLE_TYPE.NODELAY));
         }
         return event.isCancelled();
     }
 
-    public boolean beforeTeleportDelay(Player p, int delay) { //Only Delays should call this
+    public boolean beforeTeleportDelay(Player p, int delay) {
+        return beforeTeleportDelay(p, delay, () -> true, () -> {});
+    }
+
+    boolean beforeTeleportDelay(Player p, int delay, BooleanSupplier guard, Runnable displayed) {
         RTP_TeleportPreEvent event = new RTP_TeleportPreEvent(p);
         getPl().getServer().getPluginManager().callEvent(event);
         if (!event.isCancelled()) {
             effects.getSounds().playDelay(p);
             effects.getTitles().showTitle(RTPEffect_Titles.RTP_TITLE_TYPE.DELAY, p, p.getLocation(), 0, delay);
-            if (effects.getTitles().sendMsg(RTPEffect_Titles.RTP_TITLE_TYPE.DELAY))
-                MessagesCore.DELAY.send(p, delay);
+            MessagesCore.DELAY.sendDelayStart(p, delay,
+                    effects.getTitles().sendMsg(RTPEffect_Titles.RTP_TITLE_TYPE.DELAY), guard, displayed);
         }
         return event.isCancelled();
     }
 
     public void cancelledTeleport(Player p) { //Only Delays should call this
         effects.getTitles().showTitle(RTPEffect_Titles.RTP_TITLE_TYPE.CANCEL, p, p.getLocation(), 0, 0);
-        if (effects.getTitles().sendMsg(RTPEffect_Titles.RTP_TITLE_TYPE.CANCEL))
-            MessagesCore.MOVED.send(p);
+        MessagesCore.MOVED.sendDisplayed(p, null,
+                effects.getTitles().sendMsg(RTPEffect_Titles.RTP_TITLE_TYPE.CANCEL));
     }
 
     private void loadingTeleport(Player p, CommandSender sendi) {
         effects.getTitles().showTitle(RTPEffect_Titles.RTP_TITLE_TYPE.LOADING, p, p.getLocation(), 0, 0);
-        if (effects.getTitles().sendMsg(RTPEffect_Titles.RTP_TITLE_TYPE.LOADING) && sendStatusMessage()) { //Show msg if enabled or if not same player
+        if (sendStatusMessage()) {
+            boolean chat = effects.getTitles().sendMsg(RTPEffect_Titles.RTP_TITLE_TYPE.LOADING);
             if (p != sendi)
-                MessagesCore.SUCCESS_LOADING.send(sendi);
-            MessagesCore.SUCCESS_LOADING.send(p);
+                MessagesCore.SUCCESS_LOADING.sendDisplayed(sendi, null, chat);
+            MessagesCore.SUCCESS_LOADING.sendDisplayed(p, null, chat);
         }
     }
 
     public void failedTeleport(Player p, CommandSender sendi) {
         effects.getTitles().showTitle(RTPEffect_Titles.RTP_TITLE_TYPE.FAILED, p, p.getLocation(), 0, 0);
-        if (effects.getTitles().sendMsg(RTPEffect_Titles.RTP_TITLE_TYPE.FAILED))
-            if (p == sendi)
-                MessagesCore.FAILED_NOTSAFE.send(p, BetterRTP.getInstance().getRTP().maxAttempts);
-            else
-                MessagesCore.OTHER_NOTSAFE.send(sendi, Arrays.asList(
-                        BetterRTP.getInstance().getRTP().maxAttempts,
-                        p.getName()));
+        boolean chat = effects.getTitles().sendMsg(RTPEffect_Titles.RTP_TITLE_TYPE.FAILED);
+        if (p == sendi)
+            MessagesCore.FAILED_NOTSAFE.sendDisplayed(p, BetterRTP.getInstance().getRTP().maxAttempts, chat);
+        else
+            MessagesCore.OTHER_NOTSAFE.sendDisplayed(sendi, Arrays.asList(
+                    BetterRTP.getInstance().getRTP().maxAttempts, p.getName()), chat);
     }
 
     //Processing
@@ -158,14 +163,14 @@ public class RTPTeleport {
         return asyncChunks;
     }*/
 
-    private void sendSuccessMsg(CommandSender sendi, String player, Location loc, WorldPlayer wPlayer, boolean sameAsPlayer, int attempts) {
+    private void sendSuccessMsg(CommandSender sendi, String player, Location loc, WorldPlayer wPlayer, boolean sameAsPlayer, int attempts, boolean chat) {
         if (sameAsPlayer) {
             if (wPlayer.getPrice() == 0 || PermissionNode.BYPASS_ECONOMY.check(sendi))
-                MessagesCore.SUCCESS_BYPASS.send(sendi, Arrays.asList(loc, attempts));
+                MessagesCore.SUCCESS_BYPASS.sendDisplayed(sendi, Arrays.asList(loc, attempts), chat);
             else
-                MessagesCore.SUCCESS_PAID.send(sendi, Arrays.asList(loc, wPlayer, attempts));
+                MessagesCore.SUCCESS_PAID.sendDisplayed(sendi, Arrays.asList(loc, wPlayer, attempts), chat);
         } else
-            MessagesCore.OTHER_SUCCESS.send(sendi, Arrays.asList(loc, player, attempts));
+            MessagesCore.OTHER_SUCCESS.sendDisplayed(sendi, Arrays.asList(loc, player, attempts), chat);
     }
 
     private boolean sendStatusMessage() {
@@ -176,3 +181,4 @@ public class RTPTeleport {
         return BetterRTP.getInstance();
     }
 }
+
