@@ -4,6 +4,7 @@ import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.player.commands.RTPCommand;
 import me.SuperRonanCraft.BetterRTP.player.commands.types.CmdReload;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_CommandEvent_After;
+import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_TeleportPostEvent;
 import me.SuperRonanCraft.BetterRTP.references.helpers.HelperRTP_Command;
 import me.SuperRonanCraft.BetterRTP.references.messages.Message;
 import me.SuperRonanCraft.BetterRTP.references.messages.Message_RTP;
@@ -12,6 +13,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -24,6 +26,7 @@ import java.nio.charset.StandardCharsets;
 public final class Main extends JavaPlugin implements Listener {
     private final NearCommand near = new NearCommand(this);
     private volatile NearSettings settings;
+    private RaidInventoryViews inventoryViews;
     private volatile YamlConfiguration lang;
 
     @Override
@@ -31,6 +34,7 @@ public final class Main extends JavaPlugin implements Listener {
         saveDefaultConfig();
         if (!new File(getDataFolder(), "lang/en.yml").isFile())
             saveResource("lang/en.yml", false);
+        inventoryViews = new RaidInventoryViews(this);
         getServer().getPluginManager().registerEvents(this, this);
         load();
     }
@@ -38,6 +42,7 @@ public final class Main extends JavaPlugin implements Listener {
     @Override
     public void onDisable() {
         near.clear();
+        if (inventoryViews != null) inventoryViews.stop();
         unregister();
     }
 
@@ -50,15 +55,24 @@ public final class Main extends JavaPlugin implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         near.quit(event.getPlayer());
+        inventoryViews.quit(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onTeleport(RTP_TeleportPostEvent event) {
+        inventoryViews.onSuccess(event);
     }
 
     private void load() {
         near.clear();
+        inventoryViews.clear();
         unregister();
         reloadConfig();
         lang = loadLanguage();
         NearSettings next = new NearSettings(getConfig());
         settings = next;
+        if (next.inventoryEnabled && !next.inventoryValid())
+            getLogger().warning("Invalid Near.InventoryView.Duration; inventory viewing disabled (require 1-3600 seconds).");
         if (!next.valid()) {
             getLogger().warning("Invalid Near radii; /rtp near disabled. Require 1 <= MinRadius < MaxRadius <= 30000000.");
             return;
@@ -101,6 +115,7 @@ public final class Main extends JavaPlugin implements Listener {
     }
 
     NearSettings settings() { return settings; }
+    RaidInventoryViews inventoryViews() { return inventoryViews; }
 
     String text(String key) {
         YamlConfiguration current = lang;
@@ -108,7 +123,14 @@ public final class Main extends JavaPlugin implements Listener {
     }
 
     void send(CommandSender sender, String key, String label) {
-        String message = text(key);
+        send(sender, key, label, new String[0]);
+    }
+
+    void send(CommandSender sender, String key, String label, String... replacements) {
+        String raw = text(key);
+        for (int i = 0; i + 1 < replacements.length; i += 2)
+            raw = raw.replace(replacements[i], replacements[i + 1]);
+        final String message = raw;
         if (message.isEmpty()) return;
         Runnable display = () -> {
             if (sender instanceof Player && !((Player) sender).isOnline()) return;

@@ -38,8 +38,16 @@ final class NearCommand implements RTPCommand, RTPCommandHelpable {
 
     @Override public String getName() { return "near"; }
     @Override public PermissionCheck permission() { return RaidPermission.NEAR; }
-    @Override public String getHelp() { return plugin.text("Help.Near"); }
+    @Override public String getHelp() {
+        return plugin.text("Help.Near") + (plugin.inventoryViews().enabled() ? "\n" + plugin.text("Help.NearView") : "");
+    }
     @Override public List<String> tabComplete(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player) || !plugin.inventoryViews().enabled()
+                || !RaidPermission.NEAR_VIEW.check(sender)) return Collections.emptyList();
+        if (args.length == 2 && "view".startsWith(args[1].toLowerCase(java.util.Locale.ROOT)))
+            return Collections.singletonList("view");
+        if (args.length == 3 && args[1].equalsIgnoreCase("view"))
+            return plugin.inventoryViews().tokens((Player) sender, args[2]);
         return Collections.emptyList();
     }
     @Override public boolean enabled() {
@@ -49,6 +57,12 @@ final class NearCommand implements RTPCommand, RTPCommandHelpable {
 
     @Override
     public void execute(CommandSender sender, String label, String[] args) {
+        if (args.length > 1 && args[1].equalsIgnoreCase("view")) {
+            if (!(sender instanceof Player)) plugin.send(sender, "Messages.PlayerOnly", label);
+            else if (args.length != 3) plugin.send(sender, "Usage.NearView", label);
+            else plugin.inventoryViews().view((Player) sender, label, args[2]);
+            return;
+        }
         if (args.length != 1) {
             plugin.send(sender, "Usage.Near", label);
             return;
@@ -149,9 +163,7 @@ final class NearCommand implements RTPCommand, RTPCommandHelpable {
         void inspect(Player candidate, Iterator<Player> candidates) {
             if (!active()) return;
             try {
-                if (!candidate.isOnline() || !world.equals(candidate.getWorld())
-                        || candidate.getGameMode() == GameMode.SPECTATOR
-                        || RaidPermission.NEAR_EXEMPT.check(candidate) || vanished(candidate)) {
+                if (!eligible(candidate, world)) {
                     next(candidates);
                     return;
                 }
@@ -195,7 +207,12 @@ final class NearCommand implements RTPCommand, RTPCommandHelpable {
                 RTPSetupInformation setup = new RTPSetupInformation(world, requester, requester, true,
                         null, RTP_TYPE.COMMAND, null, new RTP_PlayerInfo());
                 setup.setRequestOptions(options);
-                HelperRTP.tp(requester, requester, setup);
+                plugin.inventoryViews().arm(requester, options, settings, label);
+                try {
+                    HelperRTP.tp(requester, requester, setup);
+                } finally {
+                    plugin.inventoryViews().discardIfNotStarted(requester, options);
+                }
             } catch (RuntimeException | LinkageError error) {
                 if (!claimed) fail(error);
                 else {
@@ -221,6 +238,12 @@ final class NearCommand implements RTPCommand, RTPCommandHelpable {
             plugin.getLogger().log(Level.WARNING, "Could not select an RTP Near target.", error);
             finish("Messages.Failed");
         }
+    }
+
+    static boolean eligible(Player candidate, World world) {
+        return candidate.isOnline() && world.equals(candidate.getWorld())
+                && candidate.getGameMode() != GameMode.SPECTATOR
+                && !RaidPermission.NEAR_EXEMPT.check(candidate) && !vanished(candidate);
     }
 
     private static boolean vanished(Player candidate) {

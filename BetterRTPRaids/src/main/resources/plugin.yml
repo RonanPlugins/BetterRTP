@@ -11,5 +11,8 @@ permissions:
     description: Use /rtp near.
     default: op
   betterrtp.raids.near.exempt:
-    description: Never be selected as a target for /rtp near.
+    description: Never be selected as a target for /rtp near or nearby inventory viewing.
     default: false
+  betterrtp.raids.near.view:
+    description: View authorized nearby inventories after a successful /rtp near.
+    default: op

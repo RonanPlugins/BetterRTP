@@ -6,3 +6,8 @@ Near:
   # Limits must satisfy 1 <= MinRadius < MaxRadius <= 30000000.
   MinRadius: 100
   MaxRadius: 500
+  InventoryView:
+    # Optional read-only snapshots of players within MaxRadius of the actual landing point.
+    Enabled: false
+    # Seconds after a successful Near RTP; 1-3600.
+    Duration: 60
