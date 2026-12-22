@@ -46,3 +46,4 @@ public class CmdBiome implements RTPCommand, RTPCommandHelpable {
         return MessagesHelp.BIOME.get();
     }
 }
+

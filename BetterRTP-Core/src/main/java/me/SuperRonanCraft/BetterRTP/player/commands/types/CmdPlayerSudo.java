@@ -36,12 +36,12 @@ public class CmdPlayerSudo implements RTPCommand {
             return;
         }
         if (!target.isOnline()) {
-            MessagesCore.NOTONLINE.send(sendi, args[1]);
+            MessagesCore.NOTONLINE.sendError(sendi, args[1]);
             return;
         }
         World world = args.length == 2 ? target.getWorld() : Bukkit.getWorld(args[2]);
         if (world == null) {
-            if (args.length > 2) MessagesCore.NOTEXIST.send(sendi, args[2]);
+            if (args.length > 2) MessagesCore.NOTEXIST.sendError(sendi, args[2]);
             else usage(sendi, label);
             return;
         }
@@ -76,3 +76,4 @@ public class CmdPlayerSudo implements RTPCommand {
         MessagesUsage.RTP_OTHER.send(sendi, label);
     }
 }
+

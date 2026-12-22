@@ -33,7 +33,7 @@ public class CmdWorld implements RTPCommand, RTPCommandHelpable {
             if (world != null)
                 CmdTeleport.teleport(sendi, label, world, HelperRTP_Info.getBiomes(args, 2, sendi));
             else
-                MessagesCore.NOTEXIST.send(sendi, args[1]);
+                MessagesCore.NOTEXIST.sendError(sendi, args[1]);
         } else
             usage(sendi, label);
     }
@@ -67,3 +67,4 @@ public class CmdWorld implements RTPCommand, RTPCommandHelpable {
         return MessagesHelp.WORLD.get();
     }
 }
+
