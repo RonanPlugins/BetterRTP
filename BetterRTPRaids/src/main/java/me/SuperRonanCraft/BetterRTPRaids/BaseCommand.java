@@ -116,11 +116,15 @@ final class BaseCommand implements RTPCommand, RTPCommandHelpable {
                     if (BaseClaimProviders.enabled(provider)) { providerAvailable = true; break; }
                 if (!providerAvailable) { finish("Base.NoProviders"); return; }
                 List<ClaimGeometry.Claim> claims = BaseClaimProviders.discover(plugin, settings, world, id, name, x, z);
-                if (claims.isEmpty()) { finish("Base.NoClaims"); return; }
-                // Only pure immutable geometry is used on the async scheduler.
+                ClaimDiscovery kingdoms = BaseClaimProviders.prepareKingdoms(settings, world, id, name, x, z);
+                // Kingdoms provides a thread-safe data API and recommends off-thread enumeration.
+                // Apart from that API, only pure immutable geometry is used here.
                 AsyncHandler.async(() -> {
                     if (!active()) return;
                     try {
+                        BaseClaimProviders.discoverKingdoms(plugin, kingdoms, claims);
+                        if (!active()) return;
+                        if (claims.isEmpty()) { finish("Base.NoClaims"); return; }
                         ClaimGeometry.Patch patch = ClaimGeometry.find(claims, settings, x, z,
                                 borderMinX, borderMinZ, borderMaxX, borderMaxZ, ThreadLocalRandom.current());
                         if (patch == null) finish("Base.NoClaims");

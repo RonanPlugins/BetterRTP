@@ -4,7 +4,22 @@ version: ${project.version}
 api-version: '1.13'
 folia-supported: true
 depend: [BetterRTP]
-softdepend: [WorldGuard, Towny]
+softdepend:
+  - WorldGuard
+  - Towny
+  - Dominion
+  - GriefPrevention
+  - GriefDefender
+  - HuskClaims
+  - HuskTowns
+  - Lands
+  - Pueblos
+  - RedProtect
+  - Residence
+  - UltimateClaims
+  - XClaim
+  - Kingdoms
+  - Factions
 description: Random teleport commands for survival and raid servers.
 
 permissions:

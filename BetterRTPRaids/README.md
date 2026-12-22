@@ -64,7 +64,7 @@ Base:
 | --- | --- |
 | `SearchRadius` | Horizontal search radius, centered on the player's position when the command starts. Both the selected claim footprint and the final landing region must be within this search radius (a claim may intersect it rather than be entirely inside). |
 | `MinDistance` / `MaxDistance` | Horizontal distance from the selected claim's boundary, outside the claim. Require `MinDistance >= 0` and `MaxDistance >= MinDistance + 5` to allow a small landing region; distances cannot exceed 30,000,000. |
-| `Blacklist` | Case-insensitive `provider:claim` names, e.g. `WorldGuard:spawn` and `Towny:ExampleTown`. Applies across worlds. |
+| `Blacklist` | Case-insensitive `provider:claim` identifiers (see provider table below). Applies across worlds. |
 
 ```yaml
 Base:
@@ -81,13 +81,37 @@ Use `betterrtp.raids.base` (default: op) in addition to normal BetterRTP use and
 
 ### Claim providers
 
-- **WorldGuard**: requires Core's `Settings.Respect.WorldGuard: true` and an enabled WorldGuard plugin. Supports player-owned cuboids and polygons. Skips global regions, regions lacking explicit player owners, group-owned/group-member regions (membership cannot be safely checked with the UUID alone), blacklisted region IDs and the requester's own or trusted regions, including inherited domains. An administrator-owned region with ordinary player owners is indistinguishable from an ordinary player claim; blacklist it explicitly.
-- **Towny**: requires Core's `Settings.Respect.Towny: true` and enabled Towny. Groups town blocks by town instead of targeting each chunk independently. Skips the requester's own town, NPC-mayor/ruined/unowned towns and blacklisted town names.
-- Other providers are not targeted yet; all enabled protection checks still run normally. ExcellentClaims first needs a Core protection hook.
+There is no separate enable/disable list for Base: a provider is eligible only when its plugin is installed, enabled, and respected by Core's corresponding `Settings.Respect.<provider>` setting. The following providers expose a usable territory-list API:
+
+| Core setting | Territory | Blacklist identifier after `provider:` |
+| --- | --- | --- |
+| `WorldGuard` | Player-owned cuboids and polygons | Region ID |
+| `Towny` | Town (union of town blocks) | Town name |
+| `Dominion` | Top-level dominion cuboid | Name or numeric ID |
+| `GriefPrevention` | Player claim rectangle | Numeric claim ID |
+| `GriefDefender` | Top-level player claim rectangle | Claim UUID |
+| `HuskClaims` | Parent claim rectangle | Owner UUID (excludes that owner's claims) |
+| `HuskTowns` | Town (union of chunks) | Town name or numeric ID |
+| `Lands` | Normal land (union of chunks) | Land name or numeric ID |
+| `Pueblos` | Main claim rectangle (legacy Core hook) | Claim name or numeric ID |
+| `RedProtect` | Owned region rectangle | Region name |
+| `Residence` | Residence (union of cuboids) | Residence name |
+| `UltimateClaims` | Claim (union of chunks) | Claim name |
+| `XClaim` | Claim (union of chunks) | Claim name or unique token |
+| `KingdomsX` | Kingdom (union of chunks) | Kingdom name or UUID |
+| `FactionsUUID` / `SaberFactions` | Faction (union of chunks) | Faction tag or ID under either provider name |
+
+Examples: `GriefPrevention:42`, `Lands:MyLand`, `SaberFactions:ExampleFaction`. The two Factions variants share the same plugin name; if both Core settings are enabled, the shared API is read only once.
+
+Claim selection excludes the requester’s own territories and explicitly trusted/member territories when the provider exposes that information. Admin, wilderness, ruined and ownerless claims are excluded where identifiable through the API; peaceful factions are also excluded. WorldGuard group-based domains, GriefPrevention group/public trusts, GriefDefender group trusts and HuskClaims group/tag trusts are skipped conservatively. A plugin may not distinguish an ordinary player-owned region created by an administrator from any other player claim: use the blacklist for such protected targets. No owner online check is made.
+
+The optional discovery adapters use public API methods on the installed plugin. API differences or failures are logged and the incompatible provider is skipped, rather than guessing a footprint. The adapter API versions were checked against Core's existing dependency versions where source or binaries are available; runtime compatibility still depends on the installed provider version. A claim-provider adapter does not imply that its upstream plugin supports Folia.
+
+**Protection only (not Base targets):** hClaims and CrashClaim do not expose a suitable public, complete territory list in the APIs available to us; MinePlots has plot lookups but the available API documentation does not establish exact block-boundary semantics for the version Core targets; FactionsBridge delegates to varied backends, some of which can load Bukkit chunks while enumerating claims. These remain enabled Core protection checks but are not raid discovery providers. ExcellentClaims has no Core protection hook.
 
 ### Destination guarantees
 
-Provider data is snapshotted on the global scheduler, then read-only geometry is evaluated off-thread. Randomly select an eligible territory rather than weighting the lottery by claim area. Choose a small circular landing patch near its boundary whose **entire** horizontal footprint lies outside that territory, respects the minimum/maximum distance and is within the original player-centered search radius. WorldGuard polygon distances use horizontal block-center geometry with a conservative safety margin; Towny uses the union of its claimed town-block footprints. The bounded search can fail rather than expanding the configured radius.
+Provider data is snapshotted on the global scheduler, then read-only geometry is evaluated off-thread. KingdomsX's documented data API is enumerated off-thread to avoid blocking the global scheduler on uncached kingdom records. Randomly select an eligible territory rather than weighting the lottery by claim area. Choose a small circular landing patch near its boundary whose **entire** horizontal footprint lies outside that territory, respects the minimum/maximum distance and is within the original player-centered search radius. WorldGuard polygon distances use horizontal block-center geometry with a conservative safety margin; Towny uses the union of its claimed town-block footprints; other chunk-based providers use the union of their claimed chunks, and Residence uses the union of its cuboids. The bounded search can fail rather than expanding the configured radius.
 
 The existing one-off RTP options API passes only that patch to Core, even for retries or Core event-based in-bounds location changes. No global config change, claim bypass, named-location routing, or custom teleport engine is needed. Core handles actual world border clipping, terrain, biomes, Y range, **all enabled protection plugins**, ordinary economy, delay, cooldown and limits. Claim ownership and geometry are discovery-time snapshots; Core still checks the live destination for protections. If Core cannot find a safe block within the selected patch, the ordinary RTP failure is returned rather than silently teleporting elsewhere.
 

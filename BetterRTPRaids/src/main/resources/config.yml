@@ -19,5 +19,6 @@ Base:
   # Horizontal distance outside the selected claim boundary.
   MinDistance: 10
   MaxDistance: 50
-  # Case-insensitive provider:claim identifiers, e.g. WorldGuard:spawn or Towny:ExampleTown.
+  # Case-insensitive provider:claim identifiers. See the README for names/IDs per provider.
+  # Example: WorldGuard:spawn, Towny:ExampleTown, GriefPrevention:42.
   Blacklist: []

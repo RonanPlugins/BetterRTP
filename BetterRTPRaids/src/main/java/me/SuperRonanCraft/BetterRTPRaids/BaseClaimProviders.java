@@ -11,11 +11,21 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 
 /** Optional adapters are loaded only after Core's Respect setting and the live dependency are confirmed. */
 final class BaseClaimProviders {
-    static final REGIONPLUGINS[] SUPPORTED = {REGIONPLUGINS.WORLDGUARD, REGIONPLUGINS.TOWNY};
+    static final REGIONPLUGINS[] SUPPORTED = {
+            REGIONPLUGINS.WORLDGUARD, REGIONPLUGINS.TOWNY, REGIONPLUGINS.DOMINION,
+            REGIONPLUGINS.GRIEFPREVENTION, REGIONPLUGINS.GRIEFDEFENDER, REGIONPLUGINS.HUSKCLAIMS,
+            REGIONPLUGINS.HUSKTOWNS, REGIONPLUGINS.LANDS, REGIONPLUGINS.PUEBLOS,
+            REGIONPLUGINS.REDPROTECT, REGIONPLUGINS.RESIDENCE, REGIONPLUGINS.ULTIMATECLAIMS,
+            REGIONPLUGINS.XCLAIM, REGIONPLUGINS.KINGDOMSX, REGIONPLUGINS.FACTIONSUUID,
+            REGIONPLUGINS.SABERFACTIONS
+    };
+    private static final Set<REGIONPLUGINS> WARNED = ConcurrentHashMap.newKeySet();
 
     static boolean enabled(REGIONPLUGINS provider) {
         if (!provider.getPlugin().isRespecting() || !provider.isEnabled()) return false;
@@ -26,20 +36,74 @@ final class BaseClaimProviders {
     static List<ClaimGeometry.Claim> discover(Main plugin, BaseSettings settings, World world,
                                               UUID player, String name, double x, double z) {
         List<ClaimGeometry.Claim> result = new ArrayList<>();
+        boolean factionsRead = false;
         for (REGIONPLUGINS provider : SUPPORTED) {
-            if (!enabled(provider)) continue;
+            if (provider == REGIONPLUGINS.KINGDOMSX || !enabled(provider)) continue;
+            if (provider == REGIONPLUGINS.SABERFACTIONS && factionsRead) continue;
             try {
                 switch (provider) {
                     case WORLDGUARD: result.addAll(WorldGuardClaims.read(settings, world, player, name, x, z)); break;
                     case TOWNY: result.addAll(TownyClaims.read(settings, world, player, x, z)); break;
-                    default: break;
+                    default:
+                        Plugin dependency = SoftDepends.findDependency(provider);
+                        if (dependency == null || !dependency.isEnabled()) continue;
+                        ClaimDiscovery d = new ClaimDiscovery(dependency, provider, settings, world, player, name, x, z);
+                        switch (provider) {
+                            case DOMINION: RectangularClaimProviders.dominion(d); break;
+                            case GRIEFPREVENTION: RectangularClaimProviders.griefPrevention(d); break;
+                            case GRIEFDEFENDER: RectangularClaimProviders.griefDefender(d); break;
+                            case HUSKCLAIMS: RectangularClaimProviders.huskClaims(d); break;
+                            case PUEBLOS: RectangularClaimProviders.pueblos(d); break;
+                            case REDPROTECT: RectangularClaimProviders.redProtect(d); break;
+                            case RESIDENCE: RectangularClaimProviders.residence(d); break;
+                            case HUSKTOWNS: ChunkClaimProviders.huskTowns(d); break;
+                            case LANDS: ChunkClaimProviders.lands(d); break;
+                            case ULTIMATECLAIMS: ChunkClaimProviders.ultimateClaims(d); break;
+                            case XCLAIM: ChunkClaimProviders.xClaim(d); break;
+                            case FACTIONSUUID:
+                            case SABERFACTIONS:
+                                ChunkClaimProviders.factions(d); factionsRead = true; break;
+                            default: break;
+                        }
+                        result.addAll(d.results);
+                        break;
                 }
-            } catch (RuntimeException | LinkageError error) {
-                plugin.getLogger().log(Level.WARNING, "Could not discover " + provider.getSetting_name()
-                        + " claims; skipping this provider for RTP Base.", error);
+                WARNED.remove(provider);
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+                // Skip the entire provider if its API is unavailable or incompatible. Do not
+                // use a partial footprint or fall back to inspecting/loading arbitrary chunks.
+                warn(plugin, provider, error);
             }
         }
         return result;
+    }
+
+    // Kingdoms may read uncached kingdom records from its database; its public API
+    // recommends asynchronous enumeration. Capture the dependency/world on the global
+    // scheduler, then read only UUIDs, names and coordinate records off-thread.
+    static ClaimDiscovery prepareKingdoms(BaseSettings settings, World world, UUID player, String name, double x, double z) {
+        REGIONPLUGINS provider = REGIONPLUGINS.KINGDOMSX;
+        if (!enabled(provider)) return null;
+        Plugin dependency = SoftDepends.findDependency(provider);
+        return dependency == null || !dependency.isEnabled() ? null
+                : new ClaimDiscovery(dependency, provider, settings, world, player, name, x, z);
+    }
+
+    static void discoverKingdoms(Main plugin, ClaimDiscovery discovery, List<ClaimGeometry.Claim> result) {
+        if (discovery == null) return;
+        try {
+            ChunkClaimProviders.kingdoms(discovery);
+            result.addAll(discovery.results);
+            WARNED.remove(discovery.provider);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+            warn(plugin, discovery.provider, error);
+        }
+    }
+
+    private static void warn(Main plugin, REGIONPLUGINS provider, Throwable error) {
+        if (WARNED.add(provider))
+            plugin.getLogger().log(Level.WARNING, "Could not discover " + provider.getSetting_name()
+                    + " claims; skipping this provider for RTP Base.", error);
     }
 
     private static final class WorldGuardClaims {
