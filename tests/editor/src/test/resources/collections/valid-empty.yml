@@ -8,7 +8,9 @@ Default:
   MaxY: 320
   Biomes: []
 BlacklistedBlocks: []
-DisabledWorlds: [prison]
+WorldFilter:
+  Whitelist: false
+  Worlds: [prison]
 Overrides: []
 
 WorldType:

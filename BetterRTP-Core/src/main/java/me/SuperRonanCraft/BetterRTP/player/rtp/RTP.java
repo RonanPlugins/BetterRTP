@@ -42,7 +42,7 @@ public class RTP {
 
     public void load() {
         FileOther.FILETYPE config = FileOther.FILETYPE.CONFIG;
-        worldList = new WorldListPolicy(config.getBoolean("DisabledWorldsIsWhitelist"), config.getStringList("DisabledWorlds"));
+        worldList = new WorldListPolicy(config.getBoolean("WorldFilter.Whitelist"), config.getStringList("WorldFilter.Worlds"));
         maxAttempts = config.getInt("Settings.MaxAttempts");
         delayTime = config.getInt("Settings.Delay.Time");
         cancelOnMove = config.getBoolean("Settings.Delay.CancelOnMove");

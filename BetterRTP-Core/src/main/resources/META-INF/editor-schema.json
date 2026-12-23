@@ -312,16 +312,22 @@
         "type": "string"
       }
     },
-    "DisabledWorldsIsWhitelist": {
-      "type": "boolean",
-      "default": false,
-      "description": "If true, only the worlds listed in DisabledWorlds are allowed as RTP destinations."
-    },
-    "DisabledWorlds": {
-      "type": "array",
-      "description": "Excluded worlds by default, or allowed worlds when DisabledWorldsIsWhitelist is true.",
-      "items": {
-        "type": "string"
+    "WorldFilter": {
+      "type": "object",
+      "description": "Filter allowed RTP destination worlds.",
+      "properties": {
+        "Whitelist": {
+          "type": "boolean",
+          "default": false,
+          "description": "False blocks listed worlds; true allows only listed worlds."
+        },
+        "Worlds": {
+          "type": "array",
+          "description": "Excluded worlds in blacklist mode or allowed worlds in whitelist mode.",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
     "Overrides": {

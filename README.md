@@ -4,9 +4,10 @@
 
 ## World blacklist or whitelist
 
-`DisabledWorldsIsWhitelist: false` (default) leaves the existing `DisabledWorlds` blacklist unchanged.
-Set it to `true` to allow RTP only to worlds listed there, including dynamically loaded worlds.
-See [world list configuration and examples](docs/rtp-world-list.md).
+`WorldFilter.Whitelist: false` (default) blocks the worlds listed in `WorldFilter.Worlds`.
+Set it to `true` to allow **only** the listed worlds, including dynamically loaded worlds.
+Existing `DisabledWorlds` configurations are temporarily migrated automatically on load.
+See [world list configuration and examples](docs/rtp-world-list.md) and [configuration migration notes](docs/config-migrations.md).
 
 ## Web configuration editor
 

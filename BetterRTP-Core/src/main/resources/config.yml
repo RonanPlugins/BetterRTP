@@ -122,14 +122,15 @@ BlacklistedBlocks:
   - jungle_leaves
   - kelp
 
-## Treat DisabledWorlds as a whitelist instead of a blacklist (default: false).
-## Whitelist mode allows ONLY the listed destination worlds, even when new worlds are loaded.
+## Filter RTP destination worlds, including newly loaded worlds.
 ## An empty list allows all worlds in blacklist mode, and no worlds in whitelist mode.
-DisabledWorldsIsWhitelist: false
-## World names (exact names); overrides may still route to an allowed destination.
-DisabledWorlds:
-  - prison
-  - creative
+WorldFilter:
+  ## false = block listed worlds; true = allow ONLY listed worlds
+  Whitelist: false
+  ## Exact world names; overrides may still route to an allowed destination.
+  Worlds:
+    - prison
+    - creative
 
 ## Worlds you want to have a custom min/max and spawn center in #
 ## For square/circle: MaxRadius must be greater than MinRadius (which may be 0).

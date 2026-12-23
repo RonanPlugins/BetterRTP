@@ -1,14 +1,15 @@
 # World blacklist and whitelist
 
-BetterRTP uses one world list. The adjacent boolean `DisabledWorldsIsWhitelist` in `config.yml` controls its meaning. No existing configuration needs to change.
+BetterRTP uses one world list in `config.yml`. The `WorldFilter.Whitelist` boolean controls whether `WorldFilter.Worlds` contains disabled or enabled destination worlds. Existing `DisabledWorlds` lists are temporarily migrated automatically when the plugin loads; see [configuration migrations](config-migrations.md).
 
 ## Blacklist (default)
 
 ```yaml
-DisabledWorldsIsWhitelist: false
-DisabledWorlds:
-  - prison
-  - creative
+WorldFilter:
+  Whitelist: false
+  Worlds:
+    - prison
+    - creative
 ```
 
 Every world except `prison` and `creative` can be an RTP destination (subject to other permissions, settings and safety checks).
@@ -16,10 +17,11 @@ Every world except `prison` and `creative` can be an RTP destination (subject to
 ## Whitelist
 
 ```yaml
-DisabledWorldsIsWhitelist: true
-DisabledWorlds:
-  - world
-  - world_nether
+WorldFilter:
+  Whitelist: true
+  Worlds:
+    - world
+    - world_nether
 ```
 
 Only `world` and `world_nether` can be RTP destinations. Newly loaded worlds are not automatically enabled.
@@ -32,9 +34,10 @@ Run `/rtp reload` after editing. The setting is also recognized by the online ed
 The policy checks the **actual destination** after normal world overrides, not the player's source world. For example:
 
 ```yaml
-DisabledWorldsIsWhitelist: true
-DisabledWorlds:
-  - survival
+WorldFilter:
+  Whitelist: true
+  Worlds:
+    - survival
 Overrides:
   - lobby: survival
 ```

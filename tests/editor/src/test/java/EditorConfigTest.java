@@ -47,6 +47,11 @@ public class EditorConfigTest {
     @Test public void validatesBundledConfig() throws Exception {
         String bundled = new String(Files.readAllBytes(Paths.get("../../BetterRTP-Core/src/main/resources/config.yml")), StandardCharsets.UTF_8);
         SchemaConfig.validate(bundled, bundled.replace("MaxRadius: 1000\n", "MaxRadius: 2000\n"));
+        SchemaConfig.validate(bundled, bundled.replace("Whitelist: false", "Whitelist: true"));
+        try {
+            SchemaConfig.validate(bundled, bundled.replace("Whitelist: false", "Whitelist: invalid"));
+            fail("Expected rejection of invalid WorldFilter.Whitelist");
+        } catch (java.io.IOException expected) { }
     }
     @Test public void allowsStaleWritesAndKeepsNewFileAfterReloadFailure() throws Exception {
         Path dir = Files.createTempDirectory("betterrtp-editor-apply"); Path file = dir.resolve("config.yml");
