@@ -232,6 +232,7 @@ public class HelperRTP {
             world_type = rtp.world_type.get(world.getName());
         else {
             world_type = WORLD_TYPE.NORMAL;
+            if (rtp.isWorldDisabled(world.getName())) return world_type;
             rtp.world_type.put(world.getName(), world_type); //Defaults this so the error message isn't spammed
             WarningHandler.warn(WarningHandler.WARNING.NO_WORLD_TYPE_DECLARED, "Seems like the world `" + world.getName() + "` does not have a `WorldType` declared. " +
                     "Please add/fix this in the config.yml file! This world will be treated as an overworld! " +

@@ -122,7 +122,11 @@ BlacklistedBlocks:
   - jungle_leaves
   - kelp
 
-## Worlds to NOT allow /rtp in, unless there is an override to another enabled world #
+## Treat DisabledWorlds as a whitelist instead of a blacklist (default: false).
+## Whitelist mode allows ONLY the listed destination worlds, even when new worlds are loaded.
+## An empty list allows all worlds in blacklist mode, and no worlds in whitelist mode.
+DisabledWorldsIsWhitelist: false
+## World names (exact names); overrides may still route to an allowed destination.
 DisabledWorlds:
   - prison
   - creative

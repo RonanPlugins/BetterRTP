@@ -1,15 +1,19 @@
 package me.SuperRonanCraft.BetterRTP.player.rtp;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 
 import org.bukkit.Bukkit;
+import org.bukkit.World;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import lombok.Getter;
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_SettingUpEvent;
+import me.SuperRonanCraft.BetterRTP.player.rtp.effects.RTPEffect_ActionBar;
 import me.SuperRonanCraft.BetterRTP.references.file.FileOther;
 import me.SuperRonanCraft.BetterRTP.references.helpers.HelperRTP;
 import me.SuperRonanCraft.BetterRTP.references.helpers.HelperRTP_Check;
@@ -25,7 +29,8 @@ public class RTP {
     @Getter private final RTPOperationTracker operations = new RTPOperationTracker();
     //Cache
     public final HashMap<String, String> overriden = new HashMap<>();
-    @Getter List<String> disabledWorlds, blockList;
+    private volatile WorldListPolicy worldList = new WorldListPolicy(false, Collections.emptyList());
+    @Getter List<String> blockList;
     int maxAttempts, delayTime;
     boolean cancelOnMove, cancelOnDamage;
     public final HashMap<String, WORLD_TYPE> world_type = new HashMap<>();
@@ -37,7 +42,7 @@ public class RTP {
 
     public void load() {
         FileOther.FILETYPE config = FileOther.FILETYPE.CONFIG;
-        disabledWorlds = config.getStringList("DisabledWorlds");
+        worldList = new WorldListPolicy(config.getBoolean("DisabledWorldsIsWhitelist"), config.getStringList("DisabledWorlds"));
         maxAttempts = config.getInt("Settings.MaxAttempts");
         delayTime = config.getInt("Settings.Delay.Time");
         cancelOnMove = config.getBoolean("Settings.Delay.CancelOnMove");
@@ -54,6 +59,25 @@ public class RTP {
         //Permissions
         loadPermissionGroups();
         teleport.load(); //Load teleporting stuff
+    }
+
+    /** Check the actual destination world name; applies to worlds loaded after configuration. */
+    public boolean isWorldDisabled(String worldName) {
+        return worldList.isDisabled(worldName);
+    }
+
+    /**
+     * Legacy API: disabled names, not the raw configured whitelist.
+     * In whitelist mode this is a snapshot of currently loaded excluded worlds.
+     * Use isWorldDisabled for arbitrary names, including worlds not yet loaded.
+     */
+    public List<String> getDisabledWorlds() {
+        WorldListPolicy policy = worldList;
+        if (!policy.isWhitelist()) return policy.configuredNames();
+        List<String> disabled = new ArrayList<>();
+        for (World world : Bukkit.getWorlds())
+            if (policy.isDisabled(world.getName())) disabled.add(world.getName());
+        return disabled;
     }
 
     public void loadWorlds() { //Keeping this here because of the edit command
@@ -73,6 +97,15 @@ public class RTP {
     }
 
     public void start(WorldPlayer pWorld) {
+        // Public API callers must also respect the destination policy.
+        if (isWorldDisabled(pWorld.getWorld().getName())) {
+            Player player = pWorld.getPlayer();
+            String message = HelperRTP.getFailureMessage(player, pWorld, RTP_ERROR_REQUEST_REASON.WORLD_DISABLED);
+            RTPEffect_ActionBar.sendMessage(RTPEffect_ActionBar.Category.ERROR, player, message, pWorld, true);
+            if (pWorld.getSendi() != player)
+                RTPEffect_ActionBar.sendMessage(RTPEffect_ActionBar.Category.ERROR, pWorld.getSendi(), message, pWorld, true);
+            return;
+        }
         RTP_SettingUpEvent setup = new RTP_SettingUpEvent(pWorld.getPlayer());
         Bukkit.getPluginManager().callEvent(setup);
         if (setup.isCancelled())

@@ -43,7 +43,7 @@ public class CmdWorld implements RTPCommand, RTPCommandHelpable {
         if (args.length == 2) {
             for (World w : Bukkit.getWorlds()) {
                 String _wName = w.getName().replace(" ", "_");
-                if (_wName.startsWith(args[1]) && !BetterRTP.getInstance().getRTP().getDisabledWorlds().contains(w.getName())
+                if (_wName.startsWith(args[1]) && !BetterRTP.getInstance().getRTP().isWorldDisabled(w.getName())
                         && PermissionCheck.getAWorld(sendi, w.getName()))
                     list.add(_wName);
             }

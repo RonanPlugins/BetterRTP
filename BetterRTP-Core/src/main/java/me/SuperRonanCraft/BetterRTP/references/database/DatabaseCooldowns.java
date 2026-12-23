@@ -29,13 +29,9 @@ public class DatabaseCooldowns extends SQLite {
         if (!BetterRTP.getInstance().getCooldowns().isEnabled())
             return list;
 
-        // Get list of disabled worlds and ensure list isn't null
-        List<String> disabledWorlds = BetterRTP.getInstance().getRTP().getDisabledWorlds();
-        if (disabledWorlds == null) disabledWorlds = new ArrayList<>();
-
-        // Create tables for every loaded world that is not disabled.
+        // Only create tables for loaded worlds allowed as RTP destinations.
         for (World world : Bukkit.getWorlds()) {
-            if (!disabledWorlds.contains(world.getName()))
+            if (!BetterRTP.getInstance().getRTP().isWorldDisabled(world.getName()))
                 list.add(world.getName());
         }
 

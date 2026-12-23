@@ -180,16 +180,17 @@ public class CmdInfo implements RTPCommand, RTPCommandHelpable {
         String _true = "&aTrue", _false = "&bFalse";
         info.add("&bRTP info for &7" + world.getName() + (player != null ? " &d(personalized)" : ""));
         info.add("&7- &eViewing as: &b" + (player != null ? player.getName() : "ADMIN"));
-        info.add("&7- &6Allowed: " + (player != null ? PermissionCheck.getAWorld(player, world.getName()) ? _true : _false : "&cN/A"));
-        if (pl.getRTP().getDisabledWorlds().contains(world.getName()) && !pl.getRTP().overriden.containsKey(world.getName())) //World disabled
-            info.add("&7- &eDisabled: " + _true);
-        else {
-            info.add("&7- &eDisabled: " + _false);
-            if (pl.getRTP().overriden.containsKey(world.getName())) { //World Overriden
-                world = Bukkit.getWorld(pl.getRTP().overriden.get(world.getName()));
-                info.add("&7- &6Overriden: " + _true + " &7- target `" + world.getName() + "`");
-            } else
-                info.add("&7- &6Overriden&7: " + _false);
+        String override = pl.getRTP().overriden.get(world.getName());
+        World destination = override == null ? world : Bukkit.getWorld(override);
+        boolean disabled = destination == null || pl.getRTP().isWorldDisabled(destination.getName());
+        info.add("&7- &6Allowed: " + (player != null ? (!disabled && PermissionCheck.getAWorld(player, destination.getName())) ? _true : _false : "&cN/A"));
+        info.add("&7- &eDisabled: " + (disabled ? _true : _false));
+        if (override != null)
+            info.add("&7- &6Overriden: " + _true + " &7- target `" + override + "`");
+        else
+            info.add("&7- &6Overriden&7: " + _false);
+        if (!disabled) {
+            world = destination;
             if (_rtpworld == null)
                 _rtpworld = HelperRTP.getPlayerWorld(new RTPSetupInformation(world, player != null ? player : sendi, player, player != null));
             WorldDefault worldDefault = BetterRTP.getInstance().getRTP().getRTPdefaultWorld();

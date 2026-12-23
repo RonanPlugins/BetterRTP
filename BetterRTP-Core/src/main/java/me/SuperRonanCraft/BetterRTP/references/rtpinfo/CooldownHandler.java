@@ -295,6 +295,7 @@ public class CooldownHandler {
                 Map<World, CooldownData> cooldowns = new HashMap<>();
                 if (databaseWorlds != null) {
                     for (World world : worlds) {
+                        if (BetterRTP.getInstance().getRTP().isWorldDisabled(world.getName())) continue;
                         CooldownData cooldown = databaseWorlds.getCooldown(uuid, world);
                         if (cooldown != null) cooldowns.put(world, cooldown);
                     }

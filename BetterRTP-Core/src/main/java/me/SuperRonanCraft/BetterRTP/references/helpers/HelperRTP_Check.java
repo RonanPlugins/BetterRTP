@@ -22,8 +22,8 @@ public class HelperRTP_Check {
         if (sendi == player && !PermissionCheck.getAWorld(sendi, pWorld.getWorld().getName())) {
             return RTP_ERROR_REQUEST_REASON.NO_PERMISSION;
         }
-        // Check disabled worlds
-        if (getPl().getRTP().getDisabledWorlds().contains(pWorld.getWorld().getName())) {
+        // Check the final destination, after any world override.
+        if (getPl().getRTP().isWorldDisabled(pWorld.getWorld().getName())) {
             return RTP_ERROR_REQUEST_REASON.WORLD_DISABLED;
         }
         long cooldownWait = rtpInfo.isCheckCooldown() ? getOrdinaryCooldown(player, pWorld) : 0L;
