@@ -122,10 +122,11 @@ public class BetterRTP extends JavaPlugin {
         files.loadAll();
         settings.load();
         cooldowns.load();
-        databaseHandler.load();
         rtpLogger.setup(this);
         invs.load();
         RTP.load();
+        // Publish the world policy before asynchronous cooldown-table discovery.
+        databaseHandler.load();
         cmd.load();
         listener.load();
         eco.load();

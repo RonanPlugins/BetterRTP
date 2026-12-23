@@ -87,8 +87,9 @@ public class DepPlaceholderAPI extends PlaceholderExpansion {
     private String canRTPALL(Player player, World world) {
         if (world == null) return "Invalid World";
         world = HelperRTP.getActualWorld(player, world);
-        //Permission
-        if (!PermissionCheck.getAWorld(player, world.getName()))
+        // A disabled destination is not available, even if the player has world permission.
+        if (world == null || BetterRTP.getInstance().getRTP().isWorldDisabled(world.getName())
+                || !PermissionCheck.getAWorld(player, world.getName()))
             return BetterRTP.getInstance().getSettings().getPlaceholder_nopermission();
         WorldPlayer pWorld = playerWorld(player, world);
         //Cooldown

@@ -47,7 +47,7 @@ public class QueueGenerator {
     }
 
     synchronized void generate(@Nullable RTPWorld rtpWorld) {
-        if (!QueueHandler.isEnabled() || activeRun != null) return;
+        if (!QueueHandler.isEnabled() || activeRun != null || (rtpWorld != null && isExcluded(rtpWorld))) return;
         QueueRun run = new QueueRun(rtpWorld);
         activeRun = run;
         waitForDatabase(run);
@@ -99,14 +99,14 @@ public class QueueGenerator {
     private void queueGenerator(QueueRun run) {
         // Resolve world borders on the global/main scheduler, then do database work asynchronously.
         schedule(run, false, 20L, () -> {
-            RTPBounds requested = run.rtpWorld == null ? null : RTPBounds.of(run.rtpWorld);
+            RTPBounds requested = run.rtpWorld == null || isExcluded(run.rtpWorld) ? null : RTPBounds.of(run.rtpWorld);
             List<QueueTarget> targets = new ArrayList<>();
             for (RTP_SETUP_TYPE setup : RTP_SETUP_TYPE.values()) {
                 HashMap<String, RTPWorld> map = getFromSetup(setup);
                 if (map == null) continue;
                 for (Map.Entry<String, RTPWorld> entry : map.entrySet()) {
                     String id = getId(setup, entry.getKey());
-                    if (!run.isDone(id))
+                    if (!run.isDone(id) && !isExcluded(entry.getValue()))
                         targets.add(new QueueTarget(entry.getValue(), id));
                 }
             }
@@ -130,7 +130,7 @@ public class QueueGenerator {
     }
 
     private boolean tryTarget(QueueRun run, RTPWorld world, RTPBounds bounds, String id) {
-        if (!isCurrent(run) || !bounds.isValid() || run.isDone(id)) return false;
+        if (!isCurrent(run) || !bounds.isValid() || run.isDone(id) || isExcluded(world)) return false;
         TargetProgress progress = run.progress.get(id);
         int count = QueueHandler.getApplicableAsync(bounds).size();
 
@@ -192,6 +192,10 @@ public class QueueGenerator {
         private boolean done;
     }
 
+    private static boolean isExcluded(RTPWorld world) {
+        return world.getWorld() == null || BetterRTP.getInstance().getRTP().isWorldDisabled(world.getWorld().getName());
+    }
+
     private static HashMap<String, RTPWorld> getFromSetup(RTP_SETUP_TYPE type) {
         switch (type) {
             case LOCATION: return BetterRTP.getInstance().getRTP().getRTPworldLocations();
@@ -200,7 +204,7 @@ public class QueueGenerator {
                 HashMap<String, RTPWorld> list = new HashMap<>();
                 RTP rtp = BetterRTP.getInstance().getRTP();
                 for (World world : Bukkit.getWorlds())
-                    if (!rtp.getDisabledWorlds().contains(world.getName()) && !rtp.getRTPcustomWorld().containsKey(world.getName()))
+                    if (!rtp.isWorldDisabled(world.getName()) && !rtp.getRTPcustomWorld().containsKey(world.getName()))
                         list.put(world.getName(), new WorldCustom(world, rtp.getRTPdefaultWorld()));
                 return list;
             default:

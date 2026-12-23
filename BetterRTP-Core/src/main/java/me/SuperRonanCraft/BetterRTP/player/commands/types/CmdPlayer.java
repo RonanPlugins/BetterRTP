@@ -112,7 +112,7 @@ public class CmdPlayer implements RTPCommand, RTPCommandHelpable {
             for (World w : Bukkit.getWorlds()) {
                 String name = w.getName().replace(" ", "_");
                 if (name.toLowerCase(Locale.ROOT).startsWith(args[2].toLowerCase(Locale.ROOT))
-                        && !BetterRTP.getInstance().getRTP().getDisabledWorlds().contains(w.getName()))
+                        && !BetterRTP.getInstance().getRTP().isWorldDisabled(w.getName()))
                     list.add(name);
             }
         } else if (args.length > 3) {

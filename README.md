@@ -2,6 +2,13 @@
   <b><a>Welcome to BetterRTP's repository!</a></b>
 </p>
 
+## World blacklist or whitelist
+
+`WorldFilter.Whitelist: false` (default) blocks the worlds listed in `WorldFilter.Worlds`.
+Set it to `true` to allow **only** the listed worlds, including dynamically loaded worlds.
+Existing `DisabledWorlds` configurations are temporarily migrated automatically on load.
+See [world list configuration and examples](docs/rtp-world-list.md) and [configuration migration notes](docs/config-migrations.md).
+
 ## Web configuration editor
 
 [Open the BetterRTP editor](https://www.minecentral.net/plugins/betterrtp/editor) to start with defaults or upload config.yml. Edit world settings, teleport ranges, cooldowns, and supported lists.

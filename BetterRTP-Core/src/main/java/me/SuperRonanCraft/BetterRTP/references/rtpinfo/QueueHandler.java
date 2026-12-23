@@ -47,6 +47,7 @@ public class QueueHandler implements Listener { //Randomly queues up some safe l
     }
 
     public static QueueData getRandomAsync(RTPWorld rtpWorld) {
+        if (rtpWorld.getWorld() == null || BetterRTP.getInstance().getRTP().isWorldDisabled(rtpWorld.getWorld().getName())) return null;
         List<QueueData> queueData = getApplicableAsync(rtpWorld);
         // One-off command geometry may reuse queued locations but must not create a new refill target.
         boolean temporary = rtpWorld instanceof WorldPlayer && ((WorldPlayer) rtpWorld).getRequestOptions() != null;
@@ -66,7 +67,8 @@ public class QueueHandler implements Listener { //Randomly queues up some safe l
     }
 
     public static List<QueueData> getApplicableAsync(RTPBounds bounds) {
-        if (!isEnabled() || !bounds.isValid()) return new ArrayList<>();
+        if (!isEnabled() || !bounds.isValid()
+                || BetterRTP.getInstance().getRTP().isWorldDisabled(bounds.getWorld().getName())) return new ArrayList<>();
         return DatabaseHandler.getQueue().getInRange(new DatabaseQueue.QueueRangeData(bounds));
     }
 

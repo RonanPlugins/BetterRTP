@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.ronanplugins.com/betterrtp/7",
+  "$id": "https://schemas.ronanplugins.com/betterrtp/8",
   "title": "BetterRTP editor configuration",
   "type": "object",
   "properties": {
@@ -312,10 +312,22 @@
         "type": "string"
       }
     },
-    "DisabledWorlds": {
-      "type": "array",
-      "items": {
-        "type": "string"
+    "WorldFilter": {
+      "type": "object",
+      "description": "Filter allowed RTP destination worlds.",
+      "properties": {
+        "Whitelist": {
+          "type": "boolean",
+          "default": false,
+          "description": "False blocks listed worlds; true allows only listed worlds."
+        },
+        "Worlds": {
+          "type": "array",
+          "description": "Excluded worlds in blacklist mode or allowed worlds in whitelist mode.",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
     "Overrides": {
@@ -558,7 +570,7 @@
   "x-bettersync": {
     "format": 1,
     "plugin": "betterrtp",
-    "schemaVersion": "7",
+    "schemaVersion": "8",
     "displayName": "BetterRTP"
   },
   "required": [

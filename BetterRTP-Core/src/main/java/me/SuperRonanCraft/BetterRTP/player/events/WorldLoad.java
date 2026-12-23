@@ -10,7 +10,9 @@ public class WorldLoad {
     WrappedTask loader;
 
     void load(WorldLoadEvent e) {
-        //BetterRTP.getInstance().getLogger().info("NEW WORLD!");
+        // Excluded temporary worlds do not need cooldown tables. Do not cancel a
+        // pending refresh for an allowed world when an unrelated world appears.
+        if (BetterRTP.getInstance().getRTP().isWorldDisabled(e.getWorld().getName())) return;
         if (loader != null)
             loader.cancel();
         loader = AsyncHandler.syncLater(() -> {

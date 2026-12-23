@@ -152,10 +152,76 @@ class BetterRTPCompatibilityTest {
     @OffMainThread
     void disabledWorldRejectsTeleport() {
         Bot bot = join("RtpDisabled");
-        sync(() -> { changeConfig("DisabledWorlds", Collections.singletonList("world")); return null; });
+        sync(() -> { changeConfig("WorldFilter.Worlds", Collections.singletonList("world")); return null; });
         bot.chat("/rtp");
         bot.awaitMessage("Disabled World");
         assertFalse(plugin.getRTP().getOperations().contains(bot.player().getUniqueId()));
+    }
+
+    // Temporary migration regression; remove when ConfigMigrations.migrateWorldFilter is retired.
+    @Test
+    void legacyWorldListMigratesOnReload() throws Exception {
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(configFile());
+        config.set("WorldFilter", null);
+        config.set("DisabledWorlds", Collections.singletonList("world"));
+        config.save(configFile());
+        plugin.reload(Bukkit.getConsoleSender());
+
+        YamlConfiguration migrated = YamlConfiguration.loadConfiguration(configFile());
+        assertFalse(migrated.isSet("DisabledWorlds"));
+        assertFalse(migrated.getBoolean("WorldFilter.Whitelist"));
+        assertEquals(Collections.singletonList("world"), migrated.getStringList("WorldFilter.Worlds"));
+        assertTrue(plugin.getRTP().isWorldDisabled("world"));
+        assertFalse(plugin.getRTP().isWorldDisabled("new_world"));
+
+        // Once the new section exists, a stale legacy key must not overwrite it.
+        migrated.set("WorldFilter.Whitelist", true);
+        migrated.set("DisabledWorlds", Collections.singletonList("other"));
+        migrated.save(configFile());
+        plugin.reload(Bukkit.getConsoleSender());
+        YamlConfiguration reloaded = YamlConfiguration.loadConfiguration(configFile());
+        assertFalse(reloaded.isSet("DisabledWorlds"));
+        assertTrue(reloaded.getBoolean("WorldFilter.Whitelist"));
+        assertEquals(Collections.singletonList("world"), reloaded.getStringList("WorldFilter.Worlds"));
+        assertFalse(plugin.getRTP().isWorldDisabled("world"));
+    }
+
+    @Test
+    @OffMainThread
+    void worldWhitelistRejectsUnlistedWorldsAndAllowsListedDestinationsAfterReload() {
+        Bot bot = join("RtpWhitelist");
+        sync(() -> {
+            YamlConfiguration config = YamlConfiguration.loadConfiguration(configFile());
+            config.set("WorldFilter.Worlds", Collections.emptyList());
+            config.set("WorldFilter.Whitelist", true);
+            config.save(configFile());
+            plugin.reload(Bukkit.getConsoleSender());
+            assertTrue(plugin.getRTP().isWorldDisabled("world"));
+            assertTrue(plugin.getRTP().isWorldDisabled("not_loaded_yet"));
+            assertTrue(plugin.getRTP().getDisabledWorlds().contains("world"));
+            assertFalse(plugin.getCommand("betterrtp").tabComplete(Bukkit.getConsoleSender(), "rtp",
+                    new String[]{"player", bot.name(), "world"}).contains("world"));
+            return null;
+        });
+        try (EventRecorder<RTP_TeleportPostEvent> teleports = recordEvents(RTP_TeleportPostEvent.class)) {
+            bot.chat("/rtp");
+            bot.awaitMessage("Disabled World");
+            assertTrue(teleports.events().isEmpty());
+            assertFalse(plugin.getRTP().getOperations().contains(bot.player().getUniqueId()));
+            sync(() -> {
+                changeConfig("WorldFilter.Worlds", Collections.singletonList("world"));
+                assertFalse(plugin.getRTP().isWorldDisabled("world"));
+                assertTrue(plugin.getRTP().isWorldDisabled("not_loaded_yet"));
+                assertFalse(plugin.getRTP().getDisabledWorlds().contains("world"));
+                assertTrue(plugin.getCommand("betterrtp").tabComplete(Bukkit.getConsoleSender(), "rtp",
+                        new String[]{"player", bot.name(), "world"}).contains("world"));
+                return null;
+            });
+            await(() -> plugin.getCooldowns().isLoaded() && plugin.getCooldowns().loadedPlayer(bot.player()),
+                    "player cooldown data after whitelist reload");
+            bot.chat("/rtp");
+            assertSafeDestination(awaitTeleport(teleports, bot), bot);
+        }
     }
 
     @Test
