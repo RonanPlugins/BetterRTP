@@ -7,33 +7,31 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.logging.Level;
-
 public class DepEssentials {
-
-    private static final AtomicBoolean warned = new AtomicBoolean();
 
     public static void setBackLocation(Player player, Location location) {
         Plugin plugin = Bukkit.getServer().getPluginManager().getPlugin("Essentials");
-        if (plugin == null || !plugin.isEnabled())
+        if (plugin == null || !plugin.isEnabled() || !isEssentialsX(plugin))
             return;
 
-        try {
-            Hook.setBackLocation(plugin, player, location);
-        } catch (LinkageError | ClassCastException e) {
-            // Essentials is optional. An incompatible API must not break post-RTP handling.
-            if (warned.compareAndSet(false, true))
-                Bukkit.getLogger().log(Level.WARNING, "[BetterRTP] Unable to update Essentials /back location.", e);
-        }
+        DependencyGuard.call("EssentialsX /back",
+                "Unable to update the previous location. Check EssentialsX API compatibility.", null, () -> {
+                    Hook.setBackLocation(plugin, player, location);
+                    return null;
+                });
     }
 
-    // Keep optional Essentials classes out of the entry point's bytecode until the
-    // plugin is present and enabled, including on servers without EssentialsX.
+    // Other plugins also register as "Essentials". Inspect the loaded class hierarchy
+    // without resolving optional EssentialsX types until we know it is the intended API.
+    private static boolean isEssentialsX(Plugin plugin) {
+        for (Class<?> type = plugin.getClass(); type != null; type = type.getSuperclass())
+            if ("com.earth2me.essentials.Essentials".equals(type.getName()))
+                return true;
+        return false;
+    }
+
     private static final class Hook {
         private static void setBackLocation(Plugin plugin, Player player, Location location) {
-            if (!(plugin instanceof Essentials))
-                return;
             User user = ((Essentials) plugin).getUser(player.getUniqueId());
             if (user != null)
                 user.setLastLocation(location);

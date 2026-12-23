@@ -23,6 +23,15 @@ Sync validates config.yml, saves a backup in `editor-backups`, then replaces the
 
 Shared behavior, deployment, and verification are documented in the [webapp repository](https://github.com/RonanPlugins/BetterRTP-Webapp/blob/main/docs/web-editor.md).
 
+## EssentialsX /back integration
+
+BetterRTP updates the previous location after a successful RTP when the installed
+`Essentials` plugin implements the [EssentialsX](https://essentialsx.net/) API.
+Other plugins with the same registered name (such as
+[AchyMake's Essentials](https://github.com/AchyMake/Minecraft-Essentials)) are
+skipped by this optional hook and can handle their own teleport history.
+No configuration change is required.
+
 ## Support log uploads
 
 The logger, info, and queue upload actions share logs through `https://mclo.gs`. Uploads are manual and use the mclogs JSON API at `https://api.mclo.gs/1/log`. Files larger than 5 MiB are rejected locally. Uploads have connection/read timeouts, and failed or malformed responses show an upload error instead of a broken link.
