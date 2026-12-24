@@ -7,6 +7,7 @@ Messages:
     Loading: '&aLuogo sicuro localizzato! &7Caricamento...'
     Teleport: '&aTeletrasporto in corso... ricerca di un luogo sicuro...'
   Failed:
+    Mounted: '&cScendi dalla cavalcatura o dal veicolo prima di usare RTP.'
     Price: '&cTeletrasporto non avvenuto per la seguente ragione: &fdevi spendere $%price% per teletrasportarti randomicamente!'
     NotSafe: '&cTeletrasporto non avvenuto per la seguente ragione: &fluogo sicuro non localizzato dopo %attempts% tentativi!'
     Hunger: '&cTeletrasporto non avvenuto per la seguente ragione: &fdevi recuperare la fame prima di teletrasportarti!'

@@ -7,6 +7,7 @@ Messages:
     Loading: '&a已定位安全位置！&7正在讀取區塊...'
     Teleport: '&a傳送中... &f請燒等我們正在幫你尋找安全的地點！'
   Failed:
+    Mounted: '&c請先下坐騎或離開載具，再使用隨機傳送。'
     Price: '&c您的資金不夠了！&7您需要有$%price%&7才能嘗試RTP！'
     NotSafe: '&c由於%attempts%次嘗試內未能找到適合的地方傳送，&7您未被傳送！'
     Hunger: '&c無法隨機傳送... 你太&7飢餓&c了，先吃點東西吧!'

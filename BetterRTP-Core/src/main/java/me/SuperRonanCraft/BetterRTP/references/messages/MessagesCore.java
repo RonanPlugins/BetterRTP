@@ -14,6 +14,7 @@ public enum MessagesCore {
     SUCCESS_BYPASS("Success.Bypass", Category.SUCCESS),
     SUCCESS_LOADING("Success.Loading", Category.STATUS),
     SUCCESS_TELEPORT("Success.Teleport", Category.STATUS),
+    FAILED_MOUNTED("Failed.Mounted", Category.ERROR),
     FAILED_NOTSAFE("Failed.NotSafe", Category.ERROR),
     FAILED_PRICE("Failed.Price", Category.ERROR),
     FAILED_HUNGER("Failed.Hunger", Category.ERROR),

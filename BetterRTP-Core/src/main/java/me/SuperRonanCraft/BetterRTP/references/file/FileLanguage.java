@@ -78,6 +78,7 @@ public class FileLanguage implements FileData {
             "ro.yml", //Romanian (GamingXBlood)
             "ru.yml", //Russian (Logan)
             "tr.yml", //Turkish (Erissos)
+            "uk.yml", //Ukrainian
             "vi.yml", //Vietnamese (VoChiDanh#0862)
     };
 

@@ -8,6 +8,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import lombok.Getter;
+import me.SuperRonanCraft.BetterRTP.references.helpers.HelperRTP;
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_FailedEvent;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_FindLocationEvent;
@@ -81,7 +82,14 @@ public class RTPPlayer {
         });
     }
 
+    boolean stopIfMounted() {
+        if (!HelperRTP.rejectMounted(player, worldPlayer.getSendi())) return false;
+        operation.finish();
+        return true;
+    }
+
     private void search(CommandSender sendi) {
+        if (stopIfMounted()) return;
         if (attempts >= settings.maxAttempts) //Cancel out, too many tries
             metMax(sendi, player);
         else { //Try again to find a safe location
@@ -89,6 +97,7 @@ public class RTPPlayer {
             RTP_FindLocationEvent event = new RTP_FindLocationEvent(this); //Find an external plugin location
             Bukkit.getServer().getPluginManager().callEvent(event);
             //Async Location finder
+            if (stopIfMounted()) return;
             if (event.isCancelled()) {
                 attempts++;
                 randomlyTeleport(sendi);
@@ -132,6 +141,7 @@ public class RTPPlayer {
         if (tpLoc != null && checkDepends(tpLoc)) {
             tpLoc.add(0.5, 0, 0.5); //Center location
             onPlayer(() -> {
+                if (stopIfMounted()) return;
                 if (getPl().getEco().charge(player, worldPlayer)) {
                     //Successfully found a safe location. Record usage only on teleport completion.
                     tpLoc.setYaw(player.getLocation().getYaw());

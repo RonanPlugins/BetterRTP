@@ -99,6 +99,7 @@ public class HelperRTP {
     public static void tp(@NotNull Player player,
                           CommandSender sendi,
                           @NotNull RTPSetupInformation setup_info) {
+        if (rejectMounted(player, sendi)) return;
         //RTP request cancelled reason
         WorldPlayer pWorld;
         try {
@@ -121,6 +122,14 @@ public class HelperRTP {
 
         //Start teleport sequence!
         BetterRTP.getInstance().getRTP().start(pWorld);
+    }
+
+    /** Check the target on its entity thread, including for forced requests. */
+    public static boolean rejectMounted(Player target, CommandSender sender) {
+        if (!HelperRTP_Check.isMounted(target)) return false;
+        MessagesCore.FAILED_MOUNTED.send(target);
+        if (sender != null && sender != target) MessagesCore.FAILED_MOUNTED.send(sender);
+        return true;
     }
 
     /** Format the existing rejection message for an RTP request, including either remaining wait. */

@@ -93,10 +93,12 @@ public class RTP {
     }
 
     public void start(RTPSetupInformation setup_info) {
+        if (HelperRTP.rejectMounted(setup_info.getPlayer(), setup_info.getSender())) return;
         start(HelperRTP.getPlayerWorld(setup_info));
     }
 
     public void start(WorldPlayer pWorld) {
+        if (HelperRTP.rejectMounted(pWorld.getPlayer(), pWorld.getSendi())) return;
         // Public API callers must also respect the destination policy.
         if (isWorldDisabled(pWorld.getWorld().getName())) {
             Player player = pWorld.getPlayer();
@@ -108,7 +110,7 @@ public class RTP {
         }
         RTP_SettingUpEvent setup = new RTP_SettingUpEvent(pWorld.getPlayer());
         Bukkit.getPluginManager().callEvent(setup);
-        if (setup.isCancelled())
+        if (setup.isCancelled() || HelperRTP.rejectMounted(pWorld.getPlayer(), pWorld.getSendi()))
             return;
         rtp(pWorld.getSendi(), pWorld, pWorld.getRtp_type());
     }

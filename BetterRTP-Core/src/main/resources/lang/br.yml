@@ -7,6 +7,7 @@ Messages:
     Loading: '&aLocal seguro localizado! &7Carregando chunks...'
     Teleport: '&aTeleportando... &fpor favor, aguarde enquanto encontramos um local seguro!'
   Failed:
+    Mounted: '&cDesmonte ou saia do veículo antes de usar o RTP.'
     Price: '&cNão foi possível teletransportar porque não há fundos suficientes! &7Você precisa de pelo menos $%price% &7para rtp!'
     NotSafe: '&cNão foi possível encontrar um local seguro em %attempts% tentativas! &7Você não foi teleportado!'
     Hunger: '&cNão foi possível teletransportar porque você está... &7com fome demais&c, coma algo!'

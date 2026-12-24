@@ -8,6 +8,7 @@ Messages:
     Loading: '&aUn endroit sûr a été trouvé ! &7Chargement des chunks...'
     Teleport: '&aTéléportation... &fMerci de patienter pendant la recherche d''un endroit sûr !'
   Failed:
+    Mounted: '&cDescends de ta monture ou de ton véhicule avant d’utiliser le RTP.'
     Price: '&cVous n''avez pas pu être téléporté; Manque de fonds ! &7Vous devez avoir au moins $%price% &7pour vous téléporter !'
     NotSafe: '&cImpossible de trouver un endroit sûr en %attempts% tentatives ! &7Vous n''avez pas été téléporté !'
     Hunger: '&cImpossible de vous téléporter car vous avez trop faim, manger pour remplir votre barre de nourriture !'

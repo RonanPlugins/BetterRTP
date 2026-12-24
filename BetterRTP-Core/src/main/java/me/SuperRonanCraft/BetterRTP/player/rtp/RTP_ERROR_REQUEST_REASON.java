@@ -11,7 +11,8 @@ public enum RTP_ERROR_REQUEST_REASON {
     LIMIT(MessagesCore.LIMIT),
     LIMIT_LOCKED(MessagesCore.LOCKED),
     PRICE_ECONOMY(MessagesCore.FAILED_PRICE),
-    PRICE_HUNGER(MessagesCore.FAILED_HUNGER);
+    PRICE_HUNGER(MessagesCore.FAILED_HUNGER),
+    MOUNTED(MessagesCore.FAILED_MOUNTED);
 
     @Getter private final MessagesCore msg;
 

@@ -7,6 +7,7 @@ Messages:
     Loading: '&aVị trí an toàn được định vị! &7Tải địa hình...'
     Teleport: '&aDịch chuyển... &fVui lòng đợi trong khi chúng tôi tìm thấy một vị trí an toàn!'
   Failed:
+    Mounted: '&cHãy xuống khỏi thú cưỡi hoặc phương tiện trước khi dùng RTP.'
     Price: '&cKhông thể rtp vì các quỹ không chính thức! &7Bạn phải có ít nhất $%price% &7để dịch chuyển!'
     NotSafe: '&cKhông thể tìm thấy vị trí an toàn trong %attempts% lần tìm kiếm! &7Bạn không được dịch chuyển'
     Hunger: '&cKhông thể dịch chuyển vì bạn... &7quá đóii&c, ăn 1 chút gì đi!'
