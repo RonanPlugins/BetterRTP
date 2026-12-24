@@ -1,5 +1,7 @@
 package me.SuperRonanCraft.BetterRTPAddons.addons.commands;
 
+import me.SuperRonanCraft.BetterRTP.BetterRTP;
+import me.SuperRonanCraft.BetterRTP.versions.AsyncHandler;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_CancelledEvent;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_TeleportEvent;
 import me.SuperRonanCraft.BetterRTPAddons.Main;
@@ -53,10 +55,16 @@ public class CommandsLoader implements Listener {
     }
 
     private void executeCommands(List<String> cmds, Player p) {
-        for (String cmd : cmds) {
-            cmd = cmd.replaceAll("%player_name%", p.getName());
-            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd);
-        }
+        String name = p.getName();
+        Runnable dispatch = () -> {
+            if (!Main.getInstance().isEnabled()) return;
+            for (String cmd : cmds)
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd.replace("%player_name%", name));
+        };
+        if (BetterRTP.getInstance().getFoliaHandler().isFolia())
+            AsyncHandler.sync(dispatch);
+        else
+            dispatch.run();
     }
 
 }

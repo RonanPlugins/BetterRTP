@@ -66,7 +66,7 @@ See the [player command and temporary region options](docs/rtp-player-command.md
 From this directory, run `mvn clean package` to build BetterRTP followed by BetterRTP Addons. Maven resolves Addons against the BetterRTP built in the same run; a separate `install` step is unnecessary.
 
 - BetterRTP JAR: `dist/BetterRTP-3.7.8.jar`
-- Addons JAR: `dist/BetterRTPAddons-1.8.15.jar`
+- Addons JAR: `dist/BetterRTPAddons-1.8.16.jar`
 
 Both server-ready JARs are collected in `dist/`. `mvn clean` removes each selected plugin’s previous JARs from this folder; intermediate build files stay in `target/`. The `dev` profile still outputs directly to its configured server plugins folder.
 
