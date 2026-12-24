@@ -6,6 +6,8 @@ import org.bukkit.block.Biome;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Arrays;
+import java.util.concurrent.CompletableFuture;
 
 public class DatabaseChunkData extends SQLite {
 
@@ -41,7 +43,13 @@ public class DatabaseChunkData extends SQLite {
 
 
     public void addChunk(Chunk chunk, int maxy, Biome biome) {
-        AsyncHandler.async(() -> {
+        writeChunk(chunk, maxy, biome);
+    }
+
+    public CompletableFuture<Void> writeChunk(Chunk chunk, int maxy, Biome biome) {
+        // Capture Bukkit state on the owning region before handing off to SQLite.
+        List<Object> params = Arrays.asList(chunk.getWorld().getName(), chunk.getX(), chunk.getZ(), biome.name(), maxy);
+        return CompletableFuture.runAsync(() -> {
             String pre = "INSERT OR REPLACE INTO ";
             String sql = pre + quoteIdentifier(tables.get(0)) + " ("
                     + COLUMNS.WORLD.name + ", "
@@ -50,15 +58,9 @@ public class DatabaseChunkData extends SQLite {
                     + COLUMNS.BIOME.name + ", "
                     + COLUMNS.MAX_Y.name + " "
                     + ") VALUES(?, ?, ?, ?, ?)";
-            List<Object> params = new ArrayList<Object>() {{
-                add(chunk.getWorld().getName());
-                add(chunk.getX());
-                add(chunk.getZ());
-                add(biome.name());
-                add(maxy);
-            }};
-            sqlUpdate(sql, params);
-        });
+            if (!sqlUpdate(sql, params))
+                throw new IllegalStateException("Chunk database write failed");
+        }, AsyncHandler::async);
     }
 
 }

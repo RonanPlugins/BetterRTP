@@ -7,7 +7,7 @@
     <groupId>me.SuperRonanCraft</groupId>
     <artifactId>BetterRTPAddons</artifactId>
     <packaging>jar</packaging>
-    <version>1.8.15</version>
+    <version>1.8.16</version>
 
     <properties>
         <editor.website>https://www.minecentral.net</editor.website>
@@ -164,7 +164,7 @@
         <dependency>
             <groupId>me.SuperRonanCraft</groupId>
             <artifactId>BetterRTP</artifactId>
-            <version>3.7.7</version>
+            <version>3.7.8</version>
             <scope>provided</scope>
         </dependency>
         <!-- ProtocolLib -->

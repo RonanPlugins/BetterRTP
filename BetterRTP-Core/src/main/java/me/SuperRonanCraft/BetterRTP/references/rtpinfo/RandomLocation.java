@@ -1,11 +1,12 @@
 package me.SuperRonanCraft.BetterRTP.references.rtpinfo;
 
-import io.papermc.lib.PaperLib;
+import me.SuperRonanCraft.BetterRTP.versions.AsyncHandler;
+import me.SuperRonanCraft.BetterRTP.references.database.DatabaseChunkData;
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.worlds.RTPWorld;
 import me.SuperRonanCraft.BetterRTP.references.rtpinfo.worlds.WORLD_TYPE;
 import org.bukkit.*;
-import org.bukkit.block.Biome;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.bukkit.block.Block;
 
 import java.util.List;
@@ -90,37 +91,45 @@ public class RandomLocation {
         //FALSE MEANS NO BAD BLOCKS/BIOME WHERE FOUND!
     }
 
+    private static final AtomicBoolean testing = new AtomicBoolean();
+
     public static void runChunkTest() {
-        BetterRTP.getInstance().getLogger().info("---------------- Starting chunk test!");
+        BetterRTP plugin = BetterRTP.getInstance();
         World world = Bukkit.getWorld("world");
-        cacheChunkAt(world, 32, -32, -32, -32);
-    }
-
-    private static void cacheTask(World world, int goal, int start, int xat, int zat) {
-        zat += 1;
-        if (zat > goal) {
-            zat = start;
-            xat += 1;
+        DatabaseChunkData database = plugin.getDatabaseHandler().getDatabaseChunks();
+        if (world == null || !database.isLoaded()) {
+            plugin.getLogger().warning("Chunk test requires a loaded 'world' and a ready chunk database.");
+            return;
         }
-        if (xat <= goal)
-            cacheChunkAt(world, goal, start, xat, zat);
+        if (!testing.compareAndSet(false, true)) {
+            plugin.getLogger().warning("Chunk test already running.");
+            return;
+        }
+        plugin.getLogger().info("Starting chunk test!");
+        cacheChunkAt(world, database, -32, -32);
     }
 
-    private static void cacheChunkAt(World world, int goal, int start, int xat, int zat) {
-        CompletableFuture<Chunk> task = PaperLib.getChunkAtAsync(new Location(world, xat * 16, 0, zat * 16));
-        task.thenAccept(chunk -> {
-            try {
-                ChunkSnapshot snapshot = chunk.getChunkSnapshot(true, true, false);
-                int maxy = snapshot.getHighestBlockYAt(8, 8);
-                Biome biome = snapshot.getBiome(8, 8);
-                //BetterRTP.getInstance().getLogger().info("Added " + chunk.getX() + " " + chunk.getZ());
-                BetterRTP.getInstance().getDatabaseHandler().getDatabaseChunks().addChunk(chunk, maxy, biome);
-            } catch (Throwable e) {
-                e.printStackTrace();
-                throw new RuntimeException();
-                //BetterRTP.getInstance().getLogger().info("Tried Adding " + chunk.getX() + " " + chunk.getZ());
+    private static void cacheChunkAt(World world, DatabaseChunkData database, int x, int z) {
+        Location center = new Location(world, x * 16 + 8, 0, z * 16 + 8);
+        CompletableFuture<Void> written = new CompletableFuture<>();
+        AsyncHandler.atLoadedChunk(center, () -> {
+            Chunk chunk = center.getChunk();
+            ChunkSnapshot snapshot = chunk.getChunkSnapshot(true, true, false);
+            database.writeChunk(chunk, snapshot.getHighestBlockYAt(8, 8), snapshot.getBiome(8, 8))
+                    .whenComplete((unused, error) -> {
+                        if (error != null) written.completeExceptionally(error);
+                        else written.complete(null);
+                    });
+        }).thenCompose(unused -> written).whenComplete((unused, error) -> {
+            if (error != null || (x == 32 && z == 32)) {
+                testing.set(false);
+                if (error != null)
+                    BetterRTP.getInstance().getLogger().warning("Chunk test stopped at " + x + ", " + z + ": " + error);
+                else
+                    BetterRTP.getInstance().getLogger().info("Chunk test complete.");
+                return;
             }
-        }).thenRun(() -> cacheTask(world, goal, start, xat, zat));
+            cacheChunkAt(world, database, z == 32 ? x + 1 : x, z == 32 ? -32 : z + 1);
+        });
     }
-
 }
