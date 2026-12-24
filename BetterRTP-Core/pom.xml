@@ -194,12 +194,6 @@
             <id>placeholderapi</id>
             <url>https://repo.extendedclip.com/content/repositories/placeholderapi/</url>
         </repository>
-        <!-- MinePlots Repo -->
-        <repository>
-            <id>minecodes-repository-releases</id>
-            <name>mineCodes Organization Repository</name>
-            <url>https://repository.minecodes.pl/releases</url>
-        </repository>
         <!-- Used by Husk plugins -->
         <repository>
             <id>william278-releases</id>
@@ -394,13 +388,6 @@
             <groupId>net.william278.husktowns</groupId>
             <artifactId>husktowns-bukkit</artifactId>
             <version>3.0</version>
-            <scope>provided</scope>
-        </dependency>
-        <!-- MinePlots (https://builtbybit.com/resources/mineplots.21646/) (Added in 3.6.6 )   -->
-        <dependency>
-            <groupId>pl.minecodes.plots</groupId>
-            <artifactId>plugin-api</artifactId>
-            <version>3.4.5</version>
             <scope>provided</scope>
         </dependency>
         <!-- FoliaLib -->
