@@ -224,13 +224,6 @@
             <version>1.8.8-R0.1-SNAPSHOT</version>
             <scope>provided</scope>
         </dependency>
-        <!-- Spigot Stuff -->
-        <dependency>
-            <groupId>org.spigotmc</groupId>
-            <artifactId>spigot</artifactId>
-            <version>1.8.8-R0.1-SNAPSHOT</version>
-            <scope>provided</scope>
-        </dependency>
         <!-- Vault -->
         <dependency>
             <groupId>net.milkbowl.vault</groupId>
@@ -258,6 +251,10 @@
             <artifactId>worldguard-bukkit</artifactId>
             <version>7.0.3</version>
             <scope>provided</scope>
+            <!-- Runtime implementation dependencies of the provided plugin. -->
+            <exclusions>
+                <exclusion><groupId>org.bstats</groupId><artifactId>bstats-bukkit</artifactId></exclusion>
+            </exclusions>
         </dependency>
         <!-- RedProtect (https://www.spigotmc.org/resources/redprotect.15841/) -->
         <dependency>
@@ -410,6 +407,11 @@
             <artifactId>CrashClaim</artifactId>
             <version>c697d3e9ef</version>
             <scope>provided</scope>
+            <!-- Runtime implementation dependencies of the provided plugin. -->
+            <exclusions>
+                <exclusion><groupId>co.aikar</groupId><artifactId>taskchain-bukkit</artifactId></exclusion>
+                <exclusion><groupId>net.wesjd</groupId><artifactId>anvilgui</artifactId></exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>com.bekvon.bukkit.residence</groupId>
