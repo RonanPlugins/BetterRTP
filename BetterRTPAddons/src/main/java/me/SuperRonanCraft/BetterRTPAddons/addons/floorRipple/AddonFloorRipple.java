@@ -21,13 +21,7 @@ public class AddonFloorRipple implements Addon, Listener {
 
     @Override
     public boolean isEnabled() {
-        if (!getFile(Files.FILETYPE.CONFIG).getBoolean("FloorRipple.Enabled"))
-            return false;
-        if (!Bukkit.getPluginManager().isPluginEnabled("ProtocolLib")) {
-            Main.getInstance().getLogger().info("FloorRipple requires ProtocolLib; skipping this addon.");
-            return false;
-        }
-        return true;
+        return getFile(Files.FILETYPE.CONFIG).getBoolean("FloorRipple.Enabled");
     }
 
     @Override

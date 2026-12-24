@@ -44,3 +44,7 @@ The wiki is available [here](../../../wiki)!
 </p>
 
 Build both BetterRTP and Addons together by running `mvn clean package` from the parent BetterRTP directory. Both finished JARs are written to the parent directory’s `dist/` folder.
+
+## FloorRipple
+
+FloorRipple uses Bukkit client-side block changes and works without ProtocolLib. Enable `FloorRipple.Enabled` and choose solid blocks under `Materials`. The default `GOLD_BLOCK` works across versions. For colors use `'WOOL:14'` on 1.8.8–1.12.2 or `RED_WOOL` on 1.13+. Restoration reads the current world state, including legacy data values. No world blocks are replaced.

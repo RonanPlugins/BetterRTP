@@ -1,13 +1,9 @@
 package me.SuperRonanCraft.BetterRTPAddons.addons.floorRipple;
 
-import com.comphenix.protocol.wrappers.BlockPosition;
-import com.comphenix.protocol.wrappers.WrappedBlockData;
 import me.SuperRonanCraft.BetterRTP.versions.AsyncHandler;
 import me.SuperRonanCraft.BetterRTPAddons.Main;
-import me.SuperRonanCraft.BetterRTPAddons.packets.WrapperPlayServerBlockChange;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
@@ -18,7 +14,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -38,13 +33,10 @@ final class FloorRipple {
         warned.set(false);
         if (config == null)
             return false;
-        List<WrappedBlockData> palette = new ArrayList<>();
+        List<RippleBlock> palette = new ArrayList<>();
         for (String name : config.getStringList("Materials")) {
             try {
-                Material material = Material.matchMaterial(name.trim().toUpperCase(Locale.ROOT));
-                if (material == null || !material.isBlock() || !material.isSolid())
-                    throw new IllegalArgumentException("not a solid block");
-                palette.add(WrappedBlockData.createData(material));
+                palette.add(RippleBlock.material(name));
             } catch (RuntimeException | LinkageError error) {
                 Main.getInstance().getLogger().warning("FloorRipple: unsupported block material '" + name + "'.");
             }
@@ -202,7 +194,7 @@ final class FloorRipple {
                 chunks.computeIfAbsent(chunkKey(column), ignored -> new ArrayList<>()).add(column);
             }
         }
-        WrappedBlockData fake = run.palette.get(ring % run.palette.size());
+        RippleBlock fake = run.palette.get(ring % run.palette.size());
         for (List<Location> columns : chunks.values()) {
             // Every block lookup happens on the location's owning region, even at chunk borders.
             AsyncHandler.syncAtLocation(columns.get(0), () -> {
@@ -227,7 +219,7 @@ final class FloorRipple {
         }
     }
 
-    private void show(Settings run, Player player, Location center, List<Location> surface, WrappedBlockData fake) {
+    private void show(Settings run, Player player, Location center, List<Location> surface, RippleBlock fake) {
         if (settings != run || !isNearby(player, center, run))
             return;
         Viewer viewer = viewers.compute(player.getUniqueId(),
@@ -236,7 +228,7 @@ final class FloorRipple {
         for (Location location : surface) {
             Overlay overlay = new Overlay(location);
             try {
-                send(player, location, fake);
+                fake.send(player, location);
                 viewer.overlays.put(location, overlay);
                 applied.add(overlay);
             } catch (RuntimeException | LinkageError error) {
@@ -269,7 +261,7 @@ final class FloorRipple {
         for (Map<Long, List<Overlay>> worldChunks : worlds.values()) {
             for (List<Overlay> group : worldChunks.values()) {
                 AsyncHandler.syncAtLocation(group.get(0).location, () -> {
-                    Map<Overlay, WrappedBlockData> actual = new HashMap<>();
+                    Map<Overlay, RippleBlock> actual = new HashMap<>();
                     for (Overlay overlay : group) {
                         if (viewer.overlays.get(overlay.location) != overlay)
                             continue;
@@ -278,7 +270,7 @@ final class FloorRipple {
                             continue;
                         }
                         try {
-                            actual.put(overlay, readBlock(overlay.location.getBlock()));
+                            actual.put(overlay, RippleBlock.snapshot(overlay.location.getBlock()));
                         } catch (RuntimeException | LinkageError error) {
                             viewer.overlays.remove(overlay.location, overlay);
                             warn(error);
@@ -293,7 +285,7 @@ final class FloorRipple {
                                 return;
                             if (viewer.player.isOnline() && overlay.location.getWorld().equals(viewer.player.getWorld())) {
                                 try {
-                                    send(viewer.player, overlay.location, data);
+                                    data.send(viewer.player, overlay.location);
                                 } catch (RuntimeException | LinkageError error) {
                                     warn(error);
                                 }
@@ -359,21 +351,6 @@ final class FloorRipple {
         }
     }
 
-    private static WrappedBlockData readBlock(Block block) {
-        try {
-            return WrappedBlockData.createData(block.getBlockData());
-        } catch (NoSuchMethodError | NoClassDefFoundError legacy) {
-            return WrappedBlockData.createData(block.getType(), block.getData());
-        }
-    }
-
-    private static void send(Player player, Location location, WrappedBlockData data) {
-        WrapperPlayServerBlockChange packet = new WrapperPlayServerBlockChange();
-        packet.setLocation(new BlockPosition(location.getBlockX(), location.getBlockY(), location.getBlockZ()));
-        packet.setBlockData(data);
-        packet.sendPacket(player);
-    }
-
     private static boolean loaded(Location location) {
         return location.getWorld().isChunkLoaded(location.getBlockX() >> 4, location.getBlockZ() >> 4);
     }
@@ -384,7 +361,7 @@ final class FloorRipple {
 
     private void warn(Throwable error) {
         if (warned.compareAndSet(false, true))
-            Main.getInstance().getLogger().warning("FloorRipple packet or terrain lookup failed: " + error);
+            Main.getInstance().getLogger().warning("FloorRipple block change or terrain lookup failed: " + error);
     }
 
     private static final class Viewer {
@@ -408,9 +385,9 @@ final class FloorRipple {
         final boolean onArrival, onDeparture, followTerrain, visibleToOthers;
         final int radius, interval, viewDistance;
         final long holdTicks;
-        final List<WrappedBlockData> palette;
+        final List<RippleBlock> palette;
 
-        Settings(ConfigurationSection config, List<WrappedBlockData> palette) {
+        Settings(ConfigurationSection config, List<RippleBlock> palette) {
             this.palette = Collections.unmodifiableList(palette);
             onArrival = config.getBoolean("OnArrival", true);
             onDeparture = config.getBoolean("OnDeparture", false);

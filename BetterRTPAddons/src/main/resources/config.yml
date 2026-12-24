@@ -29,7 +29,7 @@ ExtraEffects:
     Enabled: true
     Offset: 50
 
-##Addon FloorRipple (requires ProtocolLib; client-side only)
+##Addon FloorRipple (native Bukkit; client-side only)
 FloorRipple:
   Enabled: true
   OnDeparture: false # Animate when RTP starts (does not delay teleporting)
