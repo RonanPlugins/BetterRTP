@@ -164,7 +164,7 @@
         <dependency>
             <groupId>me.SuperRonanCraft</groupId>
             <artifactId>BetterRTP</artifactId>
-            <version>3.7.8</version>
+            <version>3.7.9</version>
             <scope>provided</scope>
         </dependency>
         <!-- ProtocolLib -->
