@@ -7,6 +7,7 @@ Messages:
     Loading: '&aVeilige plek gevonden! &7Laden van chunks...'
     Teleport: '&aTeleporteren... &7Wacht even terwijl we een veilige plek zoeken!'
   Failed:
+    Mounted: '&cStap af of uit voordat je RTP gebruikt.'
     Price: '&cKon niet teleporteren wegens onvoldoende fondsen! &7Je moet minstens $%price% &7hebben om random te teleporteren!'
     NotSafe: '&cKon geen veilige plek vinden binnen %attempts% pogingen! &7Je werd niet random geteleporteerd!'
     Hunger: '&cKon niet random teleporteren omdat je... &7te hongerig&c bent, eet iets!'

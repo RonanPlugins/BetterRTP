@@ -7,6 +7,7 @@ Messages:
     Loading: '&aSafe spot located! &7Loading chunks...'
     Teleport: '&aTeleporting... &fplease wait while we find a safe location!'
   Failed:
+    Mounted: '&cDismount before using RTP.'
     Price: '&cCould not rtp because of insufficent funds! &7You must have atleast $%price% &7to rtp!'
     NotSafe: '&cCould not find safe spot within %attempts% attempts! &7You were not RTP''d!'
     Hunger: '&cCould not rtp because you are... &7too hungry&c, eat something fella!'

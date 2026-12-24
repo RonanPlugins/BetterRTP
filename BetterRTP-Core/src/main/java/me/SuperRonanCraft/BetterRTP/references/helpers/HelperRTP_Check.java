@@ -14,7 +14,12 @@ import me.SuperRonanCraft.BetterRTP.references.rtpinfo.worlds.WorldPlayer;
 
 public class HelperRTP_Check {
 
+    public static boolean isMounted(Player player) {
+        return player.isInsideVehicle() || player.getVehicle() != null;
+    }
+
     public static RTP_ERROR_REQUEST_REASON canRTP(Player player, CommandSender sendi, WorldPlayer pWorld, RTP_PlayerInfo rtpInfo) {
+        if (isMounted(player)) return RTP_ERROR_REQUEST_REASON.MOUNTED;
         if (isRTPing(player)) { //Is RTP'ing
             return RTP_ERROR_REQUEST_REASON.IS_RTPING;
         }

@@ -7,6 +7,7 @@ Messages:
     Loading: '&aSikkert sted fundet! &7Loader chunks...'
     Teleport: '&Teleportering... &fVent venligst, mens vi finde et sikkert sted!'
   Failed:
+    Mounted: '&cStig af, før du bruger RTP.'
     Price: '&cKunne ikke rtp på grund af utilstrækkelige midler! &7Du skal have mindst $%price% &7for at rtp!'
     NotSafe: '&cKunne ikke finde et sikkert sted indenfor %attempts% forsøg! &7Du blev ikke RTP''et!'
     Hunger: '&cKunne ikke rtp, fordi du er... &7sulten&c, spis noget, min ven!'

@@ -7,6 +7,7 @@ Messages:
     Loading: '&aZnaleziono bezpieczną strefę! &7Ładowanie chunków...'
     Teleport: '&aTeleportuję... &fproszę czekać aż znajdziemy bezpieczną lokację!'
   Failed:
+    Mounted: '&cZsiądź z wierzchowca lub wysiądź z pojazdu przed użyciem RTP.'
     Price: '&cNie udało się wykonać losowej teleportacji z powodu niewystarczających środków! &7Musisz mieć przynajmniej $%price% &7by się teleportować!'
     NotSafe: '&cNie udało się znaleź bezpiecznego miejsca po %attempts% próbach! &7Nie zostałeś przeniesiony!'
     Hunger: '&cNie udało się wykonać losowej teleportacji, ponieważ jesteś &7zbyt głodny&c, zjedz coś!'

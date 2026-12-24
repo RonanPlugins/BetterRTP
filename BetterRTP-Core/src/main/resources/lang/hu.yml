@@ -7,6 +7,7 @@ Messages:
     Loading: '&aBiztonságos hely kiválasztva! &7Töltés...'
     Teleport: '&aTeleportálás... &fkérlek várj, míg biztonságos helyet találunk!'
   Failed:
+    Mounted: '&cAz RTP használata előtt szállj le a hátasodról vagy szállj ki a járműből.'
     Price: '&cNem sikerült RTP a nem elegendő pénz miatt! &7Legalább
       $%price% &7kell lennie az RTP-hez!'
     NotSafe: '&cNem található biztonságos hely %attempts% próbálkozás után! &7Nem történt

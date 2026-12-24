@@ -7,6 +7,7 @@ Messages:
     Loading: '&a安全位置已定位！&7加载区块中……'
     Teleport: '&a传送中……&f直到我们找到安全的位置之前请等一下！'
   Failed:
+    Mounted: '&c请先下坐骑或离开载具，再使用随机传送。'
     Price: '&c你的钱不够了，&7你至少要有$%price%&7才能随机传送！'
     NotSafe: '&c由于在%attempts%次尝试内未能找到安全的位置，&7你未被传送！'
     Hunger: '&7你太饿了，&c传送之前先吃点东西再说！'

@@ -8,6 +8,7 @@ Messages:
     Loading: '&aTurvaline koht leitud! &7Laadime kohta...'
     Teleport: '&aTeleportimine... &fpalun oodake, kuni leiame turvalise asukoha!'
   Failed:
+    Mounted: '&cEnne RTP kasutamist tule ratsult maha või sõidukist välja.'
     Price: '&cEbapiisava raha tõttu ei saanud rtp-d teha! &7Teil peab olema vähemalt $%price% &7 raha, et rtp-da!'
     NotSafe: '&c%attempts% katsega ei leitud turvalist kohta! &7Te ei saanud RTP-d!'
     Hunger: '&cEi saanud rtp-da, sest sa oled... &7liiga näljane&c, söö midagi, sõber!'

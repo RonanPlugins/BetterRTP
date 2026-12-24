@@ -2,6 +2,10 @@
   <b><a>Welcome to BetterRTP's repository!</a></b>
 </p>
 
+## Mounted players
+
+Players must dismount before starting RTP, including when targeted by a console or admin command. BetterRTP leaves the player on their mount and displays `Messages.Failed.Mounted`. It checks again before searching after a delay, before charging, and before teleporting. Dismount and run the command again to retry.
+
 ## World blacklist or whitelist
 
 `WorldFilter.Whitelist: false` (default) blocks the worlds listed in `WorldFilter.Worlds`.

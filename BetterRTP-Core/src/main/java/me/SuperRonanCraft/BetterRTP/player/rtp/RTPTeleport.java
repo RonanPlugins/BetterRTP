@@ -52,7 +52,7 @@ public class RTPTeleport {
         Location validated = wPlayer.getRequestOptions() == null ? null : location.clone();
         RTP_TeleportEvent event = new RTP_TeleportEvent(p, location, wPlayer.getWorldtype());
         getPl().getServer().getPluginManager().callEvent(event);
-        if (!request.isActive()) return;
+        if (!request.isActive() || request.stopIfMounted()) return;
         Location eventLocation = event.getLocation();
         Location loc = validated != null && !wPlayer.getBounds().contains(eventLocation) ? validated : eventLocation;
         boolean recordCooldown = wPlayer.getPlayerInfo().isApplyCooldown() && HelperRTP_Check.applyCooldown(p);

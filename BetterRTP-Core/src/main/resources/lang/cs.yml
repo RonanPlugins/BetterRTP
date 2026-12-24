@@ -7,6 +7,7 @@ Messages:
     Loading: '&aNalezeno bezpečné místo! &7Načítám chunky...'
     Teleport: '&aTeleportuji... &fProsím, počkejte, než nalezneme bezpečné místo!'
   Failed:
+    Mounted: '&cPřed použitím RTP sesedni nebo vystup z vozidla.'
     Price: '&cNebyl/a jsi teleportován, protože nemáš dostatek peněz! &7Musíš mít alespoň $%price% &7pro teleport!'
     NotSafe: '&cNepodařilo se najít bezpečné místo po %attempts% pokusech! &7Nebyl/a jsi teleportován/a!'
     Hunger: '&cNebyl/a jsi teleportován, protože jsi... &7příliš hladový/á.&c Sněz něco, kámo!'

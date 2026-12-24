@@ -7,6 +7,7 @@ Messages:
     Loading: 'Trygt sted funnet! &7Laster biter ... '
     Teleport: '&a Teleporter ... &7vent, mens vi finner et trygt sted!'
   Failed:
+    Mounted: '&cStig av før du bruker RTP.'
     Price: '&cKan ikke teleportere på grunn av manglende penger! &7Du må ha minst $%price% &7for rtp! '
     NotSafe: '&cKan ikke finne et trygt sted innen%forsøk%forsøk! &7Du ble ikke teleportert! '
     Hunger: '&cKan ikke rtp fordi du er ... &7for sulten &c, spis noe!'

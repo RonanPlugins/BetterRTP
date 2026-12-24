@@ -6,6 +6,7 @@ Messages:
     Loading: '&aUn loc sigur a fost gasit! &7Se incarca chunk-urile...'
     Teleport: '&aTe teleportezi... &fte rugam sa astepti pana gasim un loc sigur!'
   Failed:
+    Mounted: '&cCoboară de pe animal sau din vehicul înainte de a folosi RTP.'
     Price: '&cNu te-am putut teleporta fiindca nu ai fonduri suficiente! &7Trebuie sa ai macar $%price% &7pentru a te teleporta!'
     NotSafe: '&cNu am putut gasi un loc sigur in %attempts% incercari! &7Nu ai fost teleportat/a!'
     Hunger: '&cNu te-am putut teleporta pentru ca esti... &7prea infometat&c, mananca ceva!'

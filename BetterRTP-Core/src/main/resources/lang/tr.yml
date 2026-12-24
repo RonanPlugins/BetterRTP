@@ -6,6 +6,7 @@ Messages:
     Loading: '&aGüvenli bir nokta bulundu! &7Bölge yükleniyor...'
     Teleport: '&aTaşınıyor... &fLütfen güvenli bir konum bulunana kadar bekleyin!'
   Failed:
+    Mounted: '&cRTP kullanmadan önce bineğinden veya aracından in.'
     Price: '&cYetersiz bakiye nedeniyle ışınlanma yapılamadı! &7En az &c$%price% &7bakiyeniz
       olmalı!'
     NotSafe: '&c%attempts% denemede güvenli bir nokta bulunamadı! &7ışınlanma yapılmadı!'

@@ -7,6 +7,7 @@ Messages:
     Loading: '&aSicheren Ort gefunden! &7Chunks werden geladen...'
     Teleport: '&aTeleportiere... &fbitte warte einen Moment, bis wir einen sicheren Ort gefunden haben!'
   Failed:
+    Mounted: '&cSteige ab oder aus, bevor du RTP benutzt.'
     Price: '&cDu hast zu wenig Geld! &7Du musst über mindestens $%price% &7verfügen!'
     NotSafe: '&cEs konnte nach %attempts% Versuchen kein sicherer Ort gefunden werden! &7Du wurdest nicht teleportiert!'
     Hunger: '&cDu konntest nicht teleportiert werden weil... &7du bist zu hungrig&c, ess etwas und versuche es erneut!'
