@@ -81,7 +81,7 @@
     },
     "FloorRipple": {
       "type": "object",
-      "description": "Client-side floor ripple animation. Requires ProtocolLib.",
+      "description": "Client-side floor ripple animation. Uses native Bukkit block changes.",
       "properties": {
         "Enabled": {
           "type": "boolean"
@@ -98,7 +98,7 @@
             "type": "string"
           },
           "minItems": 1,
-          "description": "Solid block materials, cycled between rings."
+          "description": "Solid block materials, cycled between rings. Use WOOL:14 on legacy servers or RED_WOOL on 1.13+."
         },
         "Radius": {
           "type": "integer",
