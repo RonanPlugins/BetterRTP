@@ -7,6 +7,7 @@ import me.SuperRonanCraft.BetterRTPAddons.Addon;
 import me.SuperRonanCraft.BetterRTPAddons.util.Files;
 import me.SuperRonanCraft.BetterRTPAddons.Main;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.HandlerList;
@@ -14,7 +15,8 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
-import java.util.ArrayList;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,7 +29,7 @@ public class AddonFlashback implements Addon, Listener {
     private Long time;
     public final FlashbackMessages msgs = new FlashbackMessages();
     public final FlashbackDatabase database = new FlashbackDatabase();
-    List<FlashbackPlayer> players = new ArrayList<>();
+    final Map<UUID, FlashbackPlayer> players = new ConcurrentHashMap<>();
     HashMap<Long, String> warnings = new HashMap<>();
 
     public boolean isEnabled() {
@@ -65,7 +67,7 @@ public class AddonFlashback implements Addon, Listener {
 
     @Override
     public void unload() {
-        for (FlashbackPlayer fbp : players)
+        for (FlashbackPlayer fbp : players.values())
             fbp.cancel();
         players.clear();
         HandlerList.unregisterAll(this);
@@ -81,8 +83,7 @@ public class AddonFlashback implements Addon, Listener {
         if (e.getType() != RTP_TYPE.ADDON_PORTAL &&
                 e.getType() != RTP_TYPE.JOIN &&
                 e.getType() != RTP_TYPE.TEST) {
-            cancelPlayer(e.getPlayer());
-            players.add(new FlashbackPlayer(this, e.getPlayer(), e.getOldLocation(), time, warnings));
+            schedule(e.getPlayer(), e.getOldLocation(), time);
         }
     }
 
@@ -97,20 +98,21 @@ public class AddonFlashback implements Addon, Listener {
     }
 
     private void cancelPlayer(Player p) {
-        for (FlashbackPlayer fbp : players)
-            if (fbp.p == p)
-                fbp.cancel();
+        FlashbackPlayer timer = players.get(p.getUniqueId());
+        if (timer != null && timer.p == p && players.remove(p.getUniqueId(), timer))
+            timer.cancel();
+    }
+
+    private void schedule(Player p, Location location, long seconds) {
+        FlashbackPlayer timer = new FlashbackPlayer(this, p, location, seconds, warnings);
+        FlashbackPlayer previous = players.put(p.getUniqueId(), timer);
+        if (previous != null) previous.cancel();
     }
 
     void loadPlayer(Player p) {
         FlashbackPlayerInfo info = database.getPlayer(p);
         if (info != null) {
-            long _time = (System.currentTimeMillis() - info.getTime()) / 1000;
-            if (_time < 0) { //Still has time to go back
-                _time *= -1;
-                players.add(new FlashbackPlayer(this, p, info.getLocation(), _time, warnings));
-            } else //Overdue! Teleport them back NOW!
-                players.add(new FlashbackPlayer(this, p, info.getLocation(), 0L, warnings));
+            schedule(p, info.getLocation(), Math.max(0L, (info.getTime() - System.currentTimeMillis()) / 1000));
         }
     }
 }

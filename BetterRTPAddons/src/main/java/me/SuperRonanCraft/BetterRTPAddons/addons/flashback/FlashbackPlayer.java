@@ -1,11 +1,10 @@
 package me.SuperRonanCraft.BetterRTPAddons.addons.flashback;
 
-import io.papermc.lib.PaperLib;
+import me.SuperRonanCraft.BetterRTP.versions.AsyncHandler;
 import me.SuperRonanCraft.BetterRTPAddons.Main;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitTask;
+
 
 import java.util.*;
 
@@ -13,7 +12,7 @@ public class FlashbackPlayer {
     Player p;
     Location oldLoc;
     AddonFlashback plugin;
-    List<BukkitTask> tasks = new ArrayList<>();
+    private final List<Runnable> cancellations = new ArrayList<>();
 
     public FlashbackPlayer(AddonFlashback plugin, Player p, Location oldLoc, Long seconds, HashMap<Long, String> warnings) {
         this.plugin = plugin;
@@ -21,7 +20,18 @@ public class FlashbackPlayer {
         this.oldLoc = oldLoc;
         if (warnings != null)
             createTimers(seconds, orderMap(warnings));
-        tasks.add(Bukkit.getScheduler().runTaskLater(Main.getInstance(), runFlashback(seconds), 20L * seconds));
+        schedule(runFlashback(seconds), seconds);
+    }
+
+    private void schedule(Runnable action, long delaySeconds) {
+        // Timers run globally. Only touch the player from their owning region.
+        cancellations.add(AsyncHandler.syncLater(() -> AsyncHandler.syncAtEntity(p, () -> {
+            if (current()) action.run();
+        }, () -> {}), Math.max(1L, 20L * delaySeconds))::cancel);
+    }
+
+    private boolean current() {
+        return Main.getInstance().isEnabled() && p.isOnline() && plugin.players.get(p.getUniqueId()) == this;
     }
 
     void createTimers(Long seconds, TreeMap<Long, String> warnings) {
@@ -29,7 +39,7 @@ public class FlashbackPlayer {
             String str = entry.getValue();
             long time = seconds - entry.getKey();
             if (time >= 0)
-                tasks.add(Bukkit.getScheduler().runTaskLater(Main.getInstance(), runWarning(str), 20L * time));
+                schedule(runWarning(str), time);
         }
     }
 
@@ -42,8 +52,17 @@ public class FlashbackPlayer {
             p.sendMessage("A Database error has occurred!");
         return () -> {
             plugin.msgs.getWarning(p);
-            PaperLib.teleportAsync(p, oldLoc);
-            completed();
+            AsyncHandler.teleportAsync(p, oldLoc).whenComplete((success, error) ->
+                    AsyncHandler.syncAtEntity(p, () -> {
+                        if (!current()) return;
+                        if (Boolean.TRUE.equals(success) && error == null) {
+                            plugin.database.removePlayer(p);
+                            plugin.players.remove(p.getUniqueId(), this);
+                        } else {
+                            Main.getInstance().getLogger().warning("Flashback failed for " + p.getUniqueId()
+                                    + "; keeping return location for reconnect.");
+                        }
+                    }, () -> {}));
         };
     }
 
@@ -52,12 +71,6 @@ public class FlashbackPlayer {
     }
 
     public void cancel() {
-        for (BukkitTask task : tasks)
-            task.cancel();
-    }
-
-    private void completed() {
-        plugin.players.remove(this);
-        plugin.database.removePlayer(p);
+        cancellations.forEach(Runnable::run);
     }
 }
