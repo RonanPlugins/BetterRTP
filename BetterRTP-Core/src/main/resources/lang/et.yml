@@ -29,7 +29,8 @@ Messages:
   Delay: '&aTeleportimine &f%time% &asekundi pärast! Ära liiguta!'
   Moved: '&cOlete liikunud! &7RTP tühistati!'
   NotExist: '&cPaistab, et maailma &7%world% &cpole olemas!'
-  Already: '&cOih! &7Tundub, et olete juba rtp-ga tegelemas, ole kannatlik!'
+  Already: '&cOih! &7Tundub, et olete juba rtp-ga tegelemas, ole kannatlik! &8(tühistatakse automaatselt &7%time%s&8 pärast)'
+  TimedOut: '&cRTP aegus! &7Teleporteerumist ei õnnestunud &c%time% &7sekundi jooksul lõpetada, proovi uuesti.'
   Sign: '&7Käsumärk on loodud! &7Käsk on... ''&f/rtp %command%&7'''
   Edit:
     Error: '&cViga! &7Sisestatud on vigane sisend!'

@@ -35,7 +35,8 @@ Messages:
   Delay: '&aTeleporting in &f%time% &aseconds! Don''t move!'
   Moved: '&cYou have moved! &7RTP was cancelled!'
   NotExist: '&cLooks like the world &7%world% &cdoesn''t exist!'
-  Already: '&cWhoops! &7Looks like you are already rtp''ing, have some patience!'
+  Already: '&cWhoops! &7Looks like you are already rtp''ing, have some patience! &8(auto cancels in &7%time%s&8)'
+  TimedOut: '&cRTP timed out! &7Could not finish teleporting within &c%time% &7seconds, you can try again.'
   Sign: '&7Command sign has been created! &7Command is... ''&f/rtp %command%&7'''
   Edit:
     Error: '&cError! &7Invalid input provided!'

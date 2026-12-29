@@ -33,7 +33,8 @@ Messages:
   Delay: '&aTeleportálás &f%time% &asec múlva! Ne mozogj!'
   Moved: '&cMozogtál! &7RTP megszakítva!'
   NotExist: '&cÚgy tűnik, a világ &7%world% &cnem létezik!'
-  Already: '&cHoppá! &7Úgy tűnik, már RTP-zel, légy türelmes!'
+  Already: '&cHoppá! &7Úgy tűnik, már RTP-zel, légy türelmes! &8(automatikusan megszakad &7%time%mp&8 múlva)'
+  TimedOut: '&cAz RTP időtúllépés miatt megszakadt! &7A teleportálás nem fejeződött be &c%time% &7másodpercen belül, próbáld újra.'
   Sign: '&7Parancs tábla létrehozva! &7Parancs: ''&f/rtp %command%&7'''
   Edit:
     Error: '&cHiba! &7Érvénytelen bemenet!'

@@ -27,7 +27,8 @@ Messages:
   Delay: '&aDịch chuyển trong f%time% &agiây! Đừng dịch chuyển!'
   Moved: '&cBạn đã di chuyển! &7Dịch chuyển ngẫu nhiên bị hủy'
   NotExist: '&cCó vẻ như thế giới &7%world% &ckhông tồn tại!'
-  Already: '&cCó vẻ nhưuu! &7Có vẻ như bạn đã chuẩn bị dịch chuyển, hãy kiên nhẫn một chút!'
+  Already: '&cCó vẻ nhưuu! &7Có vẻ như bạn đã chuẩn bị dịch chuyển, hãy kiên nhẫn một chút! &8(tự động hủy sau &7%time%s&8)'
+  TimedOut: '&cRTP đã hết thời gian! &7Không thể hoàn tất dịch chuyển trong &c%time% &7giây, bạn có thể thử lại.'
   Sign: '&7Lệnh bảng đã được tạo! &7Lệnh là... ''&f/rtp %command%&7'''
   Edit:
     Error: '&cLỗi! &7 Đầu vào không hợp lệ được cung cấp!'

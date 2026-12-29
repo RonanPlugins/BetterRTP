@@ -27,7 +27,8 @@ Messages:
   Delay: '&aTeletrasporto fra &f%time% &asecondi! NON MUOVERTI!'
   Moved: '&cTi sei mosso, l''&7RTP è stato cancellato!'
   NotExist: '&cIl mondo &7%world% &cnon esiste!'
-  Already: '&cAttendi, un teletrasporto è già in corso!'
+  Already: '&cAttendi, un teletrasporto è già in corso! &8(annullamento automatico tra &7%time%s&8)'
+  TimedOut: '&cRTP scaduto! &7Impossibile completare il teletrasporto entro &c%time% &7secondi, puoi riprovare.'
   Sign: '&7Cartello creato, il comando che eseguirà è: ''&f/rtp %command%&7'''
   Edit:
     Error: '&cErrore! &7Input digitato non corretto!'

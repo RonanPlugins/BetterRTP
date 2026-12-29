@@ -5,6 +5,7 @@ import org.bukkit.entity.Player;
 
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_ERROR_REQUEST_REASON;
+import me.SuperRonanCraft.BetterRTP.player.rtp.RTPOperationTracker;
 import me.SuperRonanCraft.BetterRTP.player.rtp.RTP_PlayerInfo;
 import me.SuperRonanCraft.BetterRTP.references.PermissionCheck;
 import me.SuperRonanCraft.BetterRTP.references.PermissionNode;
@@ -45,6 +46,11 @@ public class HelperRTP_Check {
 
     private static boolean isRTPing(Player player) {
         return getPl().getRTP().getOperations().contains(player.getUniqueId());
+    }
+
+    public static int timeoutLeft(Player player) {
+        RTPOperationTracker.Operation operation = getPl().getRTP().getOperations().get(player.getUniqueId());
+        return operation == null ? 0 : operation.secondsLeft();
     }
 
     public static boolean isCoolingDown(Player player, WorldPlayer pWorld) {

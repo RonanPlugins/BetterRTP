@@ -148,6 +148,8 @@ public class HelperRTP {
         if (reason == RTP_ERROR_REQUEST_REASON.COOLDOWN || reason == RTP_ERROR_REQUEST_REASON.LIMIT) {
             String time = HelperDate.total(wait);
             msg = msg.replace(Placeholders.COOLDOWN.name, time).replace(Placeholders.TIME.name, time);
+        } else if (reason == RTP_ERROR_REQUEST_REASON.IS_RTPING) {
+            msg = msg.replace(Placeholders.TIME.name, String.valueOf(HelperRTP_Check.timeoutLeft(player)));
         }
         return msg;
     }

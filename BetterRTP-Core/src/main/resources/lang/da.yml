@@ -27,7 +27,8 @@ Messages:
   Delay: '&aTeleportering om &f%time% &asekunder! Stå stille!'
   Moved: '&cDu bevægede dig! &7RTP blev annulleret!'
   NotExist: '&cDet ser ud til, at verden &7%world% &cikke eksisterer!'
-  Already: '&cUps! &7Det ser ud til, at du allerede bliver rtp''et, vær tålmodig!'
+  Already: '&cUps! &7Det ser ud til, at du allerede bliver rtp''et, vær tålmodig! &8(annulleres automatisk om &7%time%s&8)'
+  TimedOut: '&cRTP fik timeout! &7Kunne ikke fuldføre teleporteringen inden for &c%time% &7sekunder, du kan prøve igen.'
   Sign: '&7Kommando skilt er blevet oprettet! &7Kommandoen er... ''&f/rtp %command%&7'''
   Edit:
     Error: '&cFejl! &7Ugyldigt indhold indtastet!'

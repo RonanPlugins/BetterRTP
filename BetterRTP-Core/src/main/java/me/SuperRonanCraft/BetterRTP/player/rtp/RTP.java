@@ -10,8 +10,11 @@ import org.bukkit.World;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import com.tcoded.folialib.wrapper.task.WrappedTask;
 import lombok.Getter;
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
+import me.SuperRonanCraft.BetterRTP.references.messages.MessagesCore;
+import me.SuperRonanCraft.BetterRTP.versions.AsyncHandler;
 import me.SuperRonanCraft.BetterRTP.references.customEvents.RTP_SettingUpEvent;
 import me.SuperRonanCraft.BetterRTP.player.rtp.effects.RTPEffect_ActionBar;
 import me.SuperRonanCraft.BetterRTP.references.file.FileOther;
@@ -124,13 +127,30 @@ public class RTP {
         //Setup player rtp methods
         RTPPlayer rtpPlayer = new RTPPlayer(p, this, pWorld, type, operation);
         rtpPlayer.runSafely(() -> {
-            if (pWorld.getPlayerInfo().applyDelay && HelperRTP_Check.applyDelay(p)) {
+            boolean delayed = pWorld.getPlayerInfo().applyDelay && HelperRTP_Check.applyDelay(p);
+            int timeoutSeconds = RTPOperationTracker.TIMEOUT_SECONDS + (delayed ? Math.max(0, delayTime) : 0);
+            operation.setTimeout(timeoutSeconds);
+            WrappedTask timeout = AsyncHandler.asyncLater(() -> timeOut(rtpPlayer), timeoutSeconds * 20L);
+            operation.onFinish(timeout::cancel);
+            if (delayed) {
                 new RTPDelay(sendi, rtpPlayer, delayTime, cancelOnMove, cancelOnDamage);
             } else {
                 rtpPlayer.afterPreEvent(teleport.beforeTeleportInstant(sendi, p),
                         () -> rtpPlayer.randomlyTeleport(sendi));
             }
         });
+    }
+
+    private void timeOut(RTPPlayer rtpPlayer) {
+        RTPOperationTracker.Operation operation = rtpPlayer.getOperation();
+        if (!operation.isActive()) return;
+        Player p = rtpPlayer.getPlayer();
+        int timeoutSeconds = operation.getTimeoutSeconds();
+        getPl().getLogger().warning("RTP for " + p.getName() + " timed out after " + timeoutSeconds
+                + "s while " + operation.getStage() + " (attempt " + rtpPlayer.getAttempts() + "), cancelling it");
+        operation.finish();
+        if (!p.isOnline()) return;
+        AsyncHandler.syncAtEntity(p, () -> MessagesCore.TIMED_OUT.send(p, timeoutSeconds));
     }
 
     private BetterRTP getPl() {

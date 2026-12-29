@@ -27,7 +27,8 @@ Messages:
   Delay: '&a即將在&f%time%&a秒後傳送，請站好！'
   Moved: '&c您移動了，&7隨機傳送被取消了！'
   NotExist: '&c看上去&7%world%&c世界並不存在！'
-  Already: '&c哎呦！&7看上去您已經在傳送中了，耐心一點點！'
+  Already: '&c哎呦！&7看上去您已經在傳送中了，耐心一點點！ &8（&7%time%秒&8後自動取消）'
+  TimedOut: '&c隨機傳送逾時！&7未能在&c%time%&7秒內完成傳送，請再試一次。'
   Sign: '&7指令標記已創建！&7指令為''&f/rtp %command%&7''。'
   Edit:
     Error: '&c錯誤！&7無效的輸入！'

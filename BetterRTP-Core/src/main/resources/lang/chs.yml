@@ -27,7 +27,8 @@ Messages:
   Delay: '&a即将在&f%time%&a秒后传送，乖乖站好！'
   Moved: '&c你移动了，&7随机传送被取消了！'
   NotExist: '&c看上去&7%world%&c世界并不存在！'
-  Already: '&c啊嘞嘞，&7看上去你已经在随机传送中了，请耐心点！'
+  Already: '&c啊嘞嘞，&7看上去你已经在随机传送中了，请耐心点！ &8（&7%time%秒&8后自动取消）'
+  TimedOut: '&c随机传送超时！&7未能在&c%time%&7秒内完成传送，请重试。'
   Sign: '&7命令标记已被创建！&7命令为''&f/rtp %command%&7'''
   Edit:
     Error: '&c错误，&7提供的参数无效！'

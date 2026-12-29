@@ -28,7 +28,8 @@ Messages:
   Delay: '&aTéléportation dans &f%time% &asecondes ! Ne bougez pas !'
   Moved: '&cVous avez bougé ! &7Téléportation annulée !'
   NotExist: '&cLe monde &7%world% &cn''existe pas !'
-  Already: '&cOups! &7Il semblerait que vous essaiyez déjà de vous téléporter... Patientez un peu !'
+  Already: '&cOups! &7Il semblerait que vous essaiyez déjà de vous téléporter... Patientez un peu ! &8(annulation automatique dans &7%time%s&8)'
+  TimedOut: '&cLe RTP a expiré ! &7Impossible de terminer la téléportation en &c%time% &7secondes, vous pouvez réessayer.'
   Sign: '&7Le panneau de commande a été créé ! &7La commande est... ''&f/rtp %command%&7'''
   Edit:
     Error: '&cErreur ! &cEntrée invalide !'

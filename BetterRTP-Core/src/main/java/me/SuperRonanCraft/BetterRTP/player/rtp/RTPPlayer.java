@@ -68,6 +68,7 @@ public class RTPPlayer {
     }
 
     void onPlayer(Runnable action) {
+        operation.setStage("waiting for the player's region scheduler");
         runSafely(() -> AsyncHandler.syncAtEntity(player, () -> runSafely(action), operation::finish));
     }
 
@@ -109,6 +110,7 @@ public class RTPPlayer {
                 return;
             }
             Location external = event.getLocation() == null ? null : event.getLocation().clone();
+            operation.setStage("finding a random location");
             AsyncHandler.async(() -> runSafely(() -> {
                 Location loc;
                 if (bounds.contains(external))
@@ -126,6 +128,7 @@ public class RTPPlayer {
                     randomlyTeleport(sendi);
                     return;
                 }
+                operation.setStage("loading chunk at " + loc.getBlockX() + ", " + loc.getBlockZ());
                 // Both synchronous fallback loading and block inspection require region ownership.
                 awaitChunk(AsyncHandler.atLoadedChunk(loc, () -> runSafely(() -> attempt(sendi, loc))), () -> {});
             }));
@@ -134,6 +137,7 @@ public class RTPPlayer {
 
     private void attempt(CommandSender sendi, Location loc) {
         if (!isActive()) return;
+        operation.setStage("checking location safety");
         Location tpLoc;
         tpLoc = RandomLocation.getSafeLocation(worldPlayer.getWorldtype(), worldPlayer.getWorld(), loc, worldPlayer.getMinY(), worldPlayer.getMaxY(), worldPlayer.getBiomes());
         //attemptedLocations.add(loc);

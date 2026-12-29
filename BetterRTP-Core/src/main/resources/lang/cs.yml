@@ -27,7 +27,8 @@ Messages:
   Delay: '&aTeleportuji za &f%time% &asekund! Nehýbej se!'
   Moved: '&cPohl/a jsi se! &7Teleport byl zrušen!'
   NotExist: '&cVypadá to, že svět &7%world% &cneexistuje!'
-  Already: '&cUps! &7Vypadá to, že se už teleportuješ! Měj trochu strpení!'
+  Already: '&cUps! &7Vypadá to, že se už teleportuješ! Měj trochu strpení! &8(automaticky se zruší za &7%time%s&8)'
+  TimedOut: '&cRTP vypršelo! &7Teleportaci se nepodařilo dokončit do &c%time% &7sekund, zkus to znovu.'
   Sign: '&7Cedulka s příkazem vytvořena! &7Příkaz je... ''&f/rtp %command%&7''.'
   Edit:
     Error: '&cError! &7Zadána neplatná hodnota!'

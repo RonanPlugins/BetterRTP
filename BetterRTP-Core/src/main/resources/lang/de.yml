@@ -27,7 +27,8 @@ Messages:
   Delay: '&aTeleportiere in &f%time% &aSekunden! Nicht bewegen!'
   Moved: '&cDu hast dich bewegt! &7RTP wurde abgebrochen!'
   NotExist: '&cEs sieht so aus, als würde es die Welt &7%world% &cnicht geben!'
-  Already: '&cUps! &7Es sieht so aus, als würdest du dich zurzeit bereits teleportieren!'
+  Already: '&cUps! &7Es sieht so aus, als würdest du dich zurzeit bereits teleportieren! &8(bricht automatisch in &7%time%s &8ab)'
+  TimedOut: '&cRTP abgelaufen! &7Die Teleportation konnte nicht innerhalb von &c%time% &7Sekunden abgeschlossen werden, versuche es erneut.'
   Sign: '&7Befehlsschild wurde erstellt! &7Der Befehl lautet... ''&f/rtp %command%&7'''
   Edit:
     Error: '&cFehler! &7Ungültige Eingabe(n)!'
