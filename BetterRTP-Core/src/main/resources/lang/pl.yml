@@ -27,7 +27,8 @@ Messages:
   Delay: '&aTeleportacja za &f%time% &asekund! Nie ruszaj się!'
   Moved: '&cPoruszyłeś się! &7Teleportacja została odwołana!'
   NotExist: '&cWygląda na to, że świat &7%world% &cnie istnieje!'
-  Already: '&cUps! &7Wygląda na to, że jesteś już podczas losowej teleportacji, cierpliwości!'
+  Already: '&cUps! &7Wygląda na to, że jesteś już podczas losowej teleportacji, cierpliwości! &8(automatyczne anulowanie za &7%time%s&8)'
+  TimedOut: '&cRTP przekroczyło limit czasu! &7Nie udało się dokończyć teleportacji w ciągu &c%time% &7sekund, spróbuj ponownie.'
   Sign: '&7Tabliczka z komendą utworzony! &7Komendą jest... ''&f/rtp %command%&7'''
   Edit:
     Error: '&cBłąd! &7Wpisano niewłaściwą wartość!'

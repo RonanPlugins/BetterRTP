@@ -27,7 +27,8 @@ Messages:
   Delay: '&f%time%&a秒でテレポートします！ 動かないで！'
   Moved: '&cあなたは移動しました！ &7RTPはキャンセルされました！'
   NotExist: '&cワールド&7%world%&cが存在しないようです。'
-  Already: '&cおっと！ &7あなたはすでにRTPしているように見えます。'
+  Already: '&cおっと！ &7あなたはすでにRTPしているように見えます。 &8(&7%time%秒&8後に自動キャンセル)'
+  TimedOut: '&cRTPがタイムアウトしました！ &c%time%&7秒以内にテレポートを完了できませんでした。もう一度お試しください。'
 #  Sign: '&7Command sign has been created! &7Command is... ''&f/rtp %command%&7'''
 #  Edit:
 #    Error: '&cError! &7Invalid input provided!'

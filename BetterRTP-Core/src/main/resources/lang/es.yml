@@ -28,7 +28,8 @@ Messages:
   Delay: '&a¡Teletransportandote en &f%time% &asegundos! ¡No te muevas!'
   Moved: '&c¡Te has movido! &7¡El teletransporte aleatorio fue cancelado!'
   NotExist: '&c¡Parece que el mundo &7%world% &cno existe!'
-  Already: '&c¡Oops! &7¡Parece que ya estás teletransportandote aleatoriamente, ten un poco de paciencia!'
+  Already: '&c¡Oops! &7¡Parece que ya estás teletransportandote aleatoriamente, ten un poco de paciencia! &8(se cancela automáticamente en &7%time%s&8)'
+  TimedOut: '&c¡El RTP expiró! &7No se pudo completar el teletransporte en &c%time% &7segundos, puedes intentarlo de nuevo.'
   Sign: '&7¡Un cartel de comando ha sido creado! &7El comando es... ''&f/rtp %command%&7'''
   Edit:
     Error: '&c¡Error! &7¡Entrada proporcionada inválida!'

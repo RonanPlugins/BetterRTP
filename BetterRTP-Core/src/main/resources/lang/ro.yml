@@ -26,7 +26,8 @@ Messages:
   Delay: '&aTe teleportezi in &f%time% &asecunde! NU TE MISCA!'
   Moved: '&cTe-ai miscat! &7Teleportarea a fost anulata!'
   NotExist: '&cSe pare ca lumea &7%world% &cnu exista!'
-  Already: '&cWhoops! &7Se pare ca te teleportezi deja, ai putina rabdare!'
+  Already: '&cWhoops! &7Se pare ca te teleportezi deja, ai putina rabdare! &8(se anulează automat în &7%time%s&8)'
+  TimedOut: '&cRTP a expirat! &7Teleportarea nu a putut fi finalizată în &c%time% &7secunde, poți încerca din nou.'
   Sign: '&7Sign Command-ul a fost creat! &7Comanda este... ''&f/rtp %command%&7'''
   Edit:
     Error: '&cEroare! &7Argumente Invalide!'

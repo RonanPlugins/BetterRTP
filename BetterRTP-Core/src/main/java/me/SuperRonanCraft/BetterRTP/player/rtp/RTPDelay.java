@@ -40,6 +40,7 @@ class RTPDelay implements Listener {
         rtp.afterPreEvent(getPl().getRTP().getTeleport().beforeTeleportDelay(rtp.getPlayer(), delay,
                 () -> waiting.get() && rtp.getOperation().isActive() && latestWarning.get() == Integer.MAX_VALUE,
                 () -> displayed.set(true)), () -> {
+            rtp.getOperation().setStage("waiting for the teleport delay");
             task = AsyncHandler.syncLater(run(sendi, this), delay * 20L);
             if (cancelOnMove || cancelOnDamage)
                 Bukkit.getPluginManager().registerEvents(this, BetterRTP.getInstance());

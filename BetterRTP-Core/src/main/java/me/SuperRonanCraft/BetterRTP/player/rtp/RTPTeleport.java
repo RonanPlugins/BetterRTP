@@ -55,6 +55,7 @@ public class RTPTeleport {
         if (!request.isActive() || request.stopIfMounted()) return;
         Location eventLocation = event.getLocation();
         Location loc = validated != null && !wPlayer.getBounds().contains(eventLocation) ? validated : eventLocation;
+        request.getOperation().setStage("teleporting");
         boolean recordCooldown = wPlayer.getPlayerInfo().isApplyCooldown() && HelperRTP_Check.applyCooldown(p);
         boolean recordLimit = wPlayer.getPlayerInfo().isApplyLimit() && HelperRTP_Check.applyLimit(p);
         java.util.UUID uuid = p.getUniqueId();

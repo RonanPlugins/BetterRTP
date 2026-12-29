@@ -28,7 +28,8 @@ Messages:
   Delay: '&aTeleportando em &f%time% &asegundos! Não se mova!'
   Moved: '&cVocê se moveu! &7O RTP foi cancelado!'
   NotExist: '&cParece que o mundo &7%world% &cnão existe!'
-  Already: '&cOps! &7Parece que você já está usando rtp, tenha um pouco de paciência!'
+  Already: '&cOps! &7Parece que você já está usando rtp, tenha um pouco de paciência! &8(cancela automaticamente em &7%time%s&8)'
+  TimedOut: '&cO RTP expirou! &7Não foi possível concluir o teleporte em &c%time% &7segundos, você pode tentar novamente.'
   Sign: '&7Sinal de comando criado! &7O comando é... ''&f/rtp %command%&7'''
   Edit:
     Error: '&cErro! &7Entrada inválida fornecida!'

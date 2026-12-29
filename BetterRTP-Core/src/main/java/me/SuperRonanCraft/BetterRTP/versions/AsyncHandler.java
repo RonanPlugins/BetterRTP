@@ -1,5 +1,6 @@
 package me.SuperRonanCraft.BetterRTP.versions;
 
+import com.tcoded.folialib.enums.EntityTaskResult;
 import com.tcoded.folialib.impl.ServerImplementation;
 import com.tcoded.folialib.wrapper.task.WrappedTask;
 import me.SuperRonanCraft.BetterRTP.BetterRTP;
@@ -71,7 +72,9 @@ public class AsyncHandler {
     }
 
     public static void syncAtEntity(Entity entity, Runnable runnable, Runnable retired) {
-        getFolia().runAtEntityWithFallback(entity, task -> runnable.run(), retired);
+        getFolia().runAtEntityWithFallback(entity, task -> runnable.run(), retired).thenAccept(result -> {
+            if (result == EntityTaskResult.SCHEDULER_RETIRED) retired.run();
+        });
     }
 
     public static CompletableFuture<Boolean> teleportAsync(Entity entity, Location location) {

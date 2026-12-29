@@ -28,7 +28,8 @@ Messages:
   Delay: '&a%time% &asaniye içinde taşınıyor! Lütfen hareket etmeyin!'
   Moved: '&cHareket ettiniz! &7ışınlanma iptal edildi!'
   NotExist: '&cGörünüşe göre &7%world% &cdünyası mevcut değil!'
-  Already: '&cHoppla! &7Zaten ışınlanma yapılıyor, lütfen sabırlı olun!'
+  Already: '&cHoppla! &7Zaten ışınlanma yapılıyor, lütfen sabırlı olun! &8(&7%time%sn &8içinde otomatik iptal edilir)'
+  TimedOut: '&cIşınlanma zaman aşımına uğradı! &7Işınlanma &c%time% &7saniye içinde tamamlanamadı, tekrar deneyebilirsin.'
   Sign: '&7Komut tabelası oluşturuldu! Komut: ''&f/ışınlanma %command%&7'''
   Edit:
     Error: '&cHata! &7Geçersiz giriş sağlandı!'

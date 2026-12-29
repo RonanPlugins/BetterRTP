@@ -10,6 +10,8 @@ import java.util.function.Consumer;
 
 /** Owns active requests. Identity checks prevent old callbacks from ending a newer request. */
 public final class RTPOperationTracker {
+    public static final int TIMEOUT_SECONDS = 30;
+
     private final Map<UUID, Operation> active = new HashMap<>();
 
     public synchronized Operation start(UUID uuid, Object session) {
@@ -20,6 +22,8 @@ public final class RTPOperationTracker {
     }
 
     public synchronized boolean contains(UUID uuid) { return active.containsKey(uuid); }
+
+    public synchronized Operation get(UUID uuid) { return active.get(uuid); }
 
     public void cancel(UUID uuid, Object session) {
         Operation operation;
@@ -44,9 +48,28 @@ public final class RTPOperationTracker {
         private final UUID uuid;
         private final Object session;
         private final List<Runnable> cleanup = new ArrayList<>();
+        private volatile String stage = "starting";
+        private volatile int timeoutSeconds = TIMEOUT_SECONDS;
+        private volatile long deadline = System.currentTimeMillis() + TIMEOUT_SECONDS * 1000L;
         private boolean finished;
 
         private Operation(UUID uuid, Object session) { this.uuid = uuid; this.session = session; }
+
+        public String getStage() { return stage; }
+
+        public void setStage(String stage) { this.stage = stage; }
+
+        public int getTimeoutSeconds() { return timeoutSeconds; }
+
+        public void setTimeout(int seconds) {
+            timeoutSeconds = seconds;
+            deadline = System.currentTimeMillis() + seconds * 1000L;
+        }
+
+        public int secondsLeft() {
+            long remaining = deadline - System.currentTimeMillis();
+            return (int) Math.max(0L, (remaining + 999L) / 1000L);
+        }
 
         public boolean isActive() {
             synchronized (RTPOperationTracker.this) { return active.get(uuid) == this; }

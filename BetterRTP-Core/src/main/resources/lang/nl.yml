@@ -27,7 +27,8 @@ Messages:
   Delay: '&aTeleporteren in &f%time% &aseconden! Beweeg je niet!'
   Moved: '&cJe bewoog! &7rtp werd geannuleerd!'
   NotExist: '&cHet lijkt wel of de wereld &7%world% &cniet bestaat!'
-  Already: '&cWhoops! &7Het lijkt erop dat je al aan het rtp''en bent, heb nog wat geduld!'
+  Already: '&cWhoops! &7Het lijkt erop dat je al aan het rtp''en bent, heb nog wat geduld! &8(annuleert automatisch over &7%time%s&8)'
+  TimedOut: '&cRTP verlopen! &7Teleporteren is niet gelukt binnen &c%time% &7seconden, je kunt het opnieuw proberen.'
   Sign: '&7Command sign is gemaakt! &7Command is... ''&f/rtp %command%&7'''
   Edit:
     Error: '&cFout! &7Ongeldige invoer gegeven!'

@@ -37,6 +37,7 @@ public enum MessagesCore {
     SIGN("Sign"),
     MOVED("Moved", Category.ERROR),
     ALREADY("Already", Category.ERROR),
+    TIMED_OUT("TimedOut", Category.ERROR),
     //EDIT
     EDIT_ERROR("Edit.Error"),
     EDIT_SET("Edit.Set"),
